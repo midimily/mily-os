@@ -1,0 +1,586 @@
+{
+  "date": "2026-12-10",
+  "timezone": "Asia/Hong_Kong",
+  "round": "E008",
+  "baseline": "2b51c1983aec2d6cf31822b8d540130f38c9aaf3",
+  "revision": "uncommitted source hashes; upstream unchanged E007 build",
+  "sourceHashes": {
+    "config/phase-gates.json": "00096dd16c74dd768909e78f2c52e5ec352e34d8cb7552c0ac1452852f259071",
+    "p0/access/browser.mjs": "0ac70313f88865d21d348fe2d497a41abe9cad69d43b51086d7b323b2bc10a95",
+    "p0/access/check.mjs": "bd1a2910de4c0e054e0ee8118e342362b767a856903c593b0f6ce89a93dc56bd",
+    "p0/access/runner.mjs": "75bb92ce77717672c18f76bcc74b30521666d063a4a0967833c490f6315e40e0",
+    "p0/browser/app.js": "74ec1af693c3271d05c9293b49b7d92a3c68ce44902f01e3648da5bb46492d9a",
+    "p0/browser/browser.mjs": "1a4d457f449e466d562614c9317526affa23c607eb136b7074ca908b6c266a00",
+    "p0/browser/check.mjs": "b4702febb27edddcfb2a997f6080fc36ef4ead7b39baf4e5ff8af9d5100008d1",
+    "p0/browser/index.html": "7302ed587299af6bc2fce24bcaa7efad8c95e583cad94c1d4364922e94208373",
+    "p0/browser/policy.mjs": "e00a15afaa66e1899eb2a2c80ecaed6fa7240ffca5efa4a07bd7532defbe5196",
+    "p0/browser/runner.mjs": "9929fb98d25e95e1f05b2260139b3188b8934e1dbc4bda6e0002275914ad18e9",
+    "p0/browser/server.mjs": "043fe8d90b82175c736596089222d9dcc0f301fba937ed609e2332cc907f1ab5",
+    "p0/browser/style.css": "d554ca675d59dc5b99fbf6dc67b0a82cb3a18705d48ae16ba7c152296213db24",
+    "p0/identity/check.mjs": "99a41a54ff5c4ae040c3056b06cccdac0ea752d558900f99c3e5e1a1c7815d02",
+    "p0/identity/manage.mjs": "018c3af796d30e084346f0dd280655aba39c6879219cf091bba4fc5ef6ea5b2a",
+    "p0/identity/policy.mjs": "2167faf81642152663de8255ff8040d955d0958ec794d9724c2eab0a2e0ad0a2",
+    "p0/identity/processes.mjs": "27a5d29a24e7451304e9d24b1b1bb8dd2d0d98cd674a9438430af8ae3cced76e",
+    "p0/identity/revocation-client.mjs": "7c5f0f84843e32a5d9e4952e55ae551aa9d4270f166ad98cbb6777376f367159",
+    "p0/identity/server.mjs": "f3066031d09ba046701a8ec7e8ed27786b03081366029a967175704e350a5e6e",
+    "p0/identity/store.mjs": "a6cf957a71078def629b07577a48a8e022ce4b756d45db181219c2aff8daa4a7",
+    "p0/identity/sync.mjs": "f7b14398538a07cb55b76359d17e28041dd9b154cc212bc6ca52c094c482d6ef",
+    "p0/identity/upstream.mjs": "2333cdd6524ef81b5d1abda808388be1ff9795648e7f9f81454f5d2f969a3cfd",
+    "p0/logout/browser.mjs": "b9602ff4146c5898de80980f0538f381488afea3d264968343577100897537f2",
+    "p0/logout/check.mjs": "23bce2a5e41b88a2be69bef05c8b40a44b0522b0dc6482a622fd9fb0b4c5d1e8",
+    "p0/logout/runner.mjs": "6d2d027b93158c438d7b8ec3b81a1e7bb5c833f29b4150ea1581132ca4edfb05",
+    "p0/upstream-access/access-policy.ts": "b16e443ca9451abab550a5843d319bc6fea2baf572d8fd262b7223fce743748c",
+    "p0/upstream-access/closed-access.patch": "bc85747590eeaff19d7b3168824ffb8265097676bb77afccf9ae1d19ad7abf5c",
+    "p0/upstream-access/useAuth.access.test.tsx": "c813fde0a45df2f74f2e37c81ba7937be51bce73a218642ea8cb3e2495f248b4",
+    "p0/upstream-logout/LogoutStatus.tsx": "83eff777a52b0c45b8cd96b5ecfa993eb7fe6c2670488365744012c98b54f1c1",
+    "p0/upstream-logout/serverLogout.ts": "4946aee4be4e37e61d2f95369ba3fcf8c0f9657b706638f16e00f0dabb4db3bb",
+    "p0/upstream-logout/session-logout.patch": "5f33461da000978a20198862981020fc10201d8a8424c34ea7ddcf95ccbbd169",
+    "p0/upstream-logout/session-logout.ts": "fb4c0deaaed71ec247a2afd5d5798e54b0c0d02d714d7c53e9321c9cfcb692a5",
+    "p0/upstream-logout/useAuth.logout.test.tsx": "4ee8fe804f1907d675e08c4a09b499e01f9176f1b892e34635e34ca9137b0d2a",
+    "p0/upstream-logout/vitest.config.ts": "1d36667040e0b668f5fa2edf9291f51ad91bde7ee0a7d0055943a38890c38689",
+    "p0/upstream/session-control.ts": "2a259447db828777448ea6f9ecb7beb315f2f9c703705a64698aa80dc592af7c",
+    "p0/upstream/session-revocation.patch": "72e44276b1edef5edea91eaa46184be4bdc04a59133014a8eb5f54cd0f69a53f",
+    "p0/upstream/session-transport.ts": "08aac125b9538aa37c88706dd675a51ca35546e3f848577303af87f9c30bf708",
+    "p0/workshop/.dockerignore": "72566de26644f542cf117465d6dc52979ebdba22b69604a95939f79b7c613d8a",
+    "package.json": "7776f306468ffda97dc3c14150439de840e7a6ebfecf9369ae1a01fd8a6b5bea",
+    "scripts/p0/access.mjs": "19cadf61865f728b370baf45095c44c43468380bcf1839c9e075ba3efb61b05e",
+    "scripts/p0/identity.mjs": "53beea4992a96d79116a4a8b8ed0952e67bc6bd9dc8201618d10fdf0938cb884",
+    "scripts/p0/lab-runner.mjs": "cab55775565479b0f1a118d3e6947eb4b8005ce4bcb3a92f91e157a7219163d3",
+    "scripts/p0/prepare.mjs": "621097a3f25cbe0c6f713ab2ad8d2b008bf3c9cb86da4d00694e5ed80161a78a",
+    "scripts/p0/process.mjs": "1fa8379229c3ff1d3daebc22dea069a0fe9aa532c766427d8a87baef3b6ed3a8",
+    "scripts/p0/revocation-build.mjs": "4a4605307f64f56250dad2b6233998a9be5901bee41855e8ad17e6d0e8874c6a",
+    "scripts/p0/revocation-workshop.mjs": "18a315fb4a04ebae4c6f7750a2f363b5a12693f7d213c3fd04c2b64f612052c3",
+    "scripts/p0/revocation.mjs": "88d574e1b514180645c5016f302a0831e66c6527d7ad0d4b0308690aaebf1ca0",
+    "scripts/p0/runtime.mjs": "3fdb8caf18854e25e913b34025ebf5c5c75e1e7d40b78d88b4913431baa7feaa",
+    "scripts/p0/upstream-build.mjs": "2ff8925caf61c3394dae5b3e2f38a9a2e42df5e0c6c08876fc604ad05c0258b4",
+    "scripts/p0/workshop-build.mjs": "add758864e1103a2de4b8067f38d0e6bea5c87a8efd44733265dfc23f1610523",
+    "scripts/p0/workshop-prepare.mjs": "5eed3e3072ccadc62fae028e22159aa4f82679142f77be750a2aa5e6b17f7838",
+    "scripts/p0/workshop.mjs": "48c0226771da4f66bf0603d0cd86b394b3cf8241c6d2e7a48acf45b7a1e8b8fb",
+    "tests/p0-identity.test.mjs": "e06d03d350f2beceb82ae3f2d66dca9395059be5286075ce8cd53cda70304fa0"
+  },
+  "reusedUpstreamBuild": ".local/p0/logout-build-1796811989007",
+  "patchHashes": {
+    "p0/upstream/session-control.ts": "2a259447db828777448ea6f9ecb7beb315f2f9c703705a64698aa80dc592af7c",
+    "p0/upstream/session-revocation.patch": "72e44276b1edef5edea91eaa46184be4bdc04a59133014a8eb5f54cd0f69a53f",
+    "p0/upstream/session-transport.ts": "08aac125b9538aa37c88706dd675a51ca35546e3f848577303af87f9c30bf708",
+    "p0/upstream-access/access-policy.ts": "b16e443ca9451abab550a5843d319bc6fea2baf572d8fd262b7223fce743748c",
+    "p0/upstream-access/closed-access.patch": "bc85747590eeaff19d7b3168824ffb8265097676bb77afccf9ae1d19ad7abf5c",
+    "p0/upstream-access/useAuth.access.test.tsx": "c813fde0a45df2f74f2e37c81ba7937be51bce73a218642ea8cb3e2495f248b4",
+    "p0/upstream-logout/LogoutStatus.tsx": "83eff777a52b0c45b8cd96b5ecfa993eb7fe6c2670488365744012c98b54f1c1",
+    "p0/upstream-logout/serverLogout.ts": "4946aee4be4e37e61d2f95369ba3fcf8c0f9657b706638f16e00f0dabb4db3bb",
+    "p0/upstream-logout/session-logout.patch": "5f33461da000978a20198862981020fc10201d8a8424c34ea7ddcf95ccbbd169",
+    "p0/upstream-logout/session-logout.ts": "fb4c0deaaed71ec247a2afd5d5798e54b0c0d02d714d7c53e9321c9cfcb692a5",
+    "p0/upstream-logout/useAuth.logout.test.tsx": "4ee8fe804f1907d675e08c4a09b499e01f9176f1b892e34635e34ca9137b0d2a",
+    "p0/upstream-logout/vitest.config.ts": "1d36667040e0b668f5fa2edf9291f51ad91bde7ee0a7d0055943a38890c38689"
+  },
+  "bundleHashes": {
+    "0034daa10d9f135409e33a160dbf09a4b4f05a04-capnweb-module.txt": "bcde163637a5eb059c4d6cbdc43d26fa875ef3ad6dae7156d9afa33e09b715f4",
+    "27ac4efd446a8e42f66c23f2800bc4c5046b244f-worktree-binding.txt": "e478be5c691de2126069ebdc30ea0f1ca5dc2ca5bf4ded46bd6f95a8cf9ae1df",
+    "2c62e835303dca21309b1823c80918a4d40ff768-decision-model-binding.txt": "8b1bf8cb006ad01eb8a1c2b3ccb5cf3ee135c457f5ef00f02f4a306f3637ae31",
+    "3c7d98e2479ab707f20030fde101ac533b7ce566-exports-binding.txt": "ae1f284721626d7ec2a346f88cdd5615eae04cb8205863986c5cb2a63498dc0b",
+    "45712d46fdc49527b927eb40f539dc4de45da1d7-html-sanitizer-runtime.txt": "096b7ff44fc4f7e4d14e35c287863337bc6202b367e0143f5160581457aa87eb",
+    "69fba2c1f6b1b4cc72f75bf782397e717f045bb4-agent-spawner-binding.txt": "d2a29158c2b27aeec692d7d93a31e1e1dc9a4373b1fda61545472f3c5bcd3ab9",
+    "926f572006949f2ac74febf04a120a459c723d57-browser-export-runtime.txt": "4129b8b46468910ce6c3eaf092ab5bd9c78f9e25d53f609a3808aecc36cab70f",
+    "README.md": "b94724f9fe0f34a16e0490a3a1d67c9ce6505525ec0bd9c71ffed7e2222f057c",
+    "ceed0dfab1ad175d8ed2801d4f356708efcd5a3e-ai-model-binding.txt": "bd79d266b323818fa9fbd8c87dbbc73546ee6c3fea108d1ed80e75e64add3dea",
+    "server.js": "365e768ce869ff429c0d6589810f0fadc74e50919a9639a1f1cda9aa32df11b0"
+  },
+  "artifactComparison": {
+    "macLinuxEqual": true,
+    "fields": [
+      "sourceHashes",
+      "patchHashes",
+      "bundleHashes",
+      "assetHashes",
+      "fixtureBundleHashes"
+    ],
+    "frontendAssets": {
+      "count": 284,
+      "manifestSha256": "47957e99f46f9123c2623a78612debdc4d2c5183fb5f86ed2827bed8abde7190"
+    }
+  },
+  "runs": {
+    "mac": {
+      "directory": ".local/p0/workshop-1796872773380",
+      "passed": true,
+      "environment": {
+        "platform": "darwin",
+        "arch": "arm64",
+        "release": "25.6.0",
+        "node": "v24.19.0"
+      },
+      "workerd": "workerd 2026-11-23",
+      "startedAt": "2026-12-10T03:19:33.952Z",
+      "endedAt": "2026-12-10T03:19:40.515Z",
+      "tests": [
+        {
+          "name": "fixture-proves-existing-users-grants-links-and-published-blueprint",
+          "status": "passed",
+          "durationMs": 725
+        },
+        {
+          "name": "closed-default-config-and-direct-registration-refusal",
+          "status": "passed",
+          "durationMs": 335
+        },
+        {
+          "name": "admin-settings-cannot-reopen-deployment-ceiling",
+          "status": "passed",
+          "durationMs": 11
+        },
+        {
+          "name": "previously-redeemed-direct-and-old-link-access-refused",
+          "status": "passed",
+          "durationMs": 6
+        },
+        {
+          "name": "new-share-links-rotation-grants-and-default-link-refused",
+          "status": "passed",
+          "durationMs": 4
+        },
+        {
+          "name": "anonymous-blueprint-metadata-download-and-http-preview-closed",
+          "status": "passed",
+          "durationMs": 15
+        },
+        {
+          "name": "bundled-templates-still-work-nonbundled-and-import-refused",
+          "status": "passed",
+          "durationMs": 90
+        },
+        {
+          "name": "snapshot-and-blueprint-publish-mutations-refused",
+          "status": "passed",
+          "durationMs": 6
+        },
+        {
+          "name": "closed-kernel-still-verifies-independent-monitor-identity",
+          "status": "passed",
+          "durationMs": 144
+        },
+        {
+          "name": "sigkill-keeps-monitor-readable-and-restart-keeps-policy-closed",
+          "status": "passed",
+          "durationMs": 345
+        },
+        {
+          "name": "tls-certificate-validation-host-boundary-and-private-core-still-rejects-browser",
+          "status": "passed",
+          "durationMs": 27
+        },
+        {
+          "name": "browser-exchange-secure-cookie-server-identity-and-current-business-scope",
+          "status": "passed",
+          "durationMs": 63
+        },
+        {
+          "name": "csrf-query-body-bearer-and-ambiguous-cookie-refused-with-session-retained",
+          "status": "passed",
+          "durationMs": 33
+        },
+        {
+          "name": "active-cookie-not-replaced-single-session-logout-and-idempotent-retry",
+          "status": "passed",
+          "durationMs": 31
+        },
+        {
+          "name": "monitor-outage-refuses-data-and-does-not-confirm-logout-or-clear-cookie",
+          "status": "passed",
+          "durationMs": 241
+        },
+        {
+          "name": "workerd-sigkill-keeps-existing-monitor-cookie-readable-new-login-unavailable",
+          "status": "passed",
+          "durationMs": 553
+        },
+        {
+          "name": "gateway-sigkill-restart-keeps-persistent-session-and-renders-no-healthy-placeholder",
+          "status": "passed",
+          "durationMs": 128
+        },
+        {
+          "name": "gateway-workshop-logout-strips-monitor-cookie-and-preserves-monitor-session",
+          "status": "passed",
+          "durationMs": 22
+        },
+        {
+          "name": "chrome-real-password-login-over-tls-and-monitor-exchange",
+          "status": "passed",
+          "durationMs": 667
+        },
+        {
+          "name": "chrome-refresh-cookie-invisible-to-script-and-business-scope-rechecked",
+          "status": "passed",
+          "durationMs": 63
+        },
+        {
+          "name": "chrome-network-failed-monitor-logout-survives-reload-and-retries",
+          "status": "passed",
+          "durationMs": 188
+        },
+        {
+          "name": "chrome-lost-monitor-logout-ack-retains-cookie-and-idempotent-retry-clears-it",
+          "status": "passed",
+          "durationMs": 260
+        },
+        {
+          "name": "chrome-independent-monitor-session-survives-other-context-logout",
+          "status": "passed",
+          "durationMs": 896
+        },
+        {
+          "name": "chrome-cross-origin-form-logout-rejected-and-session-retained",
+          "status": "passed",
+          "durationMs": 374
+        },
+        {
+          "name": "operator-disable-immediately-invalidates-existing-browser-cookie",
+          "status": "passed",
+          "durationMs": 19
+        }
+      ],
+      "browser": {
+        "name": "system Chrome",
+        "version": "158.0.8127.108",
+        "headless": true,
+        "tls": "ephemeral certificate SPKI allowlist; no global TLS bypass"
+      },
+      "lostAckProxy": {
+        "status": 204,
+        "separateCookieJar": true
+      }
+    },
+    "linux": {
+      "directory": ".local/p0/workshop-1796872823581",
+      "passed": true,
+      "environment": {
+        "platform": "linux",
+        "arch": "arm64",
+        "release": "6.8.0-117-generic",
+        "node": "v24.19.0"
+      },
+      "workerd": "workerd 2026-11-23",
+      "startedAt": "2026-12-10T03:20:29.641Z",
+      "endedAt": "2026-12-10T03:20:33.110Z",
+      "tests": [
+        {
+          "name": "fixture-proves-existing-users-grants-links-and-published-blueprint",
+          "status": "passed",
+          "durationMs": 488
+        },
+        {
+          "name": "closed-default-config-and-direct-registration-refusal",
+          "status": "passed",
+          "durationMs": 357
+        },
+        {
+          "name": "admin-settings-cannot-reopen-deployment-ceiling",
+          "status": "passed",
+          "durationMs": 11
+        },
+        {
+          "name": "previously-redeemed-direct-and-old-link-access-refused",
+          "status": "passed",
+          "durationMs": 7
+        },
+        {
+          "name": "new-share-links-rotation-grants-and-default-link-refused",
+          "status": "passed",
+          "durationMs": 6
+        },
+        {
+          "name": "anonymous-blueprint-metadata-download-and-http-preview-closed",
+          "status": "passed",
+          "durationMs": 19
+        },
+        {
+          "name": "bundled-templates-still-work-nonbundled-and-import-refused",
+          "status": "passed",
+          "durationMs": 95
+        },
+        {
+          "name": "snapshot-and-blueprint-publish-mutations-refused",
+          "status": "passed",
+          "durationMs": 7
+        },
+        {
+          "name": "closed-kernel-still-verifies-independent-monitor-identity",
+          "status": "passed",
+          "durationMs": 136
+        },
+        {
+          "name": "sigkill-keeps-monitor-readable-and-restart-keeps-policy-closed",
+          "status": "passed",
+          "durationMs": 353
+        },
+        {
+          "name": "tls-certificate-validation-host-boundary-and-private-core-still-rejects-browser",
+          "status": "passed",
+          "durationMs": 24
+        },
+        {
+          "name": "browser-exchange-secure-cookie-server-identity-and-current-business-scope",
+          "status": "passed",
+          "durationMs": 78
+        },
+        {
+          "name": "csrf-query-body-bearer-and-ambiguous-cookie-refused-with-session-retained",
+          "status": "passed",
+          "durationMs": 38
+        },
+        {
+          "name": "active-cookie-not-replaced-single-session-logout-and-idempotent-retry",
+          "status": "passed",
+          "durationMs": 32
+        },
+        {
+          "name": "monitor-outage-refuses-data-and-does-not-confirm-logout-or-clear-cookie",
+          "status": "passed",
+          "durationMs": 247
+        },
+        {
+          "name": "workerd-sigkill-keeps-existing-monitor-cookie-readable-new-login-unavailable",
+          "status": "passed",
+          "durationMs": 563
+        },
+        {
+          "name": "gateway-sigkill-restart-keeps-persistent-session-and-renders-no-healthy-placeholder",
+          "status": "passed",
+          "durationMs": 136
+        },
+        {
+          "name": "gateway-workshop-logout-strips-monitor-cookie-and-preserves-monitor-session",
+          "status": "passed",
+          "durationMs": 30
+        },
+        {
+          "name": "operator-disable-immediately-invalidates-existing-browser-cookie",
+          "status": "passed",
+          "durationMs": 29
+        }
+      ],
+      "baseImage": "sha256:8117d207d8dabdc644dfc44856cba5d064548d4e743e6e2a222e11d16529a7b0",
+      "image": {
+        "id": "sha256:6320a97a04deabe0433c45e8bb75a4659c348765b4f6b96d0ef2b2058293fa19",
+        "os": "linux",
+        "arch": "arm64"
+      },
+      "isolation": {
+        "network": "none",
+        "readOnly": true,
+        "user": "1000:1000",
+        "cpus": 2,
+        "memory": "2g",
+        "pids": 128
+      },
+      "containerRemoved": true
+    },
+    "logoutRegression": {
+      "directory": ".local/p0/workshop-1796872825530",
+      "passed": true,
+      "environment": {
+        "platform": "darwin",
+        "arch": "arm64",
+        "release": "25.6.0",
+        "node": "v24.19.0"
+      },
+      "workerd": "workerd 2026-11-23",
+      "startedAt": "2026-12-10T03:20:25.899Z",
+      "endedAt": "2026-12-10T03:20:33.365Z",
+      "tests": [
+        {
+          "name": "fixture-proves-existing-users-grants-links-and-published-blueprint",
+          "status": "passed",
+          "durationMs": 501
+        },
+        {
+          "name": "closed-default-config-and-direct-registration-refusal",
+          "status": "passed",
+          "durationMs": 334
+        },
+        {
+          "name": "admin-settings-cannot-reopen-deployment-ceiling",
+          "status": "passed",
+          "durationMs": 12
+        },
+        {
+          "name": "previously-redeemed-direct-and-old-link-access-refused",
+          "status": "passed",
+          "durationMs": 6
+        },
+        {
+          "name": "new-share-links-rotation-grants-and-default-link-refused",
+          "status": "passed",
+          "durationMs": 4
+        },
+        {
+          "name": "anonymous-blueprint-metadata-download-and-http-preview-closed",
+          "status": "passed",
+          "durationMs": 17
+        },
+        {
+          "name": "bundled-templates-still-work-nonbundled-and-import-refused",
+          "status": "passed",
+          "durationMs": 105
+        },
+        {
+          "name": "snapshot-and-blueprint-publish-mutations-refused",
+          "status": "passed",
+          "durationMs": 6
+        },
+        {
+          "name": "closed-kernel-still-verifies-independent-monitor-identity",
+          "status": "passed",
+          "durationMs": 138
+        },
+        {
+          "name": "sigkill-keeps-monitor-readable-and-restart-keeps-policy-closed",
+          "status": "passed",
+          "durationMs": 343
+        },
+        {
+          "name": "logout-preconditions-have-independent-credentials-and-workspace",
+          "status": "passed",
+          "durationMs": 405
+        },
+        {
+          "name": "logout-method-origin-cookie-body-and-credential-boundaries",
+          "status": "passed",
+          "durationMs": 47
+        },
+        {
+          "name": "logout-invalidates-copied-token-and-live-workspace-only-for-that-session",
+          "status": "passed",
+          "durationMs": 11
+        },
+        {
+          "name": "duplicate-concurrent-logouts-do-not-revoke-newer-credentials",
+          "status": "passed",
+          "durationMs": 151
+        },
+        {
+          "name": "ended-workshop-token-cannot-mint-ticket-existing-monitor-session-is-independent",
+          "status": "passed",
+          "durationMs": 24
+        },
+        {
+          "name": "restart-preserves-ended-session-and-keeps-other-session-valid",
+          "status": "passed",
+          "durationMs": 335
+        },
+        {
+          "name": "browser-server-confirmed-logout-waits-and-invalidates-copied-token",
+          "status": "passed",
+          "durationMs": 671
+        },
+        {
+          "name": "browser-offline-logout-remains-unconfirmed-after-reload-then-retries",
+          "status": "passed",
+          "durationMs": 659
+        },
+        {
+          "name": "browser-lost-server-ack-retries-idempotently",
+          "status": "passed",
+          "durationMs": 600
+        },
+        {
+          "name": "browser-other-device-session-survives-current-device-logout",
+          "status": "passed",
+          "durationMs": 1324
+        },
+        {
+          "name": "browser-owner-workspace-route-can-complete-server-logout",
+          "status": "passed",
+          "durationMs": 906
+        }
+      ],
+      "browser": {
+        "name": "system Chrome",
+        "version": "158.0.8127.108",
+        "headless": true,
+        "profile": "temporary isolated contexts"
+      },
+      "lostAckProxy": {
+        "status": 204,
+        "fetchMetadataReconstructed": true
+      }
+    }
+  },
+  "checksDirectory": ".local/p0/browser-checks-1796872978368",
+  "checks": [
+    {
+      "name": "foundation",
+      "expectedCode": 0,
+      "command": "pnpm",
+      "args": [
+        "check"
+      ],
+      "startedAt": "2026-12-10T03:23:28.253Z",
+      "endedAt": "2026-12-10T03:23:29.982Z",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "passed": true,
+      "meetsExpectation": true
+    },
+    {
+      "name": "upstream",
+      "expectedCode": 0,
+      "command": "pnpm",
+      "args": [
+        "upstream:check"
+      ],
+      "startedAt": "2026-12-10T03:23:28.261Z",
+      "endedAt": "2026-12-10T03:23:28.562Z",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "passed": true,
+      "meetsExpectation": true
+    },
+    {
+      "name": "readiness",
+      "expectedCode": 2,
+      "command": "pnpm",
+      "args": [
+        "readiness",
+        "--strict"
+      ],
+      "startedAt": "2026-12-10T03:23:28.263Z",
+      "endedAt": "2026-12-10T03:23:28.530Z",
+      "code": 2,
+      "signal": null,
+      "timedOut": false,
+      "passed": false,
+      "meetsExpectation": true
+    }
+  ],
+  "cleanup": {
+    "linuxContainerRemoved": true,
+    "virtualMachine": "mily-os-p0",
+    "stopStatus": "stopped",
+    "stoppedAt": "2026-12-10T11:22:36+08:00",
+    "localServiceProcessCheck": "no matching workerd, identity-server or browser-server processes; pgrep exit 1",
+    "browserContexts": "closed in finally; successful integration process exited"
+  },
+  "limitations": [
+    "P0 remains in_progress; all formal AC/V not_run",
+    "separate workshop and monitoring logout; no all-device entry",
+    "loopback ephemeral TLS only; no production certificate or trust proxy configuration",
+    "no Linux browser, multi-tab concurrency, in-flight exchange guarantees or load test",
+    "no Workspace business binding, monitoring samples, events, model, production or notifications"
+  ],
+  "failedAttempts": [
+    {
+      "directory": ".local/p0/workshop-1796872644163",
+      "reason": "Host override changed Node TLS hostname validation before application check; corrected fixed destination IP validation"
+    },
+    {
+      "directory": ".local/p0/workshop-1796872690987",
+      "reason": "Playwright did not expose preflight response event; changed browser assertion to actual cross-origin form 403 with retained session"
+    }
+  ],
+  "tlsPrivateKeyFileModes": {
+    "mac": "0o600"
+  }
+}

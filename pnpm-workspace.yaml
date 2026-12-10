@@ -1,0 +1,7 @@
+packages:
+  - packages/*
+
+# Preparation tools only. Upstream keeps its own lockfile until P0 integration.
+minimumReleaseAge: 1440
+strictDepBuilds: true
+onlyBuiltDependencies: []

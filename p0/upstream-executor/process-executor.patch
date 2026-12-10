@@ -1,0 +1,145 @@
+--- a/packages/workshop-backend/src/overseer.ts
++++ b/packages/workshop-backend/src/overseer.ts
+@@ -1,3 +1,4 @@
++import { executeIsolatedCode } from "./mily-isolated-code";
+ import { denyMilySharing } from "./mily-access-policy.js";
+ import { RpcCompatible, RpcStub, RpcTarget } from "capnweb";
+ import type { ChatTimelineHead, GadgetSnapshotClient } from "@gadgets/workshop-shared/api";
+@@ -11210,123 +11211,8 @@
+                         onOutputText?: (delta: string) => void,
+                         worktreeTurn?: WorktreeTurnAccess, stopSignal?: AbortSignal)
+       : Promise<string> {
+-    let bytes = new Uint8Array(16);
+-    crypto.getRandomValues(bytes);
+-    let executionId: string = bytes.toBase64();
+-
+-    // Register the execution, with the turn's worktree state, for the binding loopbacks (see
+-    // startGatekeeperSession's "worktree" case and ObserverLedger.authorizeObservation), for
+-    // exactly this execution's duration -- the executionId is minted into the loopbacks below, so
+-    // stubs from other executions never resolve against this registration.
+-    let replicas = worktreeTurn && new WorktreeReplicas(this, worktreeTurn,
+-        () => this.isLiveExecution(chatId, executionId), initiator);
+-    this.#activeExecutions.set(chatId, {executionId, initiator, worktree: worktreeTurn, replicas});
+-
+-    // Stop can't interrupt the running code (nothing can abort a running dynamic worker), but it
+-    // ends the execution's gatekeeper sessions, so that a gatekeeper watching one can stop what it
+-    // started for it, such as a container command.
+-    let stop = () => {
+-      let execution = this.#activeExecutions.get(chatId);
+-      if (execution?.executionId === executionId) execution.stopped = true;
+-      this.sessionWatchers.end(`execution:${executionId}`);
+-    };
+-    if (stopSignal?.aborted) stop();
+-    stopSignal?.addEventListener("abort", stop);
+-
+-    if (onOutputText) {
+-      this.#codeModeOutputSubscribers.set(executionId, onOutputText);
+-    }
+-
+-    let tracePromise = new Promise<TraceItem>(resolve => {
+-      this.#codeModeResolvers.set(executionId, resolve);
+-    });
+-
+-    try {
+-      let tailProps = {
+-        executionId,
+-        overseerId: this.ctx.id.toString(),
+-      };
+-
+-      let workerDef: WorkerLoaderWorkerCode = {
+-        compatibilityDate: "2026-02-01",
+-        compatibilityFlags: [
+-          // disallow_importable_env also disallows importable ctx.exports, to prevent the code
+-          // from calling itself in a loop.
+-          "disallow_importable_env",
+-
+-        ],
+-        limits: {cpuMs: 50, subRequests: 0},
+-        mainModule: "harness.js",
+-        modules: {
+-          "harness.js": CODE_MODE_HARNESS,
+-          "agent.js": code,
+-        },
+-        // Fixed P0 read-only ceiling: do not mint GIT, gadgets, gatekeepers or callback bindings.
+-        env: {},
+-        tails: [this.ctx.exports.CodeModeTailLoopback({props: tailProps})],
+-        // A missing egress capability is enforced even if a model emits fetch() directly.
+-        globalOutbound: null,
+-      };
+-
+-      let entrypoint = this.env.LOADER.load(workerDef).getEntrypoint<CodeModeEntrypoint>();
+-
+-      // First check the code actually starts up. Treat startup errors as total failures.
+-      await entrypoint.verify();
+-
+-      let error: string | undefined;
+-      try {
+-        // Do not hand executed code the parent chat callback or persistent-stub forger.
+-        await entrypoint.run();
+-      } catch (err) {
+-        if (err instanceof Error && err.stack) {
+-          error = err.stack;
+-        } else {
+-          error = `${err}`;
+-        }
+-        onOutputText?.(`\n\nUncaught exception: ${error}`);
+-      }
+-
+-      let timeout = scheduler.wait(5000).then(() => { return null; })
+-      let trace = await Promise.race([tracePromise, timeout])
+-
+-      if (!trace) {
+-        // Trace must have been lost... give up waiting.
+-        throw new Error("Timed out waiting for logs from code execution.");
+-      }
+-
+-      let log = trace.logs.map(log => {
+-        // Message is an array of params.
+-        return (log.message as any[]).map(part => {
+-          return typeof part === "string" ? part : JSON.stringify(part)
+-        }).join(" ");
+-      }).join("\n");
+-
+-      if (error !== undefined) {
+-        log += `\n\nUncaught exception: ${error}`;
+-      } else if (log === "") {
+-        log = "(function succeeded with no output)";
+-      }
+-      // Tell the agent which files a command's result was merged into with conflicts (see
+-      // WorktreeCommand.submit), naming each worktree as its file tools do.
+-      for (let [worktreeId, paths] of replicas?.conflicts ?? []) {
+-        let name = Object.entries(bindings).find(([, entry]) =>
+-            entry.type === "workpiece" && entry.id === worktreeId)?.[0] ?? `worktree ${worktreeId}`;
+-        log += `\n\nA command's file changes in ${name} were merged with concurrent edits, ` +
+-            `with conflicts in: ${[...paths].join(", ")}. Resolve them before continuing.`;
+-      }
+-
+-      return log;
+-    } finally {
+-      // Guarded by executionId so this cleanup can never clobber a newer registration.
+-      if (this.#activeExecutions.get(chatId)?.executionId === executionId) {
+-        this.#activeExecutions.delete(chatId);
+-      }
+-      stopSignal?.removeEventListener("abort", stop);
+-      this.sessionWatchers.end(`execution:${executionId}`);
+-      this.#codeModeOutputSubscribers.delete(executionId);
+-      this.#codeModeResolvers.delete(executionId);
+-      this.#forgedRestoreTargets.delete(chatId);
+-    }
++    // The executor receives code only. No parent RPC, resource bindings or restore authority cross.
++    return executeIsolatedCode(this.env, code, onOutputText, stopSignal);
+   }
+ 
+   consumeCapturedActions(chatId: number)
+--- a/packages/workshop-backend/src/env.d.ts
++++ b/packages/workshop-backend/src/env.d.ts
+@@ -6,6 +6,9 @@
+ declare global {
+   namespace Cloudflare {
+     interface Env {
++      // Fixed private process executor, omitted deployments fail closed.
++      MILY_CODE_EXECUTOR?: Fetcher;
++      MILY_EXECUTOR_KEY?: string;
+       // Deployment-wide admin usernames: a JSON binding, or the same array as a JSON string
+       // (which is what a secret binding, can carry).
+       ADMINS?: string[] | string;

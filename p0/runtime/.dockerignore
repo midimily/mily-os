@@ -1,0 +1,8 @@
+*
+!package.json
+!pnpm-workspace.yaml
+!pnpm-lock.yaml
+!probe.capnp
+!probe.js
+!run.mjs
+!Dockerfile

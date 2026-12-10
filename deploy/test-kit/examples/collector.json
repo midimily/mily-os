@@ -1,0 +1,1 @@
+{"endpoint":"https://monitor.example.invalid:8443/collector/v1/host","credentialFile":"/srv/mily-input/installation-token.txt","caFile":null,"stateDirectory":"/unused-overridden-by-installer","intervalMs":60000}

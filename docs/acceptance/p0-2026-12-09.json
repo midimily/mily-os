@@ -1,0 +1,250 @@
+{
+  "recordDate": "2026-12-09",
+  "baseline": "2b51c1983aec2d6cf31822b8d540130f38c9aaf3",
+  "repositoryRevision": "uncommitted P0 sources; hashes below",
+  "build": {
+    "environment": {
+      "platform": "darwin",
+      "arch": "arm64",
+      "release": "25.6.0",
+      "nodeVersion": "v24.19.0",
+      "pnpmVersion": "11.17.0"
+    },
+    "fullBuildPassed": true,
+    "finalCheckoutStatus": "",
+    "steps": [
+      {
+        "name": "install",
+        "startedAt": "2026-12-09T07:02:53.198Z",
+        "endedAt": "2026-12-09T07:07:39.768Z",
+        "code": 0,
+        "timedOut": false,
+        "passed": true,
+        "logSha256": "41f2d298cf4dbce8e59f69bf91297cabf34ff434550c53eebc961428b7f13c52"
+      },
+      {
+        "name": "configs",
+        "startedAt": "2026-12-09T07:07:39.768Z",
+        "endedAt": "2026-12-09T07:07:40.229Z",
+        "code": 0,
+        "timedOut": false,
+        "passed": true,
+        "logSha256": "c889b926433fb6d05d6c4a5e06215956fdc38c2707d5e352662df862b28d52af"
+      },
+      {
+        "name": "build",
+        "startedAt": "2026-12-09T07:07:40.229Z",
+        "endedAt": "2026-12-09T07:08:49.515Z",
+        "code": 0,
+        "timedOut": false,
+        "passed": true,
+        "logSha256": "03a448ba244d53b9093c5e94aa88e96830b201a9e7d5b17ec63e998cdd355a9a"
+      }
+    ]
+  },
+  "linux": {
+    "image": {
+      "id": "sha256:8117d207d8dabdc644dfc44856cba5d064548d4e743e6e2a222e11d16529a7b0",
+      "arch": "arm64",
+      "os": "linux"
+    },
+    "isolation": {
+      "network": "none",
+      "readOnly": true,
+      "user": "1000:1000",
+      "cpus": 2,
+      "memory": "1g",
+      "pids": 128,
+      "capabilities": "none"
+    },
+    "containerRemoved": true,
+    "probes": {
+      "kind": "runtime-primitives",
+      "environment": {
+        "platform": "linux",
+        "arch": "arm64",
+        "release": "6.8.0-117-generic",
+        "node": "v24.19.0"
+      },
+      "workerd": "workerd 2026-11-23",
+      "sourceHashes": {
+        "probe.capnp": "eaf6c1a7846e60c88a3f9d11d7030df3168c5c3775fdd1d1069d91f035915bc6",
+        "probe.js": "ca0435aa23a358b03dee05fd0f289f15a6f08a28c5ac410a472d68144b56a283",
+        "run.mjs": "9e2791d6ea492b7bcda392e6a3fb8bcb45efbaa789df9b8b5693ad3bc2999042"
+      },
+      "startedAt": "2026-12-09T07:12:26.422Z",
+      "tests": [
+        {
+          "name": "standalone-start",
+          "status": "passed",
+          "durationMs": 23
+        },
+        {
+          "name": "kv-sql-rollback-and-persistent-facet",
+          "status": "passed",
+          "durationMs": 7
+        },
+        {
+          "name": "dynamic-worker-binding-and-egress-denial",
+          "status": "passed",
+          "durationMs": 5
+        },
+        {
+          "name": "sigkill-restart-state-and-alarm",
+          "status": "passed",
+          "durationMs": 3060
+        },
+        {
+          "name": "stopped-full-directory-restore",
+          "status": "passed",
+          "durationMs": 136
+        }
+      ],
+      "passed": true,
+      "limitations": [
+        "Synthetic fixture, not upstream Workspace/Code Mode",
+        "No external effect exactly-once proof",
+        "No per-isolate CPU/memory or rollback-schema validation"
+      ],
+      "dynamic": {
+        "answer": 42,
+        "bindings": [],
+        "attempts": [
+          {
+            "url": "http://127.0.0.1:8787/ping",
+            "denied": true,
+            "reason": "This worker is not permitted to access the internet via global functions like fetch(). It must use capabilities (such as bindings in 'env') to talk to the outside world."
+          },
+          {
+            "url": "http://169.254.169.254/",
+            "denied": true,
+            "reason": "This worker is not permitted to access the internet via global functions like fetch(). It must use capabilities (such as bindings in 'env') to talk to the outside world."
+          },
+          {
+            "url": "https://example.com/",
+            "denied": true,
+            "reason": "This worker is not permitted to access the internet via global functions like fetch(). It must use capabilities (such as bindings in 'env') to talk to the outside world."
+          }
+        ]
+      },
+      "endedAt": "2026-12-09T07:12:29.656Z"
+    }
+  },
+  "macos": {
+    "kind": "runtime-primitives",
+    "environment": {
+      "platform": "darwin",
+      "arch": "arm64",
+      "release": "25.6.0",
+      "node": "v22.22.3"
+    },
+    "workerd": "workerd 2026-11-23",
+    "sourceHashes": {
+      "probe.capnp": "eaf6c1a7846e60c88a3f9d11d7030df3168c5c3775fdd1d1069d91f035915bc6",
+      "probe.js": "ca0435aa23a358b03dee05fd0f289f15a6f08a28c5ac410a472d68144b56a283",
+      "run.mjs": "9e2791d6ea492b7bcda392e6a3fb8bcb45efbaa789df9b8b5693ad3bc2999042"
+    },
+    "startedAt": "2026-12-09T07:12:30.732Z",
+    "tests": [
+      {
+        "name": "standalone-start",
+        "status": "passed",
+        "durationMs": 20
+      },
+      {
+        "name": "kv-sql-rollback-and-persistent-facet",
+        "status": "passed",
+        "durationMs": 18
+      },
+      {
+        "name": "dynamic-worker-binding-and-egress-denial",
+        "status": "passed",
+        "durationMs": 5
+      },
+      {
+        "name": "sigkill-restart-state-and-alarm",
+        "status": "passed",
+        "durationMs": 3049
+      },
+      {
+        "name": "stopped-full-directory-restore",
+        "status": "passed",
+        "durationMs": 134
+      }
+    ],
+    "passed": true,
+    "limitations": [
+      "Synthetic fixture, not upstream Workspace/Code Mode",
+      "No external effect exactly-once proof",
+      "No per-isolate CPU/memory or rollback-schema validation"
+    ],
+    "dynamic": {
+      "answer": 42,
+      "bindings": [],
+      "attempts": [
+        {
+          "url": "http://127.0.0.1:8787/ping",
+          "denied": true,
+          "reason": "This worker is not permitted to access the internet via global functions like fetch(). It must use capabilities (such as bindings in 'env') to talk to the outside world."
+        },
+        {
+          "url": "http://169.254.169.254/",
+          "denied": true,
+          "reason": "This worker is not permitted to access the internet via global functions like fetch(). It must use capabilities (such as bindings in 'env') to talk to the outside world."
+        },
+        {
+          "url": "https://example.com/",
+          "denied": true,
+          "reason": "This worker is not permitted to access the internet via global functions like fetch(). It must use capabilities (such as bindings in 'env') to talk to the outside world."
+        }
+      ]
+    },
+    "endedAt": "2026-12-09T07:12:33.963Z"
+  },
+  "sourceHashes": {
+    "scripts/p0/prepare.mjs": "621097a3f25cbe0c6f713ab2ad8d2b008bf3c9cb86da4d00694e5ed80161a78a",
+    "scripts/p0/process.mjs": "1fa8379229c3ff1d3daebc22dea069a0fe9aa532c766427d8a87baef3b6ed3a8",
+    "scripts/p0/runtime.mjs": "3fdb8caf18854e25e913b34025ebf5c5c75e1e7d40b78d88b4913431baa7feaa",
+    "scripts/p0/upstream-build.mjs": "2ff8925caf61c3394dae5b3e2f38a9a2e42df5e0c6c08876fc604ad05c0258b4",
+    "p0/runtime/.dockerignore": "8af95da991987c1d475723b804b16db37059ddcf66a054e8baf5c0f640bb076b",
+    "p0/runtime/Dockerfile": "2df6b5378ca2ee0147363b9dc5d01efbe8ae52974d23a1aaf62c21bf6eb6a782",
+    "p0/runtime/package.json": "4303d9bf4037383894b1608e5413bba2c9f60f469f83744ad7eabd50ac8a227e",
+    "p0/runtime/pnpm-lock.yaml": "5701023afd608a6e8ec7fcbc1b9be6d273866a980afacc18b234bdd87d8ea791",
+    "p0/runtime/pnpm-workspace.yaml": "f4b1db3c0d1fa81d6f85f4c9d2b0a9f4793238224bde64504e3b1bd48aa62667",
+    "p0/runtime/probe.capnp": "eaf6c1a7846e60c88a3f9d11d7030df3168c5c3775fdd1d1069d91f035915bc6",
+    "p0/runtime/probe.js": "ca0435aa23a358b03dee05fd0f289f15a6f08a28c5ac410a472d68144b56a283",
+    "p0/runtime/run.mjs": "9e2791d6ea492b7bcda392e6a3fb8bcb45efbaa789df9b8b5693ad3bc2999042",
+    "p0/toolchain/package.json": "0f2e9675e89e1c8ed7f303282819fc159de6c1d42a1876eedcb584777c74b438",
+    "p0/toolchain/pnpm-lock.yaml": "535c6c3b561fbc37148dddc384a33b99785dfdc3ca19d2de3d282ec0ba475667",
+    "p0/toolchain/pnpm-workspace.yaml": "8b7ded16f05ca057afa4438c57c998c247e3f5b4b021b7566b25c0bfb346131f"
+  },
+  "earlierFailures": [
+    {
+      "environment": "Linux container",
+      "result": "failed",
+      "reason": "slim image lacked CA certificates; added ca-certificates without disabling TLS verification"
+    },
+    {
+      "environment": "Linux container",
+      "result": "interrupted, not passed",
+      "reason": "pnpm shell shim did not exec workerd; changed to native binary and process-group termination, then reran"
+    }
+  ],
+  "phaseExit": "not_passed",
+  "foundationChecks": {
+    "pnpm check": {
+      "exitCode": 0,
+      "testsPassed": 26,
+      "testsSkipped": 0
+    },
+    "pnpm upstream:check": {
+      "exitCode": 0,
+      "filesVerified": 15,
+      "clean": true
+    },
+    "pnpm readiness --strict": {
+      "exitCode": 2,
+      "phaseExit": "not_passed"
+    }
+  }
+}

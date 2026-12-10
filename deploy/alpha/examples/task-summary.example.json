@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "task_key": "approval-notice",
+  "observed_at": 0,
+  "last_heartbeat_at": null,
+  "last_success_at": null,
+  "backlog": null,
+  "oldest_pending_age_seconds": null
+}

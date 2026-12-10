@@ -1,0 +1,16 @@
+{
+  "node": {
+    "package": "node-linux-x64",
+    "version": "24.19.0",
+    "url": "https://registry.npmjs.org/node-linux-x64/-/node-linux-x64-24.19.0.tgz",
+    "integrity": "sha512-vRk8mXc3mi3oveQf8wNrLKMuJWK7mBEi2ASQ8+Tv/0QjebLcsdodqVzE0xvCKPZ3575pG2jfWsKnfCVkoeIKTw=="
+  },
+  "workerd": {
+    "package": "@cloudflare/workerd-linux-64",
+    "version": "1.20261123.1",
+    "url": "https://registry.npmjs.org/@cloudflare/workerd-linux-64/-/workerd-linux-64-1.20261123.1.tgz",
+    "integrity": "sha512-hQs6svgH3YxdgKw7K0IVZ/gmeW49/z4UEHcxpsQHEa6Y2ZabUQef7YCI/BVcaCoHHp8p3cE/cziU3qh9ALIICw==",
+    "licenseUrl": "https://raw.githubusercontent.com/cloudflare/workerd/v1.20261123.1/LICENSE",
+    "licenseSha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+  }
+}

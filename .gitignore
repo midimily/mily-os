@@ -1,0 +1,12 @@
+.DS_Store
+node_modules/
+.pnpm-store/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+.local/
+artifacts/
+*.log
+*.tsbuildinfo

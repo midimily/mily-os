@@ -1,0 +1,377 @@
+{
+  "date": "2026-12-09",
+  "timezone": "Asia/Hong_Kong",
+  "baseline": "2b51c1983aec2d6cf31822b8d540130f38c9aaf3",
+  "revision": "uncommitted source hashes",
+  "sourceHashes": {
+    "p0/identity/check.mjs": "99a41a54ff5c4ae040c3056b06cccdac0ea752d558900f99c3e5e1a1c7815d02",
+    "p0/identity/manage.mjs": "018c3af796d30e084346f0dd280655aba39c6879219cf091bba4fc5ef6ea5b2a",
+    "p0/identity/policy.mjs": "2167faf81642152663de8255ff8040d955d0958ec794d9724c2eab0a2e0ad0a2",
+    "p0/identity/processes.mjs": "47d0e6941457eb7aad623bc79c4b5027b235cb7df64186f3465cee134dda2d6d",
+    "p0/identity/server.mjs": "20d1454bead39dce3045e7732fadcda98b5ec1482e504f12ecb476a12010c65d",
+    "p0/identity/store.mjs": "0e0c9b94bb1245009d8f3de02168eb6eb4d6fc06949b54dc26cf5207c6bbddfc",
+    "p0/identity/upstream.mjs": "2333cdd6524ef81b5d1abda808388be1ff9795648e7f9f81454f5d2f969a3cfd",
+    "p0/workshop/.dockerignore": "56042bf7b43aa39330660c73eaf4823ba23e61ecb36475648a247cc710c1d1d7",
+    "p0/workshop/Dockerfile": "d7e8286597fa12c810a7e6f6365e507a0d6e20fd16c764f4cdbaf7d8ca17692a",
+    "p0/workshop/boot.mjs": "11b9782be1fc14bb8ebb86f9cfec4a58ef839e7f29dab05984c4d4422f80c5e3",
+    "package.json": "58f84b0dec9e752debf7a244771a535b3b3469c2ad249f096252018542d6e686",
+    "scripts/p0/identity.mjs": "6880ef937cbb1033dd67d80990c75e2886983b7c78f2d29ce5cd0cd8487361d2",
+    "scripts/p0/lab-runner.mjs": "cab55775565479b0f1a118d3e6947eb4b8005ce4bcb3a92f91e157a7219163d3",
+    "scripts/p0/process.mjs": "1fa8379229c3ff1d3daebc22dea069a0fe9aa532c766427d8a87baef3b6ed3a8",
+    "scripts/p0/workshop-prepare.mjs": "992c0a5ff34df95bea12325c6e1ee83ce96000d6111d95f7fc8cbbaef88d93b2",
+    "scripts/p0/workshop.mjs": "a21d32abfc8bf468f9c1e69c8210dee06b8dd79abc809268fd47c8ef90dd1dfb",
+    "tests/p0-identity.test.mjs": "ea142c47d07a98dc9f5a84cbe21ac3743fea11a5453161bd53411e188f2b9699",
+    "config/phase-gates.json": "3430ab98e6813cf3cc2a07a5b08d5bb02ce9e6819114679a847c6593417bfb11"
+  },
+  "dependencies": {
+    "node": "24.19.0",
+    "workerd": "1.20261123.1",
+    "capnweb": "0.13.1",
+    "jose": "6.2.18",
+    "esbuild": "0.28.2"
+  },
+  "macos": {
+    "kind": "identity-bridge-integration",
+    "baseline": "2b51c1983aec2d6cf31822b8d540130f38c9aaf3",
+    "environment": {
+      "platform": "darwin",
+      "arch": "arm64",
+      "release": "25.6.0",
+      "node": "v24.19.0"
+    },
+    "workerd": "workerd 2026-11-23",
+    "startedAt": "2026-12-09T08:31:21.116Z",
+    "tests": [
+      {
+        "name": "upstream-identity-to-scoped-independent-session",
+        "status": "passed",
+        "durationMs": 560
+      },
+      {
+        "name": "invalid-upstream-and-unenrolled-identity-refused",
+        "status": "passed",
+        "durationMs": 15
+      },
+      {
+        "name": "signature-audience-expiration-and-claim-refusals",
+        "status": "passed",
+        "durationMs": 18
+      },
+      {
+        "name": "concurrent-ticket-redemption-has-one-winner",
+        "status": "passed",
+        "durationMs": 6
+      },
+      {
+        "name": "client-role-scope-and-browser-input-refused",
+        "status": "passed",
+        "durationMs": 5
+      },
+      {
+        "name": "grant-revocation-current-reads-and-pending-sync",
+        "status": "passed",
+        "durationMs": 46
+      },
+      {
+        "name": "monitor-sigkill-restores-session-and-revocation",
+        "status": "passed",
+        "durationMs": 166
+      },
+      {
+        "name": "workerd-sigkill-existing-monitor-session-survives",
+        "status": "passed",
+        "durationMs": 116
+      },
+      {
+        "name": "audit-failure-refuses-read-and-secret-free-evidence",
+        "status": "passed",
+        "durationMs": 42
+      }
+    ],
+    "passed": true,
+    "outageReadMs": 2,
+    "audit": [
+      {
+        "action": "business.read",
+        "count": 8
+      },
+      {
+        "action": "business.read.denied",
+        "count": 6
+      },
+      {
+        "action": "enroll",
+        "count": 1
+      },
+      {
+        "action": "grant.revoke",
+        "count": 1
+      },
+      {
+        "action": "session.create",
+        "count": 4
+      },
+      {
+        "action": "session.logout",
+        "count": 1
+      },
+      {
+        "action": "ticket.issue",
+        "count": 5
+      },
+      {
+        "action": "user.disable",
+        "count": 2
+      }
+    ],
+    "secretScan": {
+      "credentialsChecked": 12,
+      "findings": 0
+    },
+    "endedAt": "2026-12-09T08:31:22.098Z",
+    "fixture": "synthetic users and business metadata; no monitoring samples or production credentials",
+    "sourceHashes": {
+      "p0/identity/check.mjs": "99a41a54ff5c4ae040c3056b06cccdac0ea752d558900f99c3e5e1a1c7815d02",
+      "p0/identity/manage.mjs": "018c3af796d30e084346f0dd280655aba39c6879219cf091bba4fc5ef6ea5b2a",
+      "p0/identity/policy.mjs": "2167faf81642152663de8255ff8040d955d0958ec794d9724c2eab0a2e0ad0a2",
+      "p0/identity/processes.mjs": "47d0e6941457eb7aad623bc79c4b5027b235cb7df64186f3465cee134dda2d6d",
+      "p0/identity/server.mjs": "20d1454bead39dce3045e7732fadcda98b5ec1482e504f12ecb476a12010c65d",
+      "p0/identity/store.mjs": "0e0c9b94bb1245009d8f3de02168eb6eb4d6fc06949b54dc26cf5207c6bbddfc",
+      "p0/identity/upstream.mjs": "2333cdd6524ef81b5d1abda808388be1ff9795648e7f9f81454f5d2f969a3cfd"
+    }
+  },
+  "linux": {
+    "kind": "identity-bridge-integration",
+    "baseline": "2b51c1983aec2d6cf31822b8d540130f38c9aaf3",
+    "environment": {
+      "platform": "linux",
+      "arch": "arm64",
+      "release": "6.8.0-117-generic",
+      "node": "v24.19.0"
+    },
+    "workerd": "workerd 2026-11-23",
+    "startedAt": "2026-12-09T08:31:56.016Z",
+    "tests": [
+      {
+        "name": "upstream-identity-to-scoped-independent-session",
+        "status": "passed",
+        "durationMs": 682
+      },
+      {
+        "name": "invalid-upstream-and-unenrolled-identity-refused",
+        "status": "passed",
+        "durationMs": 24
+      },
+      {
+        "name": "signature-audience-expiration-and-claim-refusals",
+        "status": "passed",
+        "durationMs": 28
+      },
+      {
+        "name": "concurrent-ticket-redemption-has-one-winner",
+        "status": "passed",
+        "durationMs": 9
+      },
+      {
+        "name": "client-role-scope-and-browser-input-refused",
+        "status": "passed",
+        "durationMs": 7
+      },
+      {
+        "name": "grant-revocation-current-reads-and-pending-sync",
+        "status": "passed",
+        "durationMs": 38
+      },
+      {
+        "name": "monitor-sigkill-restores-session-and-revocation",
+        "status": "passed",
+        "durationMs": 161
+      },
+      {
+        "name": "workerd-sigkill-existing-monitor-session-survives",
+        "status": "passed",
+        "durationMs": 122
+      },
+      {
+        "name": "audit-failure-refuses-read-and-secret-free-evidence",
+        "status": "passed",
+        "durationMs": 30
+      }
+    ],
+    "passed": true,
+    "outageReadMs": 2,
+    "audit": [
+      {
+        "action": "business.read",
+        "count": 8
+      },
+      {
+        "action": "business.read.denied",
+        "count": 6
+      },
+      {
+        "action": "enroll",
+        "count": 1
+      },
+      {
+        "action": "grant.revoke",
+        "count": 1
+      },
+      {
+        "action": "session.create",
+        "count": 4
+      },
+      {
+        "action": "session.logout",
+        "count": 1
+      },
+      {
+        "action": "ticket.issue",
+        "count": 5
+      },
+      {
+        "action": "user.disable",
+        "count": 2
+      }
+    ],
+    "secretScan": {
+      "credentialsChecked": 12,
+      "findings": 0
+    },
+    "endedAt": "2026-12-09T08:31:57.124Z",
+    "fixture": "synthetic users and business metadata; no monitoring samples or production credentials",
+    "sourceHashes": {
+      "p0/identity/check.mjs": "99a41a54ff5c4ae040c3056b06cccdac0ea752d558900f99c3e5e1a1c7815d02",
+      "p0/identity/manage.mjs": "018c3af796d30e084346f0dd280655aba39c6879219cf091bba4fc5ef6ea5b2a",
+      "p0/identity/policy.mjs": "2167faf81642152663de8255ff8040d955d0958ec794d9724c2eab0a2e0ad0a2",
+      "p0/identity/processes.mjs": "47d0e6941457eb7aad623bc79c4b5027b235cb7df64186f3465cee134dda2d6d",
+      "p0/identity/server.mjs": "20d1454bead39dce3045e7732fadcda98b5ec1482e504f12ecb476a12010c65d",
+      "p0/identity/store.mjs": "0e0c9b94bb1245009d8f3de02168eb6eb4d6fc06949b54dc26cf5207c6bbddfc",
+      "p0/identity/upstream.mjs": "2333cdd6524ef81b5d1abda808388be1ff9795648e7f9f81454f5d2f969a3cfd"
+    }
+  },
+  "container": {
+    "baseImage": "sha256:8117d207d8dabdc644dfc44856cba5d064548d4e743e6e2a222e11d16529a7b0",
+    "image": {
+      "id": "sha256:000072cac59bce6a521cd480cdbd76b0debec48bb03c85e1aa777fd1070acae1",
+      "os": "linux",
+      "arch": "arm64"
+    },
+    "isolation": {
+      "network": "none",
+      "readOnly": true,
+      "user": "1000:1000",
+      "cpus": 2,
+      "memory": "2g",
+      "pids": 128
+    },
+    "removed": true
+  },
+  "workshopRegression": {
+    "environment": {
+      "platform": "darwin",
+      "arch": "arm64",
+      "release": "25.6.0",
+      "node": "v24.19.0"
+    },
+    "tests": [
+      {
+        "name": "standalone-upstream-and-assets",
+        "status": "passed",
+        "durationMs": 333
+      },
+      {
+        "name": "persistent-storage-contracts",
+        "status": "passed",
+        "durationMs": 23
+      },
+      {
+        "name": "real-signup-login-avatar-and-invalid-credentials",
+        "status": "passed",
+        "durationMs": 60
+      },
+      {
+        "name": "all-bundled-blueprints-download-and-instantiate",
+        "status": "passed",
+        "durationMs": 125
+      },
+      {
+        "name": "workspace-write-and-cross-user-refusal",
+        "status": "passed",
+        "durationMs": 13
+      },
+      {
+        "name": "sigkill-restart-login-workspace-and-objects",
+        "status": "passed",
+        "durationMs": 367
+      },
+      {
+        "name": "missing-storage-binding-refuses-startup",
+        "status": "passed",
+        "durationMs": 305
+      }
+    ],
+    "passed": true
+  },
+  "rawEvidenceDirectories": [
+    ".local/p0/workshop-1796805080931",
+    ".local/p0/workshop-1796805110499",
+    ".local/p0/workshop-1796805233173"
+  ],
+  "limits": [
+    "Synthetic business metadata only; no monitoring samples or production access.",
+    "Upstream revocation synchronization and old RPC capability invalidation remain unimplemented; durable pending jobs block new monitoring authorization.",
+    "SQLite is a P0 persistence experiment, not PostgreSQL/RLS.",
+    "Browser login, TLS/CSRF, key rotation, rate limits, multi-instance and load testing are not covered.",
+    "Outage read latency is one local request, not a production performance commitment.",
+    "Original upstream UI and kernel sources remain unchanged.",
+    "No P0-P6 stage gate is passed by these checks."
+  ],
+  "finalChecks": {
+    "foundation": {
+      "command": "pnpm check",
+      "exitCode": 0,
+      "passedTests": 40,
+      "failedTests": 0,
+      "skippedTests": 0
+    },
+    "upstream": {
+      "command": "pnpm upstream:check",
+      "exitCode": 0,
+      "files": 15,
+      "clean": true
+    },
+    "readiness": {
+      "command": "pnpm readiness --strict",
+      "exitCode": 2,
+      "stageReady": false
+    },
+    "runs": [
+      {
+        "name": "check",
+        "startedAt": "2026-12-09T08:35:06.888Z",
+        "endedAt": "2026-12-09T08:35:08.539Z",
+        "code": 0,
+        "expectedCode": 0,
+        "expectedResult": true
+      },
+      {
+        "name": "upstream:check",
+        "startedAt": "2026-12-09T08:35:06.891Z",
+        "endedAt": "2026-12-09T08:35:07.152Z",
+        "code": 0,
+        "expectedCode": 0,
+        "expectedResult": true
+      },
+      {
+        "name": "readiness",
+        "startedAt": "2026-12-09T08:35:06.893Z",
+        "endedAt": "2026-12-09T08:35:07.122Z",
+        "code": 2,
+        "expectedCode": 2,
+        "expectedResult": true
+      }
+    ],
+    "rawDirectory": ".local/p0/identity-checks-1796805306887"
+  }
+}

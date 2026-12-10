@@ -1,0 +1,14 @@
+{
+  "endpoint": "https://monitor.example.invalid:8443/collector/v1/host",
+  "credentialFile": "/etc/mily-collector/installation-token.txt",
+  "caFile": null,
+  "stateDirectory": "/var/lib/mily-collector",
+  "intervalMs": 60000,
+  "application": {
+    "serviceUnit": "viteai-product.service",
+    "healthProfile": "product-v1",
+    "baseUrl": "http://127.0.0.1:3000",
+    "taskKey": "approval-notice",
+    "summaryFile": "/var/lib/viteai-monitor/approval-notice.json"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "name": "mily-os",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.30.1",
+  "engines": {
+    "node": ">=22.18.0 <23",
+    "pnpm": "10.30.1"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.build.json --noEmit",
+    "test": "pnpm build && node --test tests/*.test.mjs",
+    "check": "pnpm typecheck && pnpm test && node scripts/check-foundation.mjs",
+    "upstream:check": "node scripts/check-upstream.mjs",
+    "p0:prepare": "node scripts/p0/prepare.mjs",
+    "p0:upstream": "node scripts/p0/upstream-build.mjs",
+    "p0:runtime": "node scripts/p0/runtime.mjs",
+    "p0:workshop:build": "node scripts/p0/workshop-build.mjs",
+    "p0:workshop": "node scripts/p0/workshop.mjs",
+    "p0:identity": "node scripts/p0/identity.mjs",
+    "p0:revocation:build": "node scripts/p0/revocation-build.mjs",
+    "p0:revocation": "node scripts/p0/revocation.mjs",
+    "p0:revocation:workshop": "node scripts/p0/revocation-workshop.mjs",
+    "p0:access:build": "node scripts/p0/revocation-build.mjs --access",
+    "p0:access": "node scripts/p0/access.mjs",
+    "p0:access:browser": "node scripts/p0/access.mjs --browser",
+    "p0:logout:build": "node scripts/p0/revocation-build.mjs --logout",
+    "p0:logout": "node scripts/p0/access.mjs --logout",
+    "p0:logout:browser": "node scripts/p0/access.mjs --logout --browser",
+    "p0:monitor": "node scripts/p0/access.mjs --monitor",
+    "p0:monitor:browser": "node scripts/p0/access.mjs --monitor --browser",
+    "readiness": "node scripts/readiness.mjs",
+    "demo": "pnpm build && node scripts/demo.mjs",
+    "p0:codemode:build": "node scripts/p0/revocation-build.mjs --codemode",
+    "p0:codemode": "node scripts/p0/access.mjs --codemode",
+    "p0:executor:build": "node scripts/p0/revocation-build.mjs --executor",
+    "p0:executor": "node scripts/p0/access.mjs --executor",
+    "p0:alpha:kernel": "node scripts/p0/revocation-build.mjs --alpha",
+    "p0:alpha:build": "node scripts/p0/alpha-build.mjs",
+    "p0:alpha": "node scripts/p0/alpha-check.mjs",
+    "p0:application:systemd": "node scripts/p0/application-systemd-check.mjs",
+    "release:test:build": "node scripts/release/build-test-kits.mjs",
+    "release:test:check": "node scripts/release/check-test-kits.mjs"
+  },
+  "devDependencies": {
+    "ajv": "8.17.1",
+    "typescript": "5.9.3"
+  }
+}

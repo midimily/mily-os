@@ -1,0 +1,94 @@
+--- a/packages/workshop-backend/src/agent.ts
++++ b/packages/workshop-backend/src/agent.ts
+@@ -3651,6 +3651,14 @@
+   if (instanceInstructions) {
+     systemPromptSlots[0] += `\n\n${instanceInstructions}`;
+   }
++  // Fixed P0 read-only build: no inherited resource/catalog instructions or capability claims.
++  systemPromptSlots = [
++    "You are a read-only diagnostic assistant in an isolated P0 experiment. " +
++    "Only executeCode is available. It can compute over supplied synthetic input; " +
++    "env is empty, self is absent, network and persistent capabilities are unavailable. " +
++    "No production or business-data authority is delegated. Never claim health from zero samples.",
++    "",
++  ];
+   // Prompt caches are shared across the provider account, so anyone on it could probe for a cached
+   // prefix. The workspace's random salt leads the project-specific part, so nobody without this
+   // prompt can probe that part, or the chat after it.
+@@ -4299,10 +4307,8 @@
+               "}\n" +
+               "```\n" +
+               "\n" +
+-              "`env` and `ctx` are the usual objects passed to Cloudflare Workers event " +
+-              "handlers. `env` contains the bindings, and `ctx` contains various functions " +
+-              "and information related to the execution context. `self` is a magic object " +
+-              "that points back to this chat thread.",
++              "In this P0 read-only build, env is empty, self is undefined, and ctx is " +
++              "an isolated execution context without parent bindings or persistent restore authority.",
+         }),
+       }),
+       execute: async (toolCallId, {code}) => {
+@@ -4480,6 +4486,11 @@
+     // assertMayModifyWorkpiece).
+     tools = Object.fromEntries(SPAWNED_AGENT_TOOLS.map(name => [name, tools[name]]));
+   }
++
++  // Enforcement is in the actual dispatch table, not only in the prompt or model declaration.
++  tools = {executeCode: tools.executeCode};
++  tools.executeCode.description = "Execute a JavaScript module for read-only calculation. " +
++      "No env bindings, self callbacks, persistence or network access are provided.";
+ 
+   // Calls that reached a tool's execute(), so tool_execution_end can tell the ones pi rejected.
+   let executedToolCalls = new Set<string>();
+--- a/packages/workshop-backend/src/overseer.ts
++++ b/packages/workshop-backend/src/overseer.ts
+@@ -11252,21 +11252,18 @@
+           // from calling itself in a loop.
+           "disallow_importable_env",
+ 
+-          // Make ctx.restore() available.
+-          "allow_irrevocable_stub_storage",
+         ],
++        limits: {cpuMs: 50, subRequests: 0},
+         mainModule: "harness.js",
+         modules: {
+           "harness.js": CODE_MODE_HARNESS,
+           "agent.js": code,
+         },
+-        // The agent's env holds the chat's named bindings (see getEnvForAgent).
+-        env: this.getEnvForAgent(chatId, bindings, executionId),
++        // Fixed P0 read-only ceiling: do not mint GIT, gadgets, gatekeepers or callback bindings.
++        env: {},
+         tails: [this.ctx.exports.CodeModeTailLoopback({props: tailProps})],
+-        // The code can read restricted data through its env and fetch on the next line, so its
+-        // fetcher asks the workspace about every request.
+-        globalOutbound: this.makeFetchLoopback({from: "agent", chatId},
+-                                               {executionId, agentDriven: true}),
++        // A missing egress capability is enforced even if a model emits fetch() directly.
++        globalOutbound: null,
+       };
+ 
+       let entrypoint = this.env.LOADER.load(workerDef).getEntrypoint<CodeModeEntrypoint>();
+@@ -11274,20 +11271,10 @@
+       // First check the code actually starts up. Treat startup errors as total failures.
+       await entrypoint.verify();
+ 
+-      // Create the `self` magic object that allows executed code to call back into this
+-      // chat thread. Uses the initiator's user ID for model resolution on callbacks.
+-      let selfStub = this.ctx.exports.AgentSelfLoopback({props: {
+-        overseerId: this.ctx.id.toString(),
+-        chatId,
+-        initiatorUserId: this.users.idFromName(initiator.id).toString(),
+-        initiatorModelId,
+-      }});
+-
+       let error: string | undefined;
+       try {
+-        // The forger is a transient stub argument, so the capability to forge persistent
+-        // gadget-restore stubs lives exactly as long as this run() call.
+-        await entrypoint.run(selfStub, new RestoreForgerImpl(this, chatId, bindings));
++        // Do not hand executed code the parent chat callback or persistent-stub forger.
++        await entrypoint.run();
+       } catch (err) {
+         if (err instanceof Error && err.stack) {
+           error = err.stack;

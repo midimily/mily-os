@@ -1,0 +1,37 @@
+import {resolve,relative} from 'node:path';
+import {mkdirSync,cpSync,writeFileSync,readFileSync,readdirSync,mkdtempSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import {pathToFileURL} from 'node:url';
+import {createHash} from 'node:crypto';
+import {root,readJson} from '../lib/foundation.mjs';
+import {PROFILE,FEATURES,files,hash} from '../../p0/alpha/release.mjs';
+const kernel=readJson('.local/p0/alpha-build.json');
+for(const [p,h] of Object.entries(kernel.patchHashes))if(hash(resolve(root,p))!==h)throw new Error('Rebuild changed kernel sources first');
+const directory=mkdtempSync(resolve(root,'.local/p0/alpha-release-'));
+const backend=createRequire(resolve(kernel.checkout,'packages/workshop-backend/package.json'));
+const {build}=await import(pathToFileURL(backend.resolve('esbuild')));
+for(const name of ['server','kernel','cli'])await build({entryPoints:[resolve(root,`p0/alpha/${name}.mjs`)],outfile:resolve(directory,name+'.mjs'),bundle:true,platform:'node',format:'esm',target:'node24',alias:{jose:backend.resolve('jose')}});
+await build({entryPoints:[resolve(root,'p0/alpha/app.js')],outfile:resolve(directory,'app.js'),bundle:true,platform:'browser',format:'esm',target:'es2022',alias:{'p0-password':resolve(kernel.checkout,'packages/workshop-frontend/src/passwordHash.ts')}});
+await build({entryPoints:[resolve(kernel.checkout,'packages/workshop-frontend/src/passwordHash.ts')],outfile:resolve(directory,'password.mjs'),bundle:true,platform:'node',format:'esm',target:'node24'});
+await build({entryPoints:[resolve(root,'p0/collector/cli.mjs')],outfile:resolve(directory,'collector.mjs'),bundle:true,format:'esm',platform:'node',target:'node24'});
+cpSync(resolve(root,'p0/alpha/index.html'),resolve(directory,'index.html'));cpSync(resolve(root,'p0/browser/style.css'),resolve(directory,'style.css'));cpSync(resolve(kernel.checkout,'LICENSE'),resolve(directory,'UPSTREAM-LICENSE'));
+cpSync(resolve(kernel.output,'bundle'),resolve(directory,'bundle'),{recursive:true,filter:p=>!p.endsWith('.map')});cpSync(resolve(root,'p0/storage'),resolve(directory,'storage'),{recursive:true});
+const q=JSON.stringify;
+const modules=readdirSync(resolve(directory,'bundle')).filter(n=>/\.(js|txt|wasm)$/.test(n)).sort((a,b)=>a==='server.js'?-1:b==='server.js'?1:a.localeCompare(b)).map(n=>`(name=${q(n)},${n.endsWith('.js')?'esModule':n.endsWith('.txt')?'text':'wasm'}=embed ${q('$RELEASE/bundle/'+n)})`);
+const classes=['UserDurableObject','OverseerDurableObject','AdminSettings','PendingLogin','UserDirectoryDurableObject','AdminAuditDurableObject'];
+const wrapped=(name,scope,type)=>`(name=${q(name)},wrapped=(moduleName="mily:storage",entrypoint=${q(type)},innerBindings=[(name="STORE",durableObjectNamespace=(className="Store",serviceName="storage")),(name="SCOPE",text=${q(scope)})]))`;
+const cfg=`using Workerd = import "/workerd/workerd.capnp";
+const config :Workerd.Config = (
+ extensions=[(modules=[(name="mily:storage",internal=true,esModule=embed "$RELEASE/storage/bindings.js"),(name="mily:storage-core",internal=true,esModule=embed "$RELEASE/storage/core.js")])],
+ services=[(name="workshop",worker=(modules=[${modules}],compatibilityDate="2026-09-04",compatibilityFlags=["nodejs_compat","allow_irrevocable_stub_storage","global_fetch_strictly_public"],
+ durableObjectNamespaces=[${classes.map(n=>`(className=${q(n)},uniqueKey=${q('mily-alpha-'+n+'-v1')},enableSql=true)`)}],durableObjectStorage=(localDisk="state"),globalOutbound="deny",
+ bindings=[${wrapped('BLUEPRINTS','blueprints','kv')},${wrapped('AVATARS','avatars','kv')},${wrapped('BLUEPRINT_CONTENT','blueprint-content','r2')},(name="MILY_ALPHA_KEY",text=embed "$INSTANCE/alpha-key.txt"),(name="MILY_REVOCATION_KEY",text=embed "$INSTANCE/revocation-key.txt"),(name="WORKSHOP_ENVIRONMENT",text="production"),(name="CF_VERSION_METADATA",json="{\\"id\\":\\"mily-alpha-dev\\"}")])),
+ (name="storage",worker=(modules=[(name="store.js",esModule=embed "$RELEASE/storage/store.js"),(name="core.js",esModule=embed "$RELEASE/storage/core.js")],compatibilityDate="2026-09-04",globalOutbound="deny",durableObjectNamespaces=[(className="Store",uniqueKey="mily-alpha-bindings-v1",enableSql=true)],durableObjectStorage=(localDisk="state"))),
+ (name="state",disk=(path="$INSTANCE/state",writable=true)),(name="deny",network=(allow=[]))],
+ sockets=[(name="http",address="127.0.0.1:8788",http=(),service=(name="workshop",entrypoint="MilyAlphaIdentity"))]);\n`;
+writeFileSync(resolve(directory,'workshop.capnp'),cfg);writeFileSync(resolve(directory,'bootstrap.capnp'),cfg.replace('entrypoint="MilyAlphaIdentity"','entrypoint="MilyAlphaProvisioner"'));
+const contract=createHash('sha256');for(const p of [...files(resolve(kernel.checkout,'packages/workshop-backend/src/storage-schema')),resolve(kernel.checkout,'packages/workshop-backend/src/user.ts'),resolve(root,'p0/identity/store.mjs'),resolve(root,'p0/identity/monitoring-store.mjs'),resolve(root,'p0/collector/receiver.mjs')].sort())contract.update(readFileSync(p));contract.update(classes.join('|'));
+const sourceHashes=Object.fromEntries(['p0/alpha','p0/collector','p0/upstream-alpha','p0/identity','packages/monitoring-domain/src','packages/monitoring-contracts/src'].flatMap(p=>files(resolve(root,p))).concat([resolve(root,'scripts/p0/alpha-build.mjs'),resolve(root,'scripts/p0/revocation-build.mjs'),resolve(root,'p0/browser/policy.mjs'),resolve(root,'p0/browser/style.css'),resolve(root,'scripts/p0/alpha-check.mjs'),resolve(root,'scripts/p0/lab-runner.mjs')]).map(p=>[relative(root,p),hash(p)]));
+const manifest={format:1,targetVersion:'0.1.0-alpha.1',buildId:'alpha-dev-'+Date.now(),profile:PROFILE,baseline:kernel.baseline,compatibility:{identity:5,monitoring:1,receiver:2,storageContract:contract.digest('hex')},features:FEATURES,runtime:{node:'24.19.0',workerd:'2026-11-23'},sourceHashes,patchHashes:kernel.patchHashes,files:Object.fromEntries(files(directory).map(p=>[relative(directory,p),hash(p)]))};
+writeFileSync(resolve(directory,'release.json'),JSON.stringify(manifest,null,2)+'\n');writeFileSync(resolve(root,'.local/p0/alpha-release.json'),JSON.stringify({directory,...manifest},null,2)+'\n');
+console.log(JSON.stringify({directory,buildId:manifest.buildId,files:Object.keys(manifest.files).length}));

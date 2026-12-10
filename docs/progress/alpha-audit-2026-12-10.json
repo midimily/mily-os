@@ -1,0 +1,393 @@
+{
+  "date": "2026-12-10",
+  "timezone": "Asia/Hong_Kong",
+  "round": "E016",
+  "kind": "scope-and-ledger-audit",
+  "latestCodeRound": "E015",
+  "alpha": {
+    "plannedVersion": "0.1.0-alpha.1",
+    "platformArtifact": null,
+    "collectorArtifact": null,
+    "releaseReady": false,
+    "aiEnabledByDefault": false
+  },
+  "phaseStatus": [
+    {
+      "id": "P0",
+      "tasks": [
+        {
+          "id": "P0-01",
+          "status": "in_progress"
+        },
+        {
+          "id": "P0-02",
+          "status": "in_progress"
+        },
+        {
+          "id": "P0-03",
+          "status": "in_progress"
+        },
+        {
+          "id": "P0-04",
+          "status": "in_progress"
+        },
+        {
+          "id": "P0-05",
+          "status": "in_progress"
+        },
+        {
+          "id": "P0-06",
+          "status": "in_progress"
+        },
+        {
+          "id": "P0-07",
+          "status": "in_progress"
+        },
+        {
+          "id": "P0-08",
+          "status": "in_progress"
+        }
+      ]
+    },
+    {
+      "id": "P1",
+      "tasks": [
+        {
+          "id": "P1-01",
+          "status": "not_started"
+        },
+        {
+          "id": "P1-02",
+          "status": "not_started"
+        },
+        {
+          "id": "P1-03",
+          "status": "not_started"
+        }
+      ]
+    },
+    {
+      "id": "P2",
+      "tasks": [
+        {
+          "id": "P2-01",
+          "status": "not_started"
+        },
+        {
+          "id": "P2-02",
+          "status": "not_started"
+        }
+      ]
+    },
+    {
+      "id": "P3",
+      "tasks": [
+        {
+          "id": "P3-01",
+          "status": "not_started"
+        },
+        {
+          "id": "P3-02",
+          "status": "not_started"
+        },
+        {
+          "id": "P3-03",
+          "status": "not_started"
+        }
+      ]
+    },
+    {
+      "id": "P4",
+      "tasks": [
+        {
+          "id": "P4-01",
+          "status": "not_started"
+        },
+        {
+          "id": "P4-02",
+          "status": "not_started"
+        }
+      ]
+    },
+    {
+      "id": "P5",
+      "tasks": [
+        {
+          "id": "P5-01",
+          "status": "not_started"
+        },
+        {
+          "id": "P5-02",
+          "status": "not_started"
+        }
+      ]
+    },
+    {
+      "id": "P6",
+      "tasks": [
+        {
+          "id": "P6-01",
+          "status": "not_started"
+        },
+        {
+          "id": "P6-02",
+          "status": "not_started"
+        }
+      ]
+    }
+  ],
+  "formalAcceptance": [
+    {
+      "id": "AC-01",
+      "status": "not_run"
+    },
+    {
+      "id": "AC-02",
+      "status": "not_run"
+    },
+    {
+      "id": "AC-03",
+      "status": "not_run"
+    },
+    {
+      "id": "AC-04",
+      "status": "not_run"
+    },
+    {
+      "id": "AC-05",
+      "status": "not_run"
+    },
+    {
+      "id": "AC-06",
+      "status": "not_run"
+    },
+    {
+      "id": "AC-07",
+      "status": "not_run"
+    },
+    {
+      "id": "AC-08",
+      "status": "not_run"
+    },
+    {
+      "id": "AC-09",
+      "status": "not_run"
+    },
+    {
+      "id": "AC-10",
+      "status": "not_run"
+    },
+    {
+      "id": "AC-11",
+      "status": "not_run"
+    },
+    {
+      "id": "AC-12",
+      "status": "not_run"
+    },
+    {
+      "id": "AC-13",
+      "status": "not_run"
+    },
+    {
+      "id": "AC-14",
+      "status": "not_run"
+    },
+    {
+      "id": "V-01",
+      "status": "not_run"
+    },
+    {
+      "id": "V-02",
+      "status": "not_run"
+    },
+    {
+      "id": "V-03",
+      "status": "not_run"
+    },
+    {
+      "id": "V-04",
+      "status": "not_run"
+    },
+    {
+      "id": "V-05",
+      "status": "not_run"
+    },
+    {
+      "id": "V-06",
+      "status": "not_run"
+    },
+    {
+      "id": "V-07",
+      "status": "not_run"
+    },
+    {
+      "id": "V-08",
+      "status": "not_run"
+    }
+  ],
+  "reports": [
+    {
+      "file": "docs/acceptance/p0-scoped-monitoring-2026-12-10.json",
+      "round": "E015",
+      "runs": [
+        {
+          "name": "macos",
+          "directory": ".local/p0/workshop-1796895394924-vIIEbB",
+          "testCount": 36,
+          "driverSha256": "8ee1871013262b8c947e91961ace84668787cc5cdb1e259aaf02b1c6c08baed3",
+          "originalReportVerified": true,
+          "rerun": false
+        },
+        {
+          "name": "linux",
+          "directory": ".local/p0/workshop-1796895394924-MI8bv9",
+          "testCount": 36,
+          "driverSha256": "1e9eb35a3c1c51f5d01ba0a1992ab959efc65146da0cc401d54cdfba81a9941e",
+          "originalReportVerified": true,
+          "rerun": false
+        }
+      ],
+      "currentSourceCheck": true,
+      "currentSourceCount": 56
+    },
+    {
+      "file": "docs/acceptance/p0-hard-memory-2026-12-10.json",
+      "round": "E014",
+      "runs": [
+        {
+          "name": "linux",
+          "directory": ".local/p0/workshop-1796880251732-21xTSe",
+          "testCount": 37,
+          "driverSha256": "297916a478b0fd78977d6ced1874e7ea68863af5e6fdbd6daeec0831d379ecf0",
+          "originalReportVerified": true,
+          "rerun": false
+        },
+        {
+          "name": "codemodeRegression",
+          "directory": ".local/p0/workshop-1796880250395-8XlpX8",
+          "testCount": 20,
+          "driverSha256": "994baf7bdbeed4870138313d42ccdf39754c63a2df68484ed03cc34ca0c45881",
+          "originalReportVerified": true,
+          "rerun": false
+        },
+        {
+          "name": "monitorRegression",
+          "directory": ".local/p0/workshop-1796880250395-YKB6mn",
+          "testCount": 32,
+          "driverSha256": "7ebde99aee5bdcd040625e6724377b7b2b516ac3c627d41a56f6dad9ffc57efb",
+          "originalReportVerified": true,
+          "rerun": false
+        }
+      ],
+      "currentSourceCheck": false,
+      "currentSourceCount": null
+    },
+    {
+      "file": "docs/acceptance/p0-code-mode-2026-12-10.json",
+      "round": "E012",
+      "runs": [
+        {
+          "name": "mac",
+          "directory": ".local/p0/workshop-1796878209378-kg7qXG",
+          "testCount": 20,
+          "driverSha256": "717341368be4e32873431ca5c937f955169357803c9d1290f0112cc9a7164db9",
+          "originalReportVerified": true,
+          "rerun": false
+        },
+        {
+          "name": "monitor",
+          "directory": ".local/p0/workshop-1796878237284-DA1lRt",
+          "testCount": 32,
+          "driverSha256": "6f0ba74e7a9c404ab91da7703e20bfc1909ea2ce56e92c2c373d9b0c0373d3fd",
+          "originalReportVerified": true,
+          "rerun": false
+        },
+        {
+          "name": "linux",
+          "directory": ".local/p0/workshop-1796878267604-QR8n6l",
+          "testCount": 20,
+          "driverSha256": "d701ea18c0c8d81e235eb2efe1ec17beb3c8c7c7f71306232a7c15282c0841e5",
+          "originalReportVerified": true,
+          "rerun": false
+        }
+      ],
+      "currentSourceCheck": false,
+      "currentSourceCount": null
+    }
+  ],
+  "checks": [
+    {
+      "name": "foundation",
+      "expectedCode": 0,
+      "log": ".local/p0/alpha-audit-sqoBzg/foundation.log",
+      "logSha256": "aa1fab9f862e06b8a52dbebb9e3894cb7902afed902c4848f451dddbe8c35700",
+      "command": "pnpm",
+      "args": [
+        "check"
+      ],
+      "startedAt": "2026-12-10T09:47:59.763Z",
+      "endedAt": "2026-12-10T09:48:01.447Z",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "passed": true,
+      "expectedResult": true
+    },
+    {
+      "name": "upstream",
+      "expectedCode": 0,
+      "log": ".local/p0/alpha-audit-sqoBzg/upstream.log",
+      "logSha256": "407168c3769c2eb3153ddb9a2e40e04d8ea6cfc72465896ff829ef7ae519279c",
+      "command": "pnpm",
+      "args": [
+        "upstream:check"
+      ],
+      "startedAt": "2026-12-10T09:47:59.768Z",
+      "endedAt": "2026-12-10T09:48:00.021Z",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "passed": true,
+      "expectedResult": true
+    },
+    {
+      "name": "readiness",
+      "expectedCode": 2,
+      "log": ".local/p0/alpha-audit-sqoBzg/readiness.log",
+      "logSha256": "51979fc7d1a385814c9af2035541f0a9e3f1414c07b81365ebfc18d6f48125af",
+      "command": "pnpm",
+      "args": [
+        "readiness",
+        "--strict"
+      ],
+      "startedAt": "2026-12-10T09:47:59.770Z",
+      "endedAt": "2026-12-10T09:48:00.001Z",
+      "code": 2,
+      "signal": null,
+      "timedOut": false,
+      "passed": false,
+      "expectedResult": true
+    }
+  ],
+  "directory": ".local/p0/alpha-audit-sqoBzg",
+  "limitations": [
+    "No runtime integration rerun; previous reports verified against original artifacts",
+    "No Debian 12/13 host or low-resource capacity evidence",
+    "No release artifacts, production connections, notifications or installation",
+    "Alpha subset does not change full P0-P6/AC/V readiness"
+  ],
+  "documents": {
+    "docs/releases/ALPHA_PACKAGE_SCOPE.md": "cd139563295062854caac532ea2b001a65e6dd8e7f5bb53d82d25201d64223ae",
+    "docs/releases/V1_VPS_CAPABILITIES.md": "dec272fae4aabdb7d6681f0eda9251575bf285304d8cf07a723ba7051ce4ecf5",
+    "docs/progress/README.md": "2056526456fb52a21604f89de9d31b15c85298dcf8df4cd8bfe8edb44320b2d8",
+    "docs/progress/ENGINEERING_LOG.md": "2db6d344f13fa7050317fac54bd2a2ac1b3ab33903d54dbc40b86c8ea3c8de2c",
+    "docs/progress/AUDIT_2026-12-10_ALPHA.md": "1b32db3318612b83f9fb6939cda7bacf95ea3c1669c8dc81805ce652729ed0d5",
+    "docs/foundation/README.md": "6862dd9505eb1c4bce9911cb71e47391e914d8f9d49a4cf4ea4bdb3b6d02f72a",
+    "docs/p0/README.md": "ef22d49f3063e44c2f546d7c3483e5cc6e503583f33bb78e48e925b5d7bd515f",
+    "README.md": "ad42dfc5d96b9c76ca8c31af31fb05b11e7a4a0c7aafcc6b58f708cc106d3a4d",
+    "deploy/README.md": "844848b02a33850a1c1934bd25380fdc37de621c1e88dbe3874cb71282bae1ae",
+    "config/phase-gates.json": "ea00666ee700435e7cfd0e5e0d7e66d1e8ecd71455f816cc91aa67a78e9c0587",
+    "package.json": "95437ab5e0326f32c1a3a2f9c3495e621eea85d0b63d7ae10e76fde4e8dcf0e3"
+  }
+}

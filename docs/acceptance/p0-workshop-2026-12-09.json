@@ -1,0 +1,245 @@
+{
+  "date": "2026-12-09",
+  "baseline": "2b51c1983aec2d6cf31822b8d540130f38c9aaf3",
+  "revision": "uncommitted source hashes",
+  "sourceHashes": {
+    "p0/storage/bindings.js": "f9c536f2764b4ae67ea7ffaaf458a3bec2fc01925a3007e51aad48d3e6e51ce7",
+    "p0/storage/core.js": "7a3b458459a0f84f778d260a9e572c49c6f8c4b34e270557cc20915fa3e8cd41",
+    "p0/storage/store.js": "247044e848b665be07242c5e37a03f4f522525f7374a0681bc3f626bee18898f",
+    "p0/workshop/.dockerignore": "b29fed062e692b7d49c61628908351cffaec40d5db89dcd9d27095f29638f43d",
+    "p0/workshop/Dockerfile": "d7e8286597fa12c810a7e6f6365e507a0d6e20fd16c764f4cdbaf7d8ca17692a",
+    "p0/workshop/boot.mjs": "11b9782be1fc14bb8ebb86f9cfec4a58ef839e7f29dab05984c4d4422f80c5e3",
+    "p0/workshop/check.mjs": "e754311a21e2e1562caed57774eaf6e514a4c6c59384b251f23831dd76052e51",
+    "p0/workshop/storage-check.js": "d38a80bd0288f4b8b911a455e082ae7d0e51b9298d04c5981be5d972b4a0bc51",
+    "package.json": "279b3cb52bb9b7197a38ae6830ecb2492aceb0d9ee91606e510866d2734470a1",
+    "scripts/p0/prepare.mjs": "621097a3f25cbe0c6f713ab2ad8d2b008bf3c9cb86da4d00694e5ed80161a78a",
+    "scripts/p0/process.mjs": "1fa8379229c3ff1d3daebc22dea069a0fe9aa532c766427d8a87baef3b6ed3a8",
+    "scripts/p0/runtime.mjs": "3fdb8caf18854e25e913b34025ebf5c5c75e1e7d40b78d88b4913431baa7feaa",
+    "scripts/p0/upstream-build.mjs": "2ff8925caf61c3394dae5b3e2f38a9a2e42df5e0c6c08876fc604ad05c0258b4",
+    "scripts/p0/workshop-build.mjs": "add758864e1103a2de4b8067f38d0e6bea5c87a8efd44733265dfc23f1610523",
+    "scripts/p0/workshop-prepare.mjs": "992c0a5ff34df95bea12325c6e1ee83ce96000d6111d95f7fc8cbbaef88d93b2",
+    "scripts/p0/workshop.mjs": "67f096d1a713555b459ce49e96ef05758e7ef074fe1a46b51b598e18aa2f78c0",
+    "tests/p0-storage.test.mjs": "e5ce1b1b813d12743b419be7540a051512c8fdb410e7432bb534e4d4cff39cbd"
+  },
+  "upstreamManifest": {
+    "baseline": "2b51c1983aec2d6cf31822b8d540130f38c9aaf3",
+    "expectedBlueprints": [
+      "format.document",
+      "format.slides",
+      "format.spreadsheet"
+    ],
+    "bundleHashes": {
+      "0034daa10d9f135409e33a160dbf09a4b4f05a04-capnweb-module.txt": "bcde163637a5eb059c4d6cbdc43d26fa875ef3ad6dae7156d9afa33e09b715f4",
+      "27ac4efd446a8e42f66c23f2800bc4c5046b244f-worktree-binding.txt": "e478be5c691de2126069ebdc30ea0f1ca5dc2ca5bf4ded46bd6f95a8cf9ae1df",
+      "2c62e835303dca21309b1823c80918a4d40ff768-decision-model-binding.txt": "8b1bf8cb006ad01eb8a1c2b3ccb5cf3ee135c457f5ef00f02f4a306f3637ae31",
+      "3c7d98e2479ab707f20030fde101ac533b7ce566-exports-binding.txt": "ae1f284721626d7ec2a346f88cdd5615eae04cb8205863986c5cb2a63498dc0b",
+      "45712d46fdc49527b927eb40f539dc4de45da1d7-html-sanitizer-runtime.txt": "096b7ff44fc4f7e4d14e35c287863337bc6202b367e0143f5160581457aa87eb",
+      "69fba2c1f6b1b4cc72f75bf782397e717f045bb4-agent-spawner-binding.txt": "d2a29158c2b27aeec692d7d93a31e1e1dc9a4373b1fda61545472f3c5bcd3ab9",
+      "926f572006949f2ac74febf04a120a459c723d57-browser-export-runtime.txt": "4129b8b46468910ce6c3eaf092ab5bd9c78f9e25d53f609a3808aecc36cab70f",
+      "README.md": "d74a58e25900f62c26b527fcff16766e4bfea6563f915084615a2b2612513f3b",
+      "ceed0dfab1ad175d8ed2801d4f356708efcd5a3e-ai-model-binding.txt": "bd79d266b323818fa9fbd8c87dbbc73546ee6c3fea108d1ed80e75e64add3dea",
+      "server.js": "5dcd93910982663b4921747a6a7af8e0dd247360da04f6e6ec47fc64d46feb17"
+    }
+  },
+  "macos": {
+    "kind": "upstream-workshop-integration",
+    "baseline": "2b51c1983aec2d6cf31822b8d540130f38c9aaf3",
+    "environment": {
+      "platform": "darwin",
+      "arch": "arm64",
+      "release": "25.6.0",
+      "node": "v24.19.0"
+    },
+    "workerd": "workerd 2026-11-23",
+    "startedAt": "2026-12-09T08:03:48.865Z",
+    "tests": [
+      {
+        "name": "standalone-upstream-and-assets",
+        "status": "passed",
+        "durationMs": 333
+      },
+      {
+        "name": "persistent-storage-contracts",
+        "status": "passed",
+        "durationMs": 23
+      },
+      {
+        "name": "real-signup-login-avatar-and-invalid-credentials",
+        "status": "passed",
+        "durationMs": 53
+      },
+      {
+        "name": "all-bundled-blueprints-download-and-instantiate",
+        "status": "passed",
+        "durationMs": 117
+      },
+      {
+        "name": "workspace-write-and-cross-user-refusal",
+        "status": "passed",
+        "durationMs": 11
+      },
+      {
+        "name": "sigkill-restart-login-workspace-and-objects",
+        "status": "passed",
+        "durationMs": 372
+      },
+      {
+        "name": "missing-storage-binding-refuses-startup",
+        "status": "passed",
+        "durationMs": 307
+      }
+    ],
+    "passed": true,
+    "storage": {
+      "passed": [
+        "kv-binary-metadata-and-namespace-isolation",
+        "literal-prefix-cursor-and-cross-scope-refusal",
+        "ttl-expired-read-and-list",
+        "r2-stream-binary-metadata-checksum-and-consumption",
+        "r2-pagination-batch-delete-and-unsupported-refusal",
+        "failed-stream-no-partial-write"
+      ]
+    },
+    "blueprints": {
+      "format.document": {
+        "sha256": "5314e3670db14f1f15f56b9a606da637ec3f8c80efac7931c1b4c3e59f5692f0",
+        "bytes": 157579,
+        "commitId": "d7a28114b8a2aaa348dc02561dcf13db058daa52"
+      },
+      "format.slides": {
+        "sha256": "9650ecf18176cdc2148a82dead7a616fd271d0cf6b13d2d267a379c91645abd3",
+        "bytes": 319329,
+        "commitId": "ef25a8fca3aefe00b83c7484a6572be823cad6cb"
+      },
+      "format.spreadsheet": {
+        "sha256": "5e388d51e1b3432950821d3e1cfb38f843a2b66fe01e9ac2664dea1d6426d8ce",
+        "bytes": 244796,
+        "commitId": "9570e6c93dc7e99597054c48e9683a3ee02bd59f"
+      }
+    },
+    "endedAt": "2026-12-09T08:03:50.102Z"
+  },
+  "linux": {
+    "image": {
+      "id": "sha256:ad4a141ceb0dac28c66566001380600d3834c547117cf15d937c6daa806da28a",
+      "os": "linux",
+      "arch": "arm64"
+    },
+    "baseImage": "sha256:8117d207d8dabdc644dfc44856cba5d064548d4e743e6e2a222e11d16529a7b0",
+    "isolation": {
+      "network": "none",
+      "readOnly": true,
+      "user": "1000:1000",
+      "cpus": 2,
+      "memory": "2g",
+      "pids": 128
+    },
+    "containerRemoved": true,
+    "result": {
+      "kind": "upstream-workshop-integration",
+      "baseline": "2b51c1983aec2d6cf31822b8d540130f38c9aaf3",
+      "environment": {
+        "platform": "linux",
+        "arch": "arm64",
+        "release": "6.8.0-117-generic",
+        "node": "v24.19.0"
+      },
+      "workerd": "workerd 2026-11-23",
+      "startedAt": "2026-12-09T08:03:58.895Z",
+      "tests": [
+        {
+          "name": "standalone-upstream-and-assets",
+          "status": "passed",
+          "durationMs": 346
+        },
+        {
+          "name": "persistent-storage-contracts",
+          "status": "passed",
+          "durationMs": 23
+        },
+        {
+          "name": "real-signup-login-avatar-and-invalid-credentials",
+          "status": "passed",
+          "durationMs": 59
+        },
+        {
+          "name": "all-bundled-blueprints-download-and-instantiate",
+          "status": "passed",
+          "durationMs": 144
+        },
+        {
+          "name": "workspace-write-and-cross-user-refusal",
+          "status": "passed",
+          "durationMs": 10
+        },
+        {
+          "name": "sigkill-restart-login-workspace-and-objects",
+          "status": "passed",
+          "durationMs": 402
+        },
+        {
+          "name": "missing-storage-binding-refuses-startup",
+          "status": "passed",
+          "durationMs": 316
+        }
+      ],
+      "passed": true,
+      "storage": {
+        "passed": [
+          "kv-binary-metadata-and-namespace-isolation",
+          "literal-prefix-cursor-and-cross-scope-refusal",
+          "ttl-expired-read-and-list",
+          "r2-stream-binary-metadata-checksum-and-consumption",
+          "r2-pagination-batch-delete-and-unsupported-refusal",
+          "failed-stream-no-partial-write"
+        ]
+      },
+      "blueprints": {
+        "format.document": {
+          "sha256": "5314e3670db14f1f15f56b9a606da637ec3f8c80efac7931c1b4c3e59f5692f0",
+          "bytes": 157579,
+          "commitId": "d7a28114b8a2aaa348dc02561dcf13db058daa52"
+        },
+        "format.slides": {
+          "sha256": "9650ecf18176cdc2148a82dead7a616fd271d0cf6b13d2d267a379c91645abd3",
+          "bytes": 319329,
+          "commitId": "ef25a8fca3aefe00b83c7484a6572be823cad6cb"
+        },
+        "format.spreadsheet": {
+          "sha256": "5e388d51e1b3432950821d3e1cfb38f843a2b66fe01e9ac2664dea1d6426d8ce",
+          "bytes": 244796,
+          "commitId": "9570e6c93dc7e99597054c48e9683a3ee02bd59f"
+        }
+      },
+      "endedAt": "2026-12-09T08:04:00.204Z"
+    }
+  },
+  "evidenceHashes": {
+    "macosIntegration": "c21324a656dcb2cfade5c3b932202cbd5fe7e6cb1b5cc6fc073bbc20b7bf4927",
+    "linuxIntegration": "28f01fc14ff078fa2f1a25f0b38280744a5602e17e4fc9eaf9d4546960635412"
+  },
+  "limits": [
+    "1 MiB per object; declared KV/R2 subset only",
+    "test configuration; browser UI and Argon2 not tested",
+    "TTL expiry filters reads/listing; physical cleanup not implemented",
+    "No production, real model, vendor notification or agent operation",
+    "Disk-full, concurrency/load, production object store and monitoring authorization bridge unverified"
+  ],
+  "stageExit": "not_passed",
+  "foundationChecks": {
+    "pnpm check": {
+      "exitCode": 0,
+      "testsPassed": 32,
+      "testsSkipped": 0
+    },
+    "pnpm upstream:check": {
+      "exitCode": 0,
+      "filesVerified": 15,
+      "clean": true
+    },
+    "pnpm readiness --strict": {
+      "exitCode": 2,
+      "stageExit": "not_passed"
+    }
+  }
+}

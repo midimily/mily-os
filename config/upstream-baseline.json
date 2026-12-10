@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "repository": "cloudflare-os",
+  "commit": "2b51c1983aec2d6cf31822b8d540130f38c9aaf3",
+  "defaultCheckout": "../cloudflare-os",
+  "sourceDate": "2026-12-08",
+  "mode": "reference-only-not-imported",
+  "toolchain": {
+    "packageManager": "pnpm@11.17.0",
+    "typescript": "7.0.2",
+    "workerd": "1.20261123.1"
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "d50d656a261f89112ee6f3b5a311b5954009c3bf7ce28fb9a18e2c7247a2ba92"
+    },
+    {
+      "path": "README.md",
+      "sha256": "08e16e03c78321ef2c1a3e7432e93578f9165c79c4edd1bd1979b706e19a0fde"
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+    },
+    {
+      "path": "package.json",
+      "sha256": "d22f2afdafb64e1dc52ef31dab59defdbc42382c0c46e25ad52a4c656f5260f5"
+    },
+    {
+      "path": "pnpm-workspace.yaml",
+      "sha256": "6ce03a7ee77964c20d276aaacc4be2c7be3e04b7b88f95ec0fba8f925cce4b3a"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "sha256": "e2992d87ce95dbeda6b847bf4c110bea46be878617c17480c0dadbdd18108409"
+    },
+    {
+      "path": "packages/workshop-backend/cloudflare.config.ts",
+      "sha256": "f83faa7defe99e0823d24b1ec72d93ba7c29d9da56ae2d9e1969930293cca99b"
+    },
+    {
+      "path": "packages/workshop-backend/AGENTS.md",
+      "sha256": "d0fe457b2b7d4504426ed90a0e24904fa50b4455317096dd2ac7ba8d7f7a0b65"
+    },
+    {
+      "path": "packages/workshop-backend/src/overseer.ts",
+      "sha256": "1ad4113736a1d67a05be5e1d9ed45b0f82722b2297bf5fba17c68844c1f5a3df"
+    },
+    {
+      "path": "packages/workshop-backend/src/observer-ledger.ts",
+      "sha256": "85ac6e5af7669b0668d9bb7213bff053cc36d8c269d3121627dc6dd68aefc50a"
+    },
+    {
+      "path": "packages/workshop-shared/src/api.ts",
+      "sha256": "1d2bb1827f2a6b62400980e57bb4d3ddff380ad484f905277c3db9e2567ae509"
+    },
+    {
+      "path": "packages/workshop-shared/src/gatekeeper.ts",
+      "sha256": "06c95d86566b956c459c826f5f85081502d5112b4d7b6e9c4e44c84d7487b8c8"
+    },
+    {
+      "path": "packages/mcp-shared/src/tools.ts",
+      "sha256": "9f52446221316f9467bc38156d155601d3dac1c1c70895bdec73a3b3fb28eccf"
+    },
+    {
+      "path": "packages/gatekeeper-scheduler/src/schedule-driver.ts",
+      "sha256": "99f7ee150a50e0f762aa38f4a0125ca610f93bbc07c26bec9fcea984d3bf5e2b"
+    },
+    {
+      "path": "packages/observability/src/metrics.ts",
+      "sha256": "8b9018690313808bad6bbe4ea50b28ddd0bf3083df76da7306b42e3c84dde199"
+    }
+  ]
+}

@@ -1,0 +1,423 @@
+{
+  "round": "E018",
+  "date": "2026-12-10",
+  "timezone": "Asia/Hong_Kong",
+  "targetVersion": "0.1.0-alpha.1",
+  "releaseDirectory": ".local/p0/alpha-release-fHCWCI",
+  "releaseManifestSha256": "e62ac483c9e23b6cee03efe44259d4c3e4aeb94e9e8b32c589ab89398bc5b06a",
+  "release": {
+    "format": 1,
+    "targetVersion": "0.1.0-alpha.1",
+    "buildId": "alpha-dev-1796898371469",
+    "profile": "alpha-monitor-only-v1",
+    "baseline": "2b51c1983aec2d6cf31822b8d540130f38c9aaf3",
+    "compatibility": {
+      "identity": 5,
+      "monitoring": 1,
+      "storageContract": "e321786a078243c925692fc306cb0507b55e38f9cd46d7eee8704b8e2ba7954a"
+    },
+    "features": {
+      "ai": false,
+      "codeMode": false,
+      "workspace": false,
+      "sharing": false,
+      "registration": false,
+      "ingestion": false
+    },
+    "runtime": {
+      "node": "24.19.0",
+      "workerd": "2026-11-23"
+    },
+    "sourceHashes": {
+      "p0/alpha/.dockerignore": "6ccde5b18aab7d87e34f2e06ac8dc679b75644424cf74a768638dfe37d8e124f",
+      "p0/alpha/app.js": "74c73695824006a5bc1d6d3f0b6a5ae39a2c5af4422a5d483a29c698a427e13b",
+      "p0/alpha/browser-checks.mjs": "24b789915d6e2736102ec792812dfb375496da7cf066711ff1e507ef9d34528f",
+      "p0/alpha/check.mjs": "90435151860a7eea8dd8a21c41ffea4f17b7d94b38793c75ef943cb0ce44866c",
+      "p0/alpha/cli.mjs": "9506a1626c7ea140e37c593b0c82c69669bb883c34873eca1e9911e2a5f21d66",
+      "p0/alpha/index.html": "8036a1d346916dcbc2150a9b7971d1444b0c4007b6c33ea755c9a8b897cc2751",
+      "p0/alpha/kernel.mjs": "ba3b8e65fa50bcf153266f789215b711c38e3a4e89e8550866e29b3f4fe35598",
+      "p0/alpha/lifecycle.mjs": "04ab6e94702b1e70bf9bb85e676f1e33e33771c4dfd049e7896a08e218d3f187",
+      "p0/alpha/release.mjs": "82bee7fedd962d3d5c5ce00d6a4754d67a333bcade8e5b566d61c9e806794b84",
+      "p0/alpha/server.mjs": "49e14f0e2c5c6e2230f5a7e9e9718da043ce6b94c66bc3811c3dd6abf4342c99",
+      "p0/upstream-alpha/identity-only.patch": "ed2737985606b5f9659f6ac4019f4f8eed2d048097309e7ce046babe81e0217b",
+      "p0/upstream-alpha/identity.ts": "303e7bc8ea2610a43e5329639d4628df3eb48a2aedb8189e0fe07ff3a4b210a2",
+      "p0/identity/bind-workspace.mjs": "d103b0f68c447dcf354993efcccf1dd44df94f01645164ec229ea270a89d9168",
+      "p0/identity/check.mjs": "99a41a54ff5c4ae040c3056b06cccdac0ea752d558900f99c3e5e1a1c7815d02",
+      "p0/identity/credential.mjs": "111e527491f2b72363accb435b965fe48639484b596d61fd1697cfb81dc4d553",
+      "p0/identity/linked-logout.mjs": "f86024aebf3cb8b2c6abfac80e295239e7f5094dcd3595dd450af16d54f5b759",
+      "p0/identity/manage.mjs": "018c3af796d30e084346f0dd280655aba39c6879219cf091bba4fc5ef6ea5b2a",
+      "p0/identity/monitoring-store.mjs": "9c5e5b2df60389b82e07bc2e63c6a838bbe55c7f46d2cf35b31c2380c8927ae7",
+      "p0/identity/monitoring.mjs": "a4993d78719739b260cc546d013e5f99b6fd813685db047430a7222caa2b696f",
+      "p0/identity/policy.mjs": "7581e27eb1081209ff78cea07dfc8a2c357eaa8629b3eaf9ba408305b60f8c6a",
+      "p0/identity/processes.mjs": "27a5d29a24e7451304e9d24b1b1bb8dd2d0d98cd674a9438430af8ae3cced76e",
+      "p0/identity/revocation-client.mjs": "7c5f0f84843e32a5d9e4952e55ae551aa9d4270f166ad98cbb6777376f367159",
+      "p0/identity/server.mjs": "de34aa8e67fa14ff6a3c153729dc4faed700205e3f1d93a650f063af679686d5",
+      "p0/identity/store.mjs": "ff5d2d2403434d092ffb4fa429d9fdca0e6810002bc56aaef787184cd91dbac7",
+      "p0/identity/sync-work.mjs": "bff7b13613b06f3c9e87aa2a5dd9f9afdd0ce111922599f3c2a4ac58b8a8a2eb",
+      "p0/identity/sync.mjs": "54d2f5d51f613226a17ccf9d73b4e1e9ce079a30b2fc216ada4115620c7d6042",
+      "p0/identity/upstream.mjs": "283638c4f6db7eec82e6268bd4b3b140e8605316a16b6784790a1a5df8cefdb9",
+      "p0/identity/workspace.mjs": "ddd3c6e1375264174d509433d377787daf442a95ccc422f381cb90c4c9079000",
+      "packages/monitoring-domain/src/health.ts": "9612d6d877684951b625d63b5c4cdbd37c541a26d39f5411fee72512b7edb079",
+      "packages/monitoring-contracts/src/index.ts": "0efb2a66a644cd56693e95a494797ab76a5eb11861f0e4c5ad711747091b8eff",
+      "scripts/p0/alpha-build.mjs": "926fec74ac3bf5ceda9af125d204b865ecdd404af70265bcac54e5dc42a00d21",
+      "scripts/p0/revocation-build.mjs": "27749f5c7173a049988c30f230bd5946a47fdf703d3f56dd26c838df15237d47",
+      "p0/browser/policy.mjs": "66cf86938755c82ab5653e25a5bcaedb28f18d4b7da3ab812446cd695023cf9a",
+      "p0/browser/style.css": "ec23f58a74fd822aaf24245bec62f50c5b02ab27edde8ab43470dac6e7f59a28",
+      "scripts/p0/alpha-check.mjs": "6a117169b66d8af6e46b8f644b20011cf99f6c3059e97d5731490c835eb056b5",
+      "scripts/p0/lab-runner.mjs": "f2859eb529b123b9076ab333ed50cf90b965896628def85e3cd69163303996c2"
+    },
+    "patchHashes": {
+      "p0/upstream/session-control.ts": "2a259447db828777448ea6f9ecb7beb315f2f9c703705a64698aa80dc592af7c",
+      "p0/upstream/session-revocation.patch": "72e44276b1edef5edea91eaa46184be4bdc04a59133014a8eb5f54cd0f69a53f",
+      "p0/upstream/session-transport.ts": "08aac125b9538aa37c88706dd675a51ca35546e3f848577303af87f9c30bf708",
+      "p0/upstream-access/access-policy.ts": "b16e443ca9451abab550a5843d319bc6fea2baf572d8fd262b7223fce743748c",
+      "p0/upstream-access/closed-access.patch": "bc85747590eeaff19d7b3168824ffb8265097676bb77afccf9ae1d19ad7abf5c",
+      "p0/upstream-access/useAuth.access.test.tsx": "c813fde0a45df2f74f2e37c81ba7937be51bce73a218642ea8cb3e2495f248b4",
+      "p0/upstream-logout/LogoutStatus.tsx": "83eff777a52b0c45b8cd96b5ecfa993eb7fe6c2670488365744012c98b54f1c1",
+      "p0/upstream-logout/serverLogout.ts": "4946aee4be4e37e61d2f95369ba3fcf8c0f9657b706638f16e00f0dabb4db3bb",
+      "p0/upstream-logout/session-logout.patch": "5f33461da000978a20198862981020fc10201d8a8424c34ea7ddcf95ccbbd169",
+      "p0/upstream-logout/session-logout.ts": "fb4c0deaaed71ec247a2afd5d5798e54b0c0d02d714d7c53e9321c9cfcb692a5",
+      "p0/upstream-logout/useAuth.logout.test.tsx": "4ee8fe804f1907d675e08c4a09b499e01f9176f1b892e34635e34ca9137b0d2a",
+      "p0/upstream-logout/vitest.config.ts": "1d36667040e0b668f5fa2edf9291f51ad91bde7ee0a7d0055943a38890c38689",
+      "p0/upstream-alpha/identity-only.patch": "ed2737985606b5f9659f6ac4019f4f8eed2d048097309e7ce046babe81e0217b",
+      "p0/upstream-alpha/identity.ts": "303e7bc8ea2610a43e5329639d4628df3eb48a2aedb8189e0fe07ff3a4b210a2"
+    },
+    "files": {
+      "UPSTREAM-LICENSE": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+      "app.js": "da5b83d92e2422cc8a33fbb537e699a76780738fbfa2c2e97ca435fd473b6b71",
+      "bootstrap.capnp": "ba1aa0e732ff58c5284001977b5592ba547dfef98af1c66f2e83c2bbe4e9817d",
+      "bundle/0034daa10d9f135409e33a160dbf09a4b4f05a04-capnweb-module.txt": "bcde163637a5eb059c4d6cbdc43d26fa875ef3ad6dae7156d9afa33e09b715f4",
+      "bundle/27ac4efd446a8e42f66c23f2800bc4c5046b244f-worktree-binding.txt": "e478be5c691de2126069ebdc30ea0f1ca5dc2ca5bf4ded46bd6f95a8cf9ae1df",
+      "bundle/2c62e835303dca21309b1823c80918a4d40ff768-decision-model-binding.txt": "8b1bf8cb006ad01eb8a1c2b3ccb5cf3ee135c457f5ef00f02f4a306f3637ae31",
+      "bundle/3c7d98e2479ab707f20030fde101ac533b7ce566-exports-binding.txt": "ae1f284721626d7ec2a346f88cdd5615eae04cb8205863986c5cb2a63498dc0b",
+      "bundle/45712d46fdc49527b927eb40f539dc4de45da1d7-html-sanitizer-runtime.txt": "096b7ff44fc4f7e4d14e35c287863337bc6202b367e0143f5160581457aa87eb",
+      "bundle/69fba2c1f6b1b4cc72f75bf782397e717f045bb4-agent-spawner-binding.txt": "d2a29158c2b27aeec692d7d93a31e1e1dc9a4373b1fda61545472f3c5bcd3ab9",
+      "bundle/926f572006949f2ac74febf04a120a459c723d57-browser-export-runtime.txt": "4129b8b46468910ce6c3eaf092ab5bd9c78f9e25d53f609a3808aecc36cab70f",
+      "bundle/README.md": "4bf047e9c10be0d2467df5e6504899b37adba7cc178d5588dc6ad6dc8dd3e753",
+      "bundle/ceed0dfab1ad175d8ed2801d4f356708efcd5a3e-ai-model-binding.txt": "bd79d266b323818fa9fbd8c87dbbc73546ee6c3fea108d1ed80e75e64add3dea",
+      "bundle/server.js": "aa06255923e1f34ae351ae69d4bb3f24b9f74cf6b7cb82c0dceacb6c3382d7de",
+      "cli.mjs": "1b0799239ba99c276b08dc3584e29a65c18399a7c61bf134aa568abca578ce36",
+      "index.html": "8036a1d346916dcbc2150a9b7971d1444b0c4007b6c33ea755c9a8b897cc2751",
+      "kernel.mjs": "200c5a5e9e1a55bce24f47efc86fc610570b4c934002cc8d15fe49f0f643f79f",
+      "password.mjs": "4ef69cbf60cc65689a38cf1d827a9a06ac8874a9864ed20965b73937a4cdca8f",
+      "server.mjs": "9c206653eda9d35a3f45365192635371169ab011565039369b609ec620cd86bb",
+      "storage/bindings.js": "f9c536f2764b4ae67ea7ffaaf458a3bec2fc01925a3007e51aad48d3e6e51ce7",
+      "storage/core.js": "7a3b458459a0f84f778d260a9e572c49c6f8c4b34e270557cc20915fa3e8cd41",
+      "storage/store.js": "247044e848b665be07242c5e37a03f4f522525f7374a0681bc3f626bee18898f",
+      "style.css": "ec23f58a74fd822aaf24245bec62f50c5b02ab27edde8ab43470dac6e7f59a28",
+      "workshop.capnp": "04d6f8e0b1c780603236c30853ed9d246193b58df72f68a9c7ee83258bf4c499"
+    }
+  },
+  "kernelBuildDirectory": ".local/p0/alpha-build-1796897897044",
+  "kernelBuildResultSha256": "e8cfb3a00c0ac987d5f2e84055232ecb454d6ccd4dc88536352b28cca1a83e64",
+  "runs": {
+    "linux": {
+      "directory": ".local/p0/alpha-run-HG4jiT",
+      "driverSha256": "0254ecd704ad09c1e4e511561dbf1c9b2e732a9a989b16861d8b93f92f35d5a7",
+      "result": {
+        "kind": "alpha-lifecycle",
+        "environment": {
+          "platform": "linux",
+          "arch": "arm64",
+          "node": "v24.19.0"
+        },
+        "startedAt": "2026-12-10T10:26:19.820Z",
+        "tests": [
+          {
+            "name": "fresh-internal-account-init-without-registration-fixture",
+            "status": "passed",
+            "durationMs": 756
+          },
+          {
+            "name": "tls-origin-cookie-csrf-and-bounded-login-enforced",
+            "status": "passed",
+            "durationMs": 12
+          },
+          {
+            "name": "ai-workspace-model-share-registration-and-rpc-refused-at-both-boundaries",
+            "status": "passed",
+            "durationMs": 62
+          },
+          {
+            "name": "empty-monitoring-unknown-and-other-business-refused",
+            "status": "passed",
+            "durationMs": 7
+          },
+          {
+            "name": "live-instance-lock-refuses-second-start-snapshot-and-switch",
+            "status": "passed",
+            "durationMs": 31
+          },
+          {
+            "name": "existing-monitor-session-survives-kernel-unavailable-new-login-refused",
+            "status": "passed",
+            "durationMs": 3015
+          },
+          {
+            "name": "graceful-stop-and-restart-preserve-session-and-refuse-reinitialization",
+            "status": "passed",
+            "durationMs": 375
+          },
+          {
+            "name": "supervisor-kill-reaps-kernel-and-retains-activity-lock-until-stopped",
+            "status": "passed",
+            "durationMs": 443
+          },
+          {
+            "name": "offline-compatible-candidate-switch-restarts-with-current-data",
+            "status": "passed",
+            "durationMs": 367
+          },
+          {
+            "name": "rollback-preserves-local-revocation-instead-of-restoring-old-database",
+            "status": "passed",
+            "durationMs": 347
+          },
+          {
+            "name": "future-schema-refused-before-pointer-or-state-rewrite",
+            "status": "passed",
+            "durationMs": 8
+          },
+          {
+            "name": "damaged-release-and-snapshot-refused-without-overwriting-destination",
+            "status": "passed",
+            "durationMs": 10
+          },
+          {
+            "name": "complete-stopped-snapshot-restores-in-fresh-directory-with-login-data",
+            "status": "passed",
+            "durationMs": 322
+          },
+          {
+            "name": "all-device-logout-uses-real-signed-revocation-after-restore",
+            "status": "passed",
+            "durationMs": 852
+          },
+          {
+            "name": "single-session-logout-retry-confirms-already-invalid-cookie",
+            "status": "passed",
+            "durationMs": 22
+          },
+          {
+            "name": "login-rate-limit-does-not-block-existing-monitor-session",
+            "status": "passed",
+            "durationMs": 41
+          }
+        ],
+        "passed": true,
+        "buildId": "alpha-dev-1796898371469",
+        "compatibility": {
+          "identity": 5,
+          "monitoring": 1,
+          "storageContract": "e321786a078243c925692fc306cb0507b55e38f9cd46d7eee8704b8e2ba7954a"
+        },
+        "endedAt": "2026-12-10T10:26:26.961Z"
+      },
+      "isolation": {
+        "network": "none",
+        "readOnly": true,
+        "user": "1000:1000",
+        "cpus": 2,
+        "memory": "2g",
+        "pids": 128
+      },
+      "image": {
+        "id": "sha256:ba7b250dab041c132a724c20f0d1086f075fdcadaaa24003731d6e896dcdc058",
+        "os": "linux",
+        "arch": "arm64"
+      },
+      "containerRemoved": true
+    },
+    "chrome": {
+      "directory": ".local/p0/alpha-run-S88hac",
+      "driverSha256": "13cf568cc708d8c278e4060f1ff3da493dcce549a23ed495e7c4d62fe6b25d06",
+      "result": {
+        "kind": "alpha-lifecycle",
+        "environment": {
+          "platform": "darwin",
+          "arch": "arm64",
+          "node": "v24.19.0"
+        },
+        "startedAt": "2026-12-10T10:26:21.959Z",
+        "tests": [
+          {
+            "name": "fresh-internal-account-init-without-registration-fixture",
+            "status": "passed",
+            "durationMs": 833
+          },
+          {
+            "name": "tls-origin-cookie-csrf-and-bounded-login-enforced",
+            "status": "passed",
+            "durationMs": 13
+          },
+          {
+            "name": "ai-workspace-model-share-registration-and-rpc-refused-at-both-boundaries",
+            "status": "passed",
+            "durationMs": 58
+          },
+          {
+            "name": "empty-monitoring-unknown-and-other-business-refused",
+            "status": "passed",
+            "durationMs": 7
+          },
+          {
+            "name": "live-instance-lock-refuses-second-start-snapshot-and-switch",
+            "status": "passed",
+            "durationMs": 46
+          },
+          {
+            "name": "existing-monitor-session-survives-kernel-unavailable-new-login-refused",
+            "status": "passed",
+            "durationMs": 3014
+          },
+          {
+            "name": "graceful-stop-and-restart-preserve-session-and-refuse-reinitialization",
+            "status": "passed",
+            "durationMs": 470
+          },
+          {
+            "name": "supervisor-kill-reaps-kernel-and-retains-activity-lock-until-stopped",
+            "status": "passed",
+            "durationMs": 493
+          },
+          {
+            "name": "offline-compatible-candidate-switch-restarts-with-current-data",
+            "status": "passed",
+            "durationMs": 414
+          },
+          {
+            "name": "rollback-preserves-local-revocation-instead-of-restoring-old-database",
+            "status": "passed",
+            "durationMs": 418
+          },
+          {
+            "name": "future-schema-refused-before-pointer-or-state-rewrite",
+            "status": "passed",
+            "durationMs": 8
+          },
+          {
+            "name": "damaged-release-and-snapshot-refused-without-overwriting-destination",
+            "status": "passed",
+            "durationMs": 16
+          },
+          {
+            "name": "complete-stopped-snapshot-restores-in-fresh-directory-with-login-data",
+            "status": "passed",
+            "durationMs": 374
+          },
+          {
+            "name": "all-device-logout-uses-real-signed-revocation-after-restore",
+            "status": "passed",
+            "durationMs": 857
+          },
+          {
+            "name": "single-session-logout-retry-confirms-already-invalid-cookie",
+            "status": "passed",
+            "durationMs": 20
+          },
+          {
+            "name": "chrome-alpha-internal-login-and-expiry-without-workshop-or-browser-credential",
+            "status": "passed",
+            "durationMs": 2327
+          },
+          {
+            "name": "chrome-alpha-identity-outage-keeps-authorized-monitoring-readable",
+            "status": "passed",
+            "durationMs": 138
+          },
+          {
+            "name": "chrome-alpha-late-snapshot-cannot-repaint-after-another-tab-logout",
+            "status": "passed",
+            "durationMs": 223
+          },
+          {
+            "name": "login-rate-limit-does-not-block-existing-monitor-session",
+            "status": "passed",
+            "durationMs": 33
+          }
+        ],
+        "passed": true,
+        "buildId": "alpha-dev-1796898371469",
+        "compatibility": {
+          "identity": 5,
+          "monitoring": 1,
+          "storageContract": "e321786a078243c925692fc306cb0507b55e38f9cd46d7eee8704b8e2ba7954a"
+        },
+        "endedAt": "2026-12-10T10:26:32.764Z"
+      }
+    }
+  },
+  "checks": {
+    "directory": ".local/p0/alpha-lifecycle-checks-DjwiHn",
+    "checks": [
+      {
+        "name": "foundation",
+        "log": ".local/p0/alpha-lifecycle-checks-DjwiHn/foundation.log",
+        "expectedCode": 0,
+        "command": "pnpm",
+        "args": [
+          "check"
+        ],
+        "startedAt": "2026-12-10T10:28:07.757Z",
+        "endedAt": "2026-12-10T10:28:09.542Z",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "passed": true,
+        "expectedResult": true
+      },
+      {
+        "name": "upstream",
+        "log": ".local/p0/alpha-lifecycle-checks-DjwiHn/upstream.log",
+        "expectedCode": 0,
+        "command": "pnpm",
+        "args": [
+          "upstream:check"
+        ],
+        "startedAt": "2026-12-10T10:28:07.764Z",
+        "endedAt": "2026-12-10T10:28:08.060Z",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "passed": true,
+        "expectedResult": true
+      },
+      {
+        "name": "readiness",
+        "log": ".local/p0/alpha-lifecycle-checks-DjwiHn/readiness.log",
+        "expectedCode": 2,
+        "command": "pnpm",
+        "args": [
+          "readiness",
+          "--strict"
+        ],
+        "startedAt": "2026-12-10T10:28:07.766Z",
+        "endedAt": "2026-12-10T10:28:08.012Z",
+        "code": 2,
+        "signal": null,
+        "timedOut": false,
+        "passed": false,
+        "expectedResult": true
+      }
+    ]
+  },
+  "limitations": [
+    "Local alpha development artifact, not installable signed platform or agent package",
+    "Compatible switch uses same source with alternate candidate identity; no prior released alpha binary exists",
+    "No Debian VPS host/systemd/low-tier/24-hour validation",
+    "Synthetic monitoring data only; no collector in E018",
+    "No upstream frontend, E017 gateway or E014 executor runtime rerun"
+  ],
+  "failedRuns": [
+    ".local/p0/alpha-run-LXTNkP",
+    ".local/p0/alpha-run-GlPPER",
+    ".local/p0/alpha-run-yPhU5S",
+    ".local/p0/alpha-run-yGbewr",
+    ".local/p0/alpha-run-QTVA63"
+  ],
+  "foundationTests": {
+    "passed": 111,
+    "failed": 0,
+    "skipped": 0
+  }
+}

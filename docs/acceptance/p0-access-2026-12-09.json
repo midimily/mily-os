@@ -1,0 +1,785 @@
+{
+  "date": "2026-12-09",
+  "timezone": "Asia/Hong_Kong",
+  "baseline": "2b51c1983aec2d6cf31822b8d540130f38c9aaf3",
+  "revision": "uncommitted source and patch hashes",
+  "sourceHashes": {
+    "config/phase-gates.json": "a2eaeef75b1500dcdc5c661f577c7107ea9805bf56cb6803e03a898b77b76099",
+    "p0/access/browser.mjs": "0ac70313f88865d21d348fe2d497a41abe9cad69d43b51086d7b323b2bc10a95",
+    "p0/access/check.mjs": "bd162f32fc08549b9d0f9e38c436a53ea7d75e0c2b637016f2a054ffe36770c6",
+    "p0/access/runner.mjs": "75bb92ce77717672c18f76bcc74b30521666d063a4a0967833c490f6315e40e0",
+    "p0/identity/check.mjs": "99a41a54ff5c4ae040c3056b06cccdac0ea752d558900f99c3e5e1a1c7815d02",
+    "p0/identity/manage.mjs": "018c3af796d30e084346f0dd280655aba39c6879219cf091bba4fc5ef6ea5b2a",
+    "p0/identity/policy.mjs": "2167faf81642152663de8255ff8040d955d0958ec794d9724c2eab0a2e0ad0a2",
+    "p0/identity/processes.mjs": "27a5d29a24e7451304e9d24b1b1bb8dd2d0d98cd674a9438430af8ae3cced76e",
+    "p0/identity/revocation-client.mjs": "7c5f0f84843e32a5d9e4952e55ae551aa9d4270f166ad98cbb6777376f367159",
+    "p0/identity/server.mjs": "29e1d42d8045f2c9bebdab07395321b05bd8ec11c317b49b206f472318c2147a",
+    "p0/identity/store.mjs": "f5b21dec4b60629d00e175a5d8909b4f6f690c065dd452e47398581a60108b25",
+    "p0/identity/sync.mjs": "f7b14398538a07cb55b76359d17e28041dd9b154cc212bc6ca52c094c482d6ef",
+    "p0/identity/upstream.mjs": "2333cdd6524ef81b5d1abda808388be1ff9795648e7f9f81454f5d2f969a3cfd",
+    "p0/upstream-access/access-policy.ts": "b16e443ca9451abab550a5843d319bc6fea2baf572d8fd262b7223fce743748c",
+    "p0/upstream-access/closed-access.patch": "bc85747590eeaff19d7b3168824ffb8265097676bb77afccf9ae1d19ad7abf5c",
+    "p0/upstream-access/useAuth.access.test.tsx": "c813fde0a45df2f74f2e37c81ba7937be51bce73a218642ea8cb3e2495f248b4",
+    "p0/upstream/session-control.ts": "2a259447db828777448ea6f9ecb7beb315f2f9c703705a64698aa80dc592af7c",
+    "p0/upstream/session-revocation.patch": "72e44276b1edef5edea91eaa46184be4bdc04a59133014a8eb5f54cd0f69a53f",
+    "p0/upstream/session-transport.ts": "08aac125b9538aa37c88706dd675a51ca35546e3f848577303af87f9c30bf708",
+    "p0/workshop/.dockerignore": "ce5182bf57f091bfd694c6742bb102158c610dfcf69a5bb82788145283154d1e",
+    "package.json": "d44139cdfa0c93c57e272901287e3b0c68ec8777483855328cec025474a7bb1a",
+    "scripts/p0/access.mjs": "66cab02724b0e663c8d11270dd156aebc89a8e438b7e316fd882b5f81ddeae4f",
+    "scripts/p0/identity.mjs": "53beea4992a96d79116a4a8b8ed0952e67bc6bd9dc8201618d10fdf0938cb884",
+    "scripts/p0/lab-runner.mjs": "cab55775565479b0f1a118d3e6947eb4b8005ce4bcb3a92f91e157a7219163d3",
+    "scripts/p0/prepare.mjs": "621097a3f25cbe0c6f713ab2ad8d2b008bf3c9cb86da4d00694e5ed80161a78a",
+    "scripts/p0/process.mjs": "1fa8379229c3ff1d3daebc22dea069a0fe9aa532c766427d8a87baef3b6ed3a8",
+    "scripts/p0/revocation-build.mjs": "41e407615f30567ef03ca52a63a5140aae2e5e79e2824c525bdbabcae08af1a6",
+    "scripts/p0/revocation-workshop.mjs": "18a315fb4a04ebae4c6f7750a2f363b5a12693f7d213c3fd04c2b64f612052c3",
+    "scripts/p0/revocation.mjs": "88d574e1b514180645c5016f302a0831e66c6527d7ad0d4b0308690aaebf1ca0",
+    "scripts/p0/runtime.mjs": "3fdb8caf18854e25e913b34025ebf5c5c75e1e7d40b78d88b4913431baa7feaa",
+    "scripts/p0/upstream-build.mjs": "2ff8925caf61c3394dae5b3e2f38a9a2e42df5e0c6c08876fc604ad05c0258b4",
+    "scripts/p0/workshop-build.mjs": "add758864e1103a2de4b8067f38d0e6bea5c87a8efd44733265dfc23f1610523",
+    "scripts/p0/workshop-prepare.mjs": "5eed3e3072ccadc62fae028e22159aa4f82679142f77be750a2aa5e6b17f7838",
+    "scripts/p0/workshop.mjs": "48c0226771da4f66bf0603d0cd86b394b3cf8241c6d2e7a48acf45b7a1e8b8fb"
+  },
+  "upstreamBuild": {
+    "directory": ".local/p0/access-build-1796807609930",
+    "baseline": "2b51c1983aec2d6cf31822b8d540130f38c9aaf3",
+    "patchHashes": {
+      "p0/upstream/session-control.ts": "2a259447db828777448ea6f9ecb7beb315f2f9c703705a64698aa80dc592af7c",
+      "p0/upstream/session-revocation.patch": "72e44276b1edef5edea91eaa46184be4bdc04a59133014a8eb5f54cd0f69a53f",
+      "p0/upstream/session-transport.ts": "08aac125b9538aa37c88706dd675a51ca35546e3f848577303af87f9c30bf708",
+      "p0/upstream-access/access-policy.ts": "b16e443ca9451abab550a5843d319bc6fea2baf572d8fd262b7223fce743748c",
+      "p0/upstream-access/closed-access.patch": "bc85747590eeaff19d7b3168824ffb8265097676bb77afccf9ae1d19ad7abf5c",
+      "p0/upstream-access/useAuth.access.test.tsx": "c813fde0a45df2f74f2e37c81ba7937be51bce73a218642ea8cb3e2495f248b4"
+    },
+    "steps": [
+      {
+        "name": "blueprints",
+        "command": "/Users/macstudio/Documents/MidiMily/mily-os/.local/p0/toolchain/node_modules/node/bin/node",
+        "args": [
+          "scripts/build-bundled-blueprints.ts"
+        ],
+        "startedAt": "2026-12-09T09:13:30.958Z",
+        "endedAt": "2026-12-09T09:13:31.738Z",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "passed": true
+      },
+      {
+        "name": "browser-runtime",
+        "command": "/Users/macstudio/Documents/MidiMily/mily-os/.local/p0/toolchain/node_modules/node/bin/node",
+        "args": [
+          "scripts/build-browser-runtime.ts"
+        ],
+        "startedAt": "2026-12-09T09:13:31.738Z",
+        "endedAt": "2026-12-09T09:13:31.834Z",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "passed": true
+      },
+      {
+        "name": "typecheck",
+        "command": "/Users/macstudio/Documents/MidiMily/mily-os/.local/p0/toolchain/node_modules/node/bin/node",
+        "args": [
+          "/Users/macstudio/Documents/MidiMily/mily-os/.local/p0/toolchain/node_modules/pnpm/bin/pnpm.cjs",
+          "exec",
+          "tsc",
+          "--noEmit",
+          "-p",
+          "tsconfig.json"
+        ],
+        "startedAt": "2026-12-09T09:13:31.834Z",
+        "endedAt": "2026-12-09T09:13:37.376Z",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "passed": true
+      },
+      {
+        "name": "bundle",
+        "command": "/Users/macstudio/Documents/MidiMily/mily-os/.local/p0/toolchain/node_modules/node/bin/node",
+        "args": [
+          "/Users/macstudio/Documents/MidiMily/mily-os/.local/p0/toolchain/node_modules/pnpm/bin/pnpm.cjs",
+          "exec",
+          "wrangler",
+          "deploy",
+          "--dry-run",
+          "--outdir",
+          "/Users/macstudio/Documents/MidiMily/mily-os/.local/p0/access-build-1796807609930/bundle"
+        ],
+        "startedAt": "2026-12-09T09:13:37.376Z",
+        "endedAt": "2026-12-09T09:13:42.236Z",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "passed": true
+      },
+      {
+        "name": "frontend-typecheck",
+        "command": "/Users/macstudio/Documents/MidiMily/mily-os/.local/p0/toolchain/node_modules/node/bin/node",
+        "args": [
+          "/Users/macstudio/Documents/MidiMily/mily-os/.local/p0/toolchain/node_modules/pnpm/bin/pnpm.cjs",
+          "exec",
+          "tsc",
+          "--noEmit"
+        ],
+        "startedAt": "2026-12-09T09:13:42.237Z",
+        "endedAt": "2026-12-09T09:13:49.252Z",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "passed": true
+      },
+      {
+        "name": "frontend-auth-tests",
+        "command": "/Users/macstudio/Documents/MidiMily/mily-os/.local/p0/toolchain/node_modules/node/bin/node",
+        "args": [
+          "/Users/macstudio/Documents/MidiMily/mily-os/.local/p0/toolchain/node_modules/pnpm/bin/pnpm.cjs",
+          "exec",
+          "vitest",
+          "run",
+          "src/useAuth.test.tsx",
+          "src/useAuth.access.test.tsx"
+        ],
+        "startedAt": "2026-12-09T09:13:49.252Z",
+        "endedAt": "2026-12-09T09:13:52.984Z",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "passed": true
+      },
+      {
+        "name": "frontend-bundle",
+        "command": "/Users/macstudio/Documents/MidiMily/mily-os/.local/p0/toolchain/node_modules/node/bin/node",
+        "args": [
+          "--input-type=module",
+          "-e",
+          "process.env.NODE_ENV='production'; await (await import('vite')).build()"
+        ],
+        "startedAt": "2026-12-09T09:13:52.985Z",
+        "endedAt": "2026-12-09T09:14:00.109Z",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "passed": true
+      }
+    ],
+    "passed": true
+  },
+  "frontendAuthTests": {
+    "passed": 18,
+    "failed": 0,
+    "skipped": 0,
+    "newTests": 5
+  },
+  "runs": {
+    "macos-browser": {
+      "directory": ".local/p0/workshop-1796807744212",
+      "passed": true,
+      "environment": {
+        "platform": "darwin",
+        "arch": "arm64",
+        "release": "25.6.0",
+        "node": "v24.19.0"
+      },
+      "workerd": "workerd 2026-11-23",
+      "startedAt": "2026-12-09T09:15:44.642Z",
+      "endedAt": "2026-12-09T09:15:48.693Z",
+      "tests": [
+        {
+          "name": "fixture-proves-existing-users-grants-links-and-published-blueprint",
+          "status": "passed",
+          "durationMs": 474
+        },
+        {
+          "name": "closed-default-config-and-direct-registration-refusal",
+          "status": "passed",
+          "durationMs": 336
+        },
+        {
+          "name": "admin-settings-cannot-reopen-deployment-ceiling",
+          "status": "passed",
+          "durationMs": 12
+        },
+        {
+          "name": "previously-redeemed-direct-and-old-link-access-refused",
+          "status": "passed",
+          "durationMs": 6
+        },
+        {
+          "name": "new-share-links-rotation-grants-and-default-link-refused",
+          "status": "passed",
+          "durationMs": 5
+        },
+        {
+          "name": "anonymous-blueprint-metadata-download-and-http-preview-closed",
+          "status": "passed",
+          "durationMs": 17
+        },
+        {
+          "name": "bundled-templates-still-work-nonbundled-and-import-refused",
+          "status": "passed",
+          "durationMs": 96
+        },
+        {
+          "name": "snapshot-and-blueprint-publish-mutations-refused",
+          "status": "passed",
+          "durationMs": 4
+        },
+        {
+          "name": "closed-kernel-still-verifies-independent-monitor-identity",
+          "status": "passed",
+          "durationMs": 136
+        },
+        {
+          "name": "sigkill-keeps-monitor-readable-and-restart-keeps-policy-closed",
+          "status": "passed",
+          "durationMs": 340
+        },
+        {
+          "name": "browser-closed-signup-and-wrong-password",
+          "status": "passed",
+          "durationMs": 539
+        },
+        {
+          "name": "browser-real-argon2-login-and-refresh",
+          "status": "passed",
+          "durationMs": 375
+        },
+        {
+          "name": "browser-signout-clears-local-state-server-token-limit-recorded",
+          "status": "passed",
+          "durationMs": 175
+        },
+        {
+          "name": "browser-disabled-user-loses-session-and-cannot-sign-in",
+          "status": "passed",
+          "durationMs": 712
+        }
+      ],
+      "browser": {
+        "name": "system Chrome",
+        "version": "158.0.8127.108",
+        "headless": true,
+        "profile": "temporary isolated context",
+        "network": "loopback app only",
+        "signout": "local state only; server credential remains valid until explicit revocation"
+      }
+    },
+    "linux": {
+      "directory": ".local/p0/workshop-1796807785143",
+      "passed": true,
+      "environment": {
+        "platform": "linux",
+        "arch": "arm64",
+        "release": "6.8.0-117-generic",
+        "node": "v24.19.0"
+      },
+      "workerd": "workerd 2026-11-23",
+      "startedAt": "2026-12-09T09:16:31.182Z",
+      "endedAt": "2026-12-09T09:16:32.811Z",
+      "tests": [
+        {
+          "name": "fixture-proves-existing-users-grants-links-and-published-blueprint",
+          "status": "passed",
+          "durationMs": 467
+        },
+        {
+          "name": "closed-default-config-and-direct-registration-refusal",
+          "status": "passed",
+          "durationMs": 348
+        },
+        {
+          "name": "admin-settings-cannot-reopen-deployment-ceiling",
+          "status": "passed",
+          "durationMs": 9
+        },
+        {
+          "name": "previously-redeemed-direct-and-old-link-access-refused",
+          "status": "passed",
+          "durationMs": 7
+        },
+        {
+          "name": "new-share-links-rotation-grants-and-default-link-refused",
+          "status": "passed",
+          "durationMs": 6
+        },
+        {
+          "name": "anonymous-blueprint-metadata-download-and-http-preview-closed",
+          "status": "passed",
+          "durationMs": 20
+        },
+        {
+          "name": "bundled-templates-still-work-nonbundled-and-import-refused",
+          "status": "passed",
+          "durationMs": 96
+        },
+        {
+          "name": "snapshot-and-blueprint-publish-mutations-refused",
+          "status": "passed",
+          "durationMs": 6
+        },
+        {
+          "name": "closed-kernel-still-verifies-independent-monitor-identity",
+          "status": "passed",
+          "durationMs": 134
+        },
+        {
+          "name": "sigkill-keeps-monitor-readable-and-restart-keeps-policy-closed",
+          "status": "passed",
+          "durationMs": 355
+        }
+      ],
+      "image": {
+        "id": "sha256:fd3a17cf00b2e08b9851813a0242e356cd56144777655599eab8310495ee0c39",
+        "os": "linux",
+        "arch": "arm64"
+      },
+      "baseImage": "sha256:8117d207d8dabdc644dfc44856cba5d064548d4e743e6e2a222e11d16529a7b0",
+      "isolation": {
+        "network": "none",
+        "readOnly": true,
+        "user": "1000:1000",
+        "cpus": 2,
+        "memory": "2g",
+        "pids": 128
+      },
+      "containerRemoved": true
+    },
+    "original-workshop-regression": {
+      "directory": ".local/p0/workshop-1796807789937",
+      "passed": true,
+      "environment": {
+        "platform": "darwin",
+        "arch": "arm64",
+        "release": "25.6.0",
+        "node": "v24.19.0"
+      },
+      "workerd": "workerd 2026-11-23",
+      "startedAt": "2026-12-09T09:16:30.712Z",
+      "endedAt": "2026-12-09T09:16:31.974Z",
+      "tests": [
+        {
+          "name": "standalone-upstream-and-assets",
+          "status": "passed",
+          "durationMs": 330
+        },
+        {
+          "name": "persistent-storage-contracts",
+          "status": "passed",
+          "durationMs": 32
+        },
+        {
+          "name": "real-signup-login-avatar-and-invalid-credentials",
+          "status": "passed",
+          "durationMs": 64
+        },
+        {
+          "name": "all-bundled-blueprints-download-and-instantiate",
+          "status": "passed",
+          "durationMs": 125
+        },
+        {
+          "name": "workspace-write-and-cross-user-refusal",
+          "status": "passed",
+          "durationMs": 13
+        },
+        {
+          "name": "sigkill-restart-login-workspace-and-objects",
+          "status": "passed",
+          "durationMs": 367
+        },
+        {
+          "name": "missing-storage-binding-refuses-startup",
+          "status": "passed",
+          "durationMs": 306
+        }
+      ]
+    }
+  },
+  "artifacts": {
+    "patchHashes": {
+      "p0/upstream/session-control.ts": "2a259447db828777448ea6f9ecb7beb315f2f9c703705a64698aa80dc592af7c",
+      "p0/upstream/session-revocation.patch": "72e44276b1edef5edea91eaa46184be4bdc04a59133014a8eb5f54cd0f69a53f",
+      "p0/upstream/session-transport.ts": "08aac125b9538aa37c88706dd675a51ca35546e3f848577303af87f9c30bf708",
+      "p0/upstream-access/access-policy.ts": "b16e443ca9451abab550a5843d319bc6fea2baf572d8fd262b7223fce743748c",
+      "p0/upstream-access/closed-access.patch": "bc85747590eeaff19d7b3168824ffb8265097676bb77afccf9ae1d19ad7abf5c",
+      "p0/upstream-access/useAuth.access.test.tsx": "c813fde0a45df2f74f2e37c81ba7937be51bce73a218642ea8cb3e2495f248b4"
+    },
+    "bundleHashes": {
+      "0034daa10d9f135409e33a160dbf09a4b4f05a04-capnweb-module.txt": "bcde163637a5eb059c4d6cbdc43d26fa875ef3ad6dae7156d9afa33e09b715f4",
+      "27ac4efd446a8e42f66c23f2800bc4c5046b244f-worktree-binding.txt": "e478be5c691de2126069ebdc30ea0f1ca5dc2ca5bf4ded46bd6f95a8cf9ae1df",
+      "2c62e835303dca21309b1823c80918a4d40ff768-decision-model-binding.txt": "8b1bf8cb006ad01eb8a1c2b3ccb5cf3ee135c457f5ef00f02f4a306f3637ae31",
+      "3c7d98e2479ab707f20030fde101ac533b7ce566-exports-binding.txt": "ae1f284721626d7ec2a346f88cdd5615eae04cb8205863986c5cb2a63498dc0b",
+      "45712d46fdc49527b927eb40f539dc4de45da1d7-html-sanitizer-runtime.txt": "096b7ff44fc4f7e4d14e35c287863337bc6202b367e0143f5160581457aa87eb",
+      "69fba2c1f6b1b4cc72f75bf782397e717f045bb4-agent-spawner-binding.txt": "d2a29158c2b27aeec692d7d93a31e1e1dc9a4373b1fda61545472f3c5bcd3ab9",
+      "926f572006949f2ac74febf04a120a459c723d57-browser-export-runtime.txt": "4129b8b46468910ce6c3eaf092ab5bd9c78f9e25d53f609a3808aecc36cab70f",
+      "README.md": "a8e069f56ee6a94b1b6cbe5b468f267e8c051d7224d91d9b633bc35c57ab80d4",
+      "ceed0dfab1ad175d8ed2801d4f356708efcd5a3e-ai-model-binding.txt": "bd79d266b323818fa9fbd8c87dbbc73546ee6c3fea108d1ed80e75e64add3dea",
+      "server.js": "37d82061421ff0c0a5e007c00ebb5f3e0f0bad879755a329e8be0199c48853eb"
+    },
+    "assetHashes": {
+      "assets/ArrowSquareOut.es-DoLHPBNt.js": "f914d010807f7676404ac13250812d07b06b676f7c4af0dd2a926dad806a6e9d",
+      "assets/AttachmentViewer-yYruiNI_.js": "eefe1f348d870543ca57f5c52e4d3f61d802e5a56aa4860107c2c0ebc3ce4392",
+      "assets/BlueprintPreviewImage-CxePQfeP.js": "c6835efcc287314ba3c8421c603e20ba7d1d631dd1a13f0a11a3d4ed6999eb43",
+      "assets/ChatComposer-Bkg9Rdli.js": "6b175d8d9b95ef9d56b5d28c8d2d2ec77035e569fe3aa3ac4ad8c8407ec0e17b",
+      "assets/ChatComposer-JRWl0Hxm.css": "4260d804694b68de1b68eb750d3a03c82764cadbcb69b50eadb664058bef2746",
+      "assets/ChatInterface-CTOqb3dG.css": "a8bbd4adc274c544c4cc48a6378ede02b3d0ff20ad17d54f3dface1103687fde",
+      "assets/ChatInterface.module-We5HR_xv.js": "60fe0c87f5a4a487090be1ecb109e4c127c6dcbe800aa8590b0cf11bd84c6705",
+      "assets/Clock.es-vNmkYi-v.js": "74e2951a43b8a044df02f231c8cade9079004d50e4473b2734b866ab4d5c0e44",
+      "assets/CodeEditor-CLLBNabb.js": "941f1fd323d9d73df9d65712e3ddfe2d8269649f92322a8b1c44720712971fd1",
+      "assets/DataGrid-C18QTzxu.js": "4ef21eae20fc54c6a2ab45a1027675ba213fbd9948c3ae40dbe6b1294061ed9c",
+      "assets/DelimitedPreview-CND7NkPa.js": "fd859fff8343c2fbcf212c75377db62a1a9146b73dfcd33d079088f6b19a01a9",
+      "assets/DocumentPreview-BjPbtyqr.js": "eb6e330bb3489ef129a2b9a49b0e66634f08d3efa803ed9dea80b06f3492e633",
+      "assets/DocumentSheet-CtNJj-qZ.js": "0d3ac3c1acaa0262e2975df5832e807a1e4895dc2406e7589e447e181b5ebea1",
+      "assets/DocumentThumbnail-CYXwCO5A.js": "30ec6fddaa3956b3ccce82ab72b82aa1703aa2899f43994c6ddaf0e8023c15ae",
+      "assets/DotsThreeVertical.es--usBLEfm.js": "ebc0f014620443280e1ef43ce4307484374f11f357eb0f39f63771da5dd4e36b",
+      "assets/EmptyState-DnxX_gRr.js": "bdeb15b734b53e811ade0d30188083072d2cb9b1db20937758f89ea8eb7347f2",
+      "assets/ImagePreview-oebpkVcc.js": "9e787d77f5783869f9671d49dc649ca6818f16c6536c72677b7e81669a3ab903",
+      "assets/Lightning.es-B1b0y6AU.js": "947e4db594fb7e61b1eb4570468e11e6cca4fc9ebd3bf93c8caee5c72ec128ed",
+      "assets/MarkdownPreview-DygKtSgT.js": "93f9d5d44f09efa1a128e4db556a23bd4194eaae3da176e0a696257467f5e335",
+      "assets/PdfPreview-CTOvABw8.js": "b50034952386a49f16ff5f8fd64a108ad7e8b63843221b80bb6f7a23f3300af5",
+      "assets/PdfPreview-gdYUv65f.css": "34b0c69989bcab7e8d508f185421d9911d1dd8e58c5e069b572fac2562c32248",
+      "assets/ResetCountdown-C3myB-Us.js": "89a75ef36b33b744dc0d85021fb915ddb3b340718320f91a9a82378927461968",
+      "assets/Robot.es-BYsX7YFp.js": "f25ec75cec1f86d7ef778a8154feb139e9955a718ff52d25540532eea037dc09",
+      "assets/ShareNetwork.es-BI98hc3D.js": "4ac317748d0d320f7f2d141772e423fdb9c63557e1084e6e7fa0adf225db79cf",
+      "assets/SheetGrid-DvMTX_BM.js": "e09cc23fbc42bd42d6b42c7ee83e04ac7b2040108214af17880e0e80c9b782f5",
+      "assets/SheetThumbnail-BLD4gii0.js": "786a0b28e04a18ccecb03199e1af3f75d48f7e06dec2dc56f44dbcb4b44c3766",
+      "assets/SlideFrame-B3qVJBX4.js": "da9381203a285a34b77fc05119d381364f4159aee0dca024de3751f7612f5b0a",
+      "assets/SlideThumbnail-Bi6GVmOZ.js": "65c8024f87a2892c564cbc79a60e1cc83d44c5d41b439478ce58668d88a2a97f",
+      "assets/SlidesPreview-CBQjZt1B.js": "2a0cad927c810cdc15f58264a660baafc2adcb962dfad3b734e5b784d9bea9d3",
+      "assets/TextPreview-Bde5XY0M.js": "85cf797603f7f6cd9de8b4e37c4b7970bd63411a3bc4c98a7d438b57fd18c7c8",
+      "assets/ThumbnailStage-4BdvPuNR.js": "2a056d50d54442326224b89aca0f877c3259268645ed6d6d4f903083c934ea55",
+      "assets/User.es-J42EKXmj.js": "85f22ccbb2dc145158846dc72f94186f8a77bf3772d1b193f0d4743957216e80",
+      "assets/ViewToggle-CMs4ipgz.js": "ca149ca3d01177ffac5551f9c2ef5e540cdfb4430f36b4362ef1dba9d0732ed6",
+      "assets/WorkbookPreview-DemkDw6y.js": "44c3bd98136ac6d12919393b86e25649565244796ea72c63fa8781ad981c10ba",
+      "assets/admin-99L9cyq3.js": "f6078fe6e32fa8f543b1caa6b69a7eea23fa08a604dd35c915cc544c508d6692",
+      "assets/attachmentFormatting-CgDzT848.js": "b6f80e54e25c5a708d98a8ec2a4e59378f3119510765a0510dc78d1879580149",
+      "assets/attachmentPreviewers-CmQ6GDGR.js": "2cd3418f45f9e25ac451f6846fe7ed2b4fb4deb6aa8bbbfdd173e9a6e965e2f5",
+      "assets/blueprint._id-7qhbdyNa.js": "c2c7804be49979cb28c7b6ca2c54282415037776a6b9eff0984bf3c0d44a754f",
+      "assets/blueprints-5RfxxJrf.js": "767018d57bcff65149d1539fd3e344c46df6e70bbf7da8d5be57ae446fb7eaaf",
+      "assets/connect.handoff-DCLMVrz4.js": "d556adda766212ff92c12775cde0d61ca61e210668c8203e1cd22d02daf637e9",
+      "assets/context-DGIjXfnX.js": "46c0ac83c7ff6f9de33fe1ceb0c5cb29968912aaa197cafab35eae88fe3c1d2c",
+      "assets/derivedFrom-D5XhA-1o.js": "d659d65f9afdc8fad185b90188e12d93aceb0fad6486a7c8facbf7c805dd67c5",
+      "assets/explore-CYRA0vIo.js": "5c61380ef88ec9a6f3374700f9ba4b1571e5bc16a63b1dc6e07c65932b9dd6ab",
+      "assets/formatTimestamp-DlWTu8Zt.js": "186fedaf46df9298da8a3668b680601e513869c7abe8008df5e82b92352c9b7d",
+      "assets/gadget._id-DtqBFgK5.js": "1433cdb51c1aff581f48a2d0d3e4c4cbee8b7c1cfb1875fbdaa7eac0aec19730",
+      "assets/gatekeepers-DA43G-pU.js": "83bcfe0d2baeef122b221e467e623b8c9abb0a7c8bdf5ac981db2b3d34ddcb24",
+      "assets/gatekeepers_._appId._-OpINDwBf.js": "ad9711c823e1ca713dc1f5e3e3522bc6ec6055ad0ef78a7a816af4cccd253536",
+      "assets/getCssDimensions-gckwdrp86f73cv51-CD1FY_yh.js": "9a3b5ecf4563469b07de1cb9978c779d8264b1d948b53d79de98e568132bf64d",
+      "assets/index-D0Qs9tun.js": "b62ec6223ecdd0ba55bddd1a9079fc437f52c0641895d81e32cd4a73405bf4aa",
+      "assets/index-DsSuvzTP.css": "f00f62e9483dc8137adf6d01903baefba19daec7279f82c620c8591f62d1ba3c",
+      "assets/index-gjRlSNVg.js": "d4ad925974228eaecad8029ebc46d13c596e961d61cb2a7878be8c3d4c748156",
+      "assets/index.esm-Den3DE6B.js": "54d7f282b6ab2bc1a5ea748a3aad04584ba41baa47996b6a144701451e2eaad6",
+      "assets/officeReader-DGBkQyXe.js": "e9fd2398c50ecd2fc0172e6cb8949b9dc6d6bc6aa74a5bc5899896f569da36cd",
+      "assets/officeReader.worker-n5tsQcxH.js": "a55314bb7e802d61f567a4743e80f76605e1a505e990e59a862f12935a4fd33d",
+      "assets/outputs-BglD5Zl0.js": "dc80f2bb9b131361dcea9dd90e12f0034f146367e26b67e6332bcb3ead4509ea",
+      "assets/pdf.worker.min-CIqJB0yW.mjs": "1e64c8240e54735ec5913b37acd5134747799cb8c6bb3777c70adbc01232d2aa",
+      "assets/pdfThumbnail-BGjEu6qe.js": "efe33d24c2dd72d589e81713d5003e267ed015c103c680065d91a0ba007ef39d",
+      "assets/pdfjs-DiMkuQS0.js": "f8e476cf9cf3a462b4d4e7dc95d1a3b84d0a855f5300f479446ffc644b2c8ca3",
+      "assets/probeRouterTag-DNOUdc-1.js": "e23816b280b5c9101bb7a3b7c208cdef3adf46c6b6a8df083a4984015fb5f8dd",
+      "assets/profile-Ch-KZtq9.js": "eec6e931cc705ce8089d1286d73cdb297f3cb1e320c317f40e1c094660ba5bd2",
+      "assets/providers-G_PjdWxB.js": "01cb29461dc4611a19544b144bcf5494b43e0c3050c4ce590e3e62a3c7219f69",
+      "assets/saveAttachment-BJK9gNTt.js": "9d32f9076589b6c56919e8a1a5c5973d2000d4808fd44905b5cc66da1acc8c3b",
+      "assets/scrollRoot-CnIGA3fc.js": "4d0a3825f531a054c6fe66f111e0965161ff6d6854ff7c20ac88ec47e4154ec3",
+      "assets/server.browser-DYNeMosV.js": "b1dfb1fd505421ea2973dea77e5d94b48c839dcdaa669b35cbe60da60d423b45",
+      "assets/signup-OeDXuCo7.js": "7c3ec4a512bdfe2b5aaa89a6c1a756344ec95814b489afbe17e0e3d5eca0b01a",
+      "assets/slideStyles-CAtAeQm_.js": "2202a07f14387951618f5e24105a0a607c82e5de55e88ffb191ae8a65bb8507a",
+      "assets/slideStyles-DD1nkqej.css": "0fa4eb0cce08889e9871c84c52dd96039f1f692a7967a8f92a677ceece428df1",
+      "assets/tabs-o59bv7348nh2gppm-D-GsoG29.js": "c3f189a252c0917ffbf6b6a680a8758d925a10b475f26a0b49f740a0ed8bfd85",
+      "assets/unread-Vyb5TPqp.js": "1adb9028fd621e148c702d8175b6a79bdfe4ae0af03146963e7ac2cffea3e5c7",
+      "assets/useDialogSelectPortalContainer-Bk3M6vIZ.js": "7ec72fa7bd51ec2133a9bd310e3476a13c65b3a817a7f98645bd17f875c8c260",
+      "assets/workspace-CgHIq5rs.css": "69b784b756ae8567d9381c14b97f7ac03abc6a83987f7df53c11c2b5c3a7a114",
+      "assets/workspace._id-B4T5nL14.js": "aea3752cf516f866e738fe452e666f13be06cef663d5ef275278cc5a493660d8",
+      "assets/workspaces-bWLGcmyE.js": "3f2335ad1e3c543f4013e3930bf04d675a85b19105905ac32a6445e53524b25f",
+      "assets-build-id": "a81b4deba3ab05ab1fc5866d6aaae05068ce656f87986080e111274ffb9782e3",
+      "favicon.svg": "606275f1619691b590187af154fb1e6c32cca0b4a89b8a902bc9c4530db26956",
+      "icons/app-192.png": "6190c876173d2a1300463b72e6c111cf1eda05f7c8c2f4ef429faac912055b79",
+      "icons/app-512.png": "dd1dedcd88e2c7350fbf29a046821409854064382dc48780712ea4c46cdfb0c3",
+      "icons/app-maskable-512.png": "915138c85c4f3b192d5440ff937f01ea067dfd2f947405bef47982af149d396c",
+      "icons/apple-touch-icon.png": "b5bc98ca8dde4f22b040098b5e219a03b3b739f02f5c787e39527505aff76ed6",
+      "index.html": "770f8f3fc58e22b94249021b4bb434604e3d89235ef2ceb39c97ffa31d7a3737",
+      "manifest.webmanifest": "95ae1774702ff00bb01faecb0577d9a0a523619e7de9c13860a5d48c7f1656e8",
+      "pdfjs/cmaps/78-EUC-H.bcmap": "d92a261336dc18b8c03a46eb4d462382d33f4338fa195d303256b2031434c874",
+      "pdfjs/cmaps/78-EUC-V.bcmap": "61670bebc4e4827b67230c054fd0d820d6e30c3584d02e386804e62bbedc032a",
+      "pdfjs/cmaps/78-H.bcmap": "ece6415b853d61e1b2560165151407d35cf16e6556932b85a13ea75276b77402",
+      "pdfjs/cmaps/78-RKSJ-H.bcmap": "696b1f973c97623496703809eaaa5f9b40696c77540057413f4b826a08edfa7b",
+      "pdfjs/cmaps/78-RKSJ-V.bcmap": "53cb6d560ab377da48cf65d6dcacb0bdb31f13fab7066c580de38c12a73a7ff9",
+      "pdfjs/cmaps/78-V.bcmap": "289000f02fd34872b6975503217f33abae6bee676e7d28f640473a67c8db1712",
+      "pdfjs/cmaps/78ms-RKSJ-H.bcmap": "a2442595218f5f8bd8e1b42188e368587d876cfe0cc4cd87196f077c878f72e2",
+      "pdfjs/cmaps/78ms-RKSJ-V.bcmap": "f8ddceba96bfd9d3740bd1789ee30d1f47c78371520a8084f71f7df58f19be0b",
+      "pdfjs/cmaps/83pv-RKSJ-H.bcmap": "44040051ec818fe09b9703472bea72efd2759d5eeb5ff0d77c718d6bb5e6d1df",
+      "pdfjs/cmaps/90ms-RKSJ-H.bcmap": "c13e043e85ff715b75bb03801e8fd0fb8f3a75e4a48496faa6baaf92b5b48ba1",
+      "pdfjs/cmaps/90ms-RKSJ-V.bcmap": "499bb916ce1adbe4289b6e5811f4dc20eb238cdc2ffad20cf26ae56716885bab",
+      "pdfjs/cmaps/90msp-RKSJ-H.bcmap": "7b8b3b8bbf821702e9a4df9f3596ce292380c8c1b0925dedadbb4e4b2d80498b",
+      "pdfjs/cmaps/90msp-RKSJ-V.bcmap": "6296c2b5c07dca8128e96d5296d621a3268803d4fa0e5812a21e52fe2802aacb",
+      "pdfjs/cmaps/90pv-RKSJ-H.bcmap": "fb5103f03d3a34547e18d316e52b6d9b26e485c662999222f84d2ba54c2e4fa8",
+      "pdfjs/cmaps/90pv-RKSJ-V.bcmap": "7bcb5ad2ba55b9662ce379e16c2d9cc2b82d621a579807353741172e4af615c2",
+      "pdfjs/cmaps/Add-H.bcmap": "a2ffab28b990998181bcca9b0e914bb2207820f100ae31d5c469444892e5ad8e",
+      "pdfjs/cmaps/Add-RKSJ-H.bcmap": "b29f4b52e2465d0485856d5e69f1ba69927deb2848d8fd328c8035583b35bb7e",
+      "pdfjs/cmaps/Add-RKSJ-V.bcmap": "2aa2232c283a3f5d0997c2834a36cead0b79ce2657944cfeed08140c293460ff",
+      "pdfjs/cmaps/Add-V.bcmap": "25125d3b1be64e86b2df5b3344170b45a42bcaa0b46e43a34314ef73c166e542",
+      "pdfjs/cmaps/Adobe-CNS1-0.bcmap": "8c65be9d51a9f269a547dc12460707aaf4031ab67ebe8a2900f4b4cc6b3e450e",
+      "pdfjs/cmaps/Adobe-CNS1-1.bcmap": "73152bc1a59cc594b414ac6068be48e5512b96ae85920c40e32a99269fdb0c04",
+      "pdfjs/cmaps/Adobe-CNS1-2.bcmap": "a1b8d353bdef9584c820464e8f1c9e2013d64ebf433cba0aa831dddf515818c2",
+      "pdfjs/cmaps/Adobe-CNS1-3.bcmap": "2ffc0c75c79fafde506163d3c08c390d183251009f3fbf6ae50d1167d14b9570",
+      "pdfjs/cmaps/Adobe-CNS1-4.bcmap": "98a1f470c878c6b9691a4d7aef776af8ac9b55f5587c9fafa00547f3bf655716",
+      "pdfjs/cmaps/Adobe-CNS1-5.bcmap": "ddd6e29955eb8cb545f2ebd09c628c3bbda5023256eda1b728f743c75fb77829",
+      "pdfjs/cmaps/Adobe-CNS1-6.bcmap": "317bb2db71e0e5b7b0c47b75de1da915c2e22f65f0c0861507f9ca7ba238f8a2",
+      "pdfjs/cmaps/Adobe-CNS1-UCS2.bcmap": "e665837f2197c6bd08cd8955ad4d6932cee2398e2e328b25b00e6bfb3bd72af9",
+      "pdfjs/cmaps/Adobe-GB1-0.bcmap": "8b81cce8a11d510e505704953cfa4e4ab080c1a0cab991145a3512ee433946b9",
+      "pdfjs/cmaps/Adobe-GB1-1.bcmap": "0426983081788ec7202703e71f1efa4b860f75b936994236010b39d89251a81e",
+      "pdfjs/cmaps/Adobe-GB1-2.bcmap": "e67b37a83b160ab3831306a71a605893b24454ee81ac9b6123bf2d3984d268d5",
+      "pdfjs/cmaps/Adobe-GB1-3.bcmap": "aa299afc3e12a28726147305f191be28c7498078c8b182ece7886ac79cd99078",
+      "pdfjs/cmaps/Adobe-GB1-4.bcmap": "8fbd7d74c2ddb1350c1cecce54a73fde3f5453093d4bed445283ec0033d2097f",
+      "pdfjs/cmaps/Adobe-GB1-5.bcmap": "c22cb2fcff24112fa31dab2111bdc51957006576d31aad5a25e67793ac01428c",
+      "pdfjs/cmaps/Adobe-GB1-UCS2.bcmap": "20507620260c0c935c35afc1e70e5888aa7125d5ec7ffc03cef1959feb2c1641",
+      "pdfjs/cmaps/Adobe-Japan1-0.bcmap": "464f08905236f5703b1f5cf8358767c8b18e6bcc808840d081f1de2c7ab38134",
+      "pdfjs/cmaps/Adobe-Japan1-1.bcmap": "4c823848722187d1ffe75ae3f5f9126ccd2d7895a05fad14c919fb119e037008",
+      "pdfjs/cmaps/Adobe-Japan1-2.bcmap": "7810fb808e367e70429e90a9478fe6a3fdc3e214f25c7582ce9c2da6a242315c",
+      "pdfjs/cmaps/Adobe-Japan1-3.bcmap": "84deb1828711ad3d390c9899c38abce1bf619d65ff7bf1a326ec95acc45f08f8",
+      "pdfjs/cmaps/Adobe-Japan1-4.bcmap": "3f8a4f974919c2b8bae5d10175ffa2673be140481e00840542c85d48ef184067",
+      "pdfjs/cmaps/Adobe-Japan1-5.bcmap": "1d3ce4ff28d977f8cf37a912ae4ec811f4175c3167b1ec0b2567feec3e79e1db",
+      "pdfjs/cmaps/Adobe-Japan1-6.bcmap": "5609797b9401b30be72ef9645da62a87829f058c3be4b5c623383119f584b1d9",
+      "pdfjs/cmaps/Adobe-Japan1-UCS2.bcmap": "66c5d0dc4964f4093e77b194023f3a0f689324028ec8330e1e1d0570bcba7c2f",
+      "pdfjs/cmaps/Adobe-Korea1-0.bcmap": "dfb8c3874f0e5a8c3acf597d2c12d2b63e90bc5e4f0fce990ec4c56077d80b32",
+      "pdfjs/cmaps/Adobe-Korea1-1.bcmap": "62f277b7b1c441c007797ae707d5c37258d029ce4661a2b911e2e1ee35e6adc1",
+      "pdfjs/cmaps/Adobe-Korea1-2.bcmap": "1d77068af462f96d7ad28ad7e7d43eef6423c685b479d7dc25ff5df38db0380d",
+      "pdfjs/cmaps/Adobe-Korea1-UCS2.bcmap": "857b723088be97255053562bfa41bd1075a7f7910d3bab59a0645c8bbc7060ff",
+      "pdfjs/cmaps/B5-H.bcmap": "718ad0ffbef4c34f8f3f31292c462e519cd567a5511fc8b346c60010d64f4ef9",
+      "pdfjs/cmaps/B5-V.bcmap": "b5c37383517477620ced927b6b4ffd4f4cc6230d8051b5b46a21d6768e07f7d8",
+      "pdfjs/cmaps/B5pc-H.bcmap": "bab6028aead1d6149400e904ab10cfd319082d826473ed4c582c8eeed920f17e",
+      "pdfjs/cmaps/B5pc-V.bcmap": "41543142b9767f3b76133899fc8453282b01ad3c653acaeea42d78c5a7d08c63",
+      "pdfjs/cmaps/CNS-EUC-H.bcmap": "e8f89cd61e6486b948205da46499d659ed0aed949b7095fd3c8e95ffe2b0e7a9",
+      "pdfjs/cmaps/CNS-EUC-V.bcmap": "cae422bec2ac6dbe86bf921cec942bacd2d0b733ffcca5f91b3ba14e917025a0",
+      "pdfjs/cmaps/CNS1-H.bcmap": "e8487971ab20cd16f3de3e8ac56ec994b72b658ad113f2818239dfd5108f501a",
+      "pdfjs/cmaps/CNS1-V.bcmap": "42df8076aaa7574505e7304af83a3323ec032c4177d64b1309db8c043d594a8a",
+      "pdfjs/cmaps/CNS2-H.bcmap": "bc6024d274d440f0625c69e25f37036ef6cb6689432ceaa160d3432a2a716ca7",
+      "pdfjs/cmaps/CNS2-V.bcmap": "2e4f70a8afd23a121030fc2e5b5f3816e903b11e7ba8b8c09654b31c80399c38",
+      "pdfjs/cmaps/ETHK-B5-H.bcmap": "d2f10fa519336bc4efcc7b6deb9604b75429946b40d82e311cb3a97a1994c89a",
+      "pdfjs/cmaps/ETHK-B5-V.bcmap": "1fea3fd0d9f0f679f80505800851ef2e4131d81127e18c006938ffa2f4c8b247",
+      "pdfjs/cmaps/ETen-B5-H.bcmap": "87ee6b3f5bfda5fe26fa35431264c7d73070d10dbbf398a75185d63ae322c18d",
+      "pdfjs/cmaps/ETen-B5-V.bcmap": "47dc0d2c21e3bde317947aec1675ceabc1d5460a60bf9c24334b8c407a17172c",
+      "pdfjs/cmaps/ETenms-B5-H.bcmap": "d5f5a73da4173b7da9a3a20e16f26f9cd5d12deb1553409919e0cec6fd37fdee",
+      "pdfjs/cmaps/ETenms-B5-V.bcmap": "18252fca90f472f479af1bddd60d6ab51c8e1b55dcf6845951426504934543e0",
+      "pdfjs/cmaps/EUC-H.bcmap": "f9939cd57fccdc65c5d9f4c205fd497ebdbd283643308da5663801a8c1d9c595",
+      "pdfjs/cmaps/EUC-V.bcmap": "1283a50a706507c4436da83ede9ad7a4440be25378f2e96f6c81a430081426a3",
+      "pdfjs/cmaps/Ext-H.bcmap": "4000ed4e61a1c668ef453bbd0603cfa383defa793abd46a57ed870d7f527350b",
+      "pdfjs/cmaps/Ext-RKSJ-H.bcmap": "e0d2f0df337660e73813238dd4a725f11f0621b90f3273857db253d0e7694caa",
+      "pdfjs/cmaps/Ext-RKSJ-V.bcmap": "f617a22b6d67febb187990952006c91a9f5a4db21155d268c656252d0c21985d",
+      "pdfjs/cmaps/Ext-V.bcmap": "c2087fb845a9e3acea0c2922cd40e6af67e11957bec74dcd597f1285edd490ce",
+      "pdfjs/cmaps/GB-EUC-H.bcmap": "928bad06fd84a48f5ba7150d7716609119fb660f2aaa73eccad81ddab9b9d203",
+      "pdfjs/cmaps/GB-EUC-V.bcmap": "a9ad88ac2479da529b16dc48abc5952332e27bc355335f91df5729a587533324",
+      "pdfjs/cmaps/GB-H.bcmap": "1018c777a8910b5bb46d7d54a4aee9d51ca5cff8addb2b41c969d9101cb3fd1c",
+      "pdfjs/cmaps/GB-V.bcmap": "0b96789143c0bbf9f1641ae7165b3456dccd14dabffcbb0bd654d5bf6f94f863",
+      "pdfjs/cmaps/GBK-EUC-H.bcmap": "2103fed28650ede096a2281104a1a8a4304dae0db414342c636867522307123b",
+      "pdfjs/cmaps/GBK-EUC-V.bcmap": "a7fd35dd14d9dbdb955f34e6c0630618b6620dfd09d4283b2f65a65ce77fcaea",
+      "pdfjs/cmaps/GBK2K-H.bcmap": "3d919ae72af16c5cc6846ec87a4326a9f125e493c59d3628429d35c2c95fe8c4",
+      "pdfjs/cmaps/GBK2K-V.bcmap": "b927fdfd595c07ce9158bf2ec13f4641b2e83b01c70989dadfabd6ed7c6ac2dc",
+      "pdfjs/cmaps/GBKp-EUC-H.bcmap": "d15ebd8e81fb4fe8a244f1b1e877922e03500ac69eddf5001093e502430451d2",
+      "pdfjs/cmaps/GBKp-EUC-V.bcmap": "fdc736d46e642625dccc8ad8c59f2c69fc7db7a13f2e799c6c6b779e707bb97a",
+      "pdfjs/cmaps/GBT-EUC-H.bcmap": "dc5f44e48a39f3367ae28665027d8ab1d8cedb5a9dcc5068a900acd6709f60f9",
+      "pdfjs/cmaps/GBT-EUC-V.bcmap": "a1ad24e63653b8aa388c18fa5e498f007564e43dde699a9f91ccb4645c999be8",
+      "pdfjs/cmaps/GBT-H.bcmap": "8afda745a505763f3ff54c8126eeb48ef376ea9ed07d9f42ff9a22c5c547ec57",
+      "pdfjs/cmaps/GBT-V.bcmap": "cdc2ec5c3c7c7033290c9a8894878202f08674eb9b1ae7d36218430326768771",
+      "pdfjs/cmaps/GBTpc-EUC-H.bcmap": "7b23e2f7bfdb6c918f567b7324bf858f398bd8cd5f268d74ece19a3c91bf4f32",
+      "pdfjs/cmaps/GBTpc-EUC-V.bcmap": "d7a1b13ead9ab511cf2cd01de6ce8b02aa8e8767e84895337d7a3b67f039f93b",
+      "pdfjs/cmaps/GBpc-EUC-H.bcmap": "3c4a4eb82f05abe51f6650985c630e180438bfdd491318f5d20d2ec29236e1c3",
+      "pdfjs/cmaps/GBpc-EUC-V.bcmap": "215bdfa2842705624b4cf4cd29b8e3c720f1e192365e0305c11030a424c84d7c",
+      "pdfjs/cmaps/H.bcmap": "a0233e21047ec00b852125b243cbcf30abee511155b6d8159c24f944384bc9ee",
+      "pdfjs/cmaps/HKdla-B5-H.bcmap": "5242bce18fb13ab4cc59b146a03eba36e4ce42667eeff09e10981a9d2aa4996b",
+      "pdfjs/cmaps/HKdla-B5-V.bcmap": "2e0537f786c0791d41a925f72bad2d4e7268aa6cbf15a1400a722672cec38e2c",
+      "pdfjs/cmaps/HKdlb-B5-H.bcmap": "fdc8159984bf5dbe475c0d5dfcb621ecee4dea07c38c668bd77f4c679e23b9b3",
+      "pdfjs/cmaps/HKdlb-B5-V.bcmap": "b249eb9dcb915ab45057c5d4d7aa55ef88d0efbb092af6bae0b2d4705d139abf",
+      "pdfjs/cmaps/HKgccs-B5-H.bcmap": "ab64c7fc5e9b2e97750cc4f269b0da14fd8649e49151b7598c8df86599bac591",
+      "pdfjs/cmaps/HKgccs-B5-V.bcmap": "02ebdf7cdffb5395fb21091cd58a013a18ae5388922822f9dc6292ef16b98956",
+      "pdfjs/cmaps/HKm314-B5-H.bcmap": "bfd8bbde6b36a9da4c1c902c74121a30d9807a7079a00eeea218be6adc223cef",
+      "pdfjs/cmaps/HKm314-B5-V.bcmap": "2a64a815cfb6fdd480674a868762e3d161fda17543b20c9209978559f0667164",
+      "pdfjs/cmaps/HKm471-B5-H.bcmap": "49d7c037758826b5b6c0fa329c35bbf25d3943197754e72ecd30c6fb04d745e6",
+      "pdfjs/cmaps/HKm471-B5-V.bcmap": "be24c109e78aa4fe3c1f27d30aab3ed0741e783fa1b6b6c2719741072b54b132",
+      "pdfjs/cmaps/HKscs-B5-H.bcmap": "08599378f41d96b40537adef6e6edcc4a787bc63f5accf47c026df4905a13914",
+      "pdfjs/cmaps/HKscs-B5-V.bcmap": "d073542b7dad1c4cbf01c1af5f0cd13218d1281a491956e310c55702fc8705c4",
+      "pdfjs/cmaps/Hankaku.bcmap": "b454701f7aecd7856769016dfd04ca64280a060f2c67a2466d50b4395d24974e",
+      "pdfjs/cmaps/Hiragana.bcmap": "2ed669394756dd9458651cd9995ab29ab691ecb7686659003306cdf22767a414",
+      "pdfjs/cmaps/KSC-EUC-H.bcmap": "6784e16dbc5861c036c23d3e55f0d4ba0975a3e464da0ee8e49bcfff0be070c4",
+      "pdfjs/cmaps/KSC-EUC-V.bcmap": "fdb36bad85e9924823d49db374067988e024cf80fc894711f2c9178951cbbe95",
+      "pdfjs/cmaps/KSC-H.bcmap": "c1f6d61f1d3304fd539a65ae72624fa567ecc3853bf52e283958a7a2515b3eee",
+      "pdfjs/cmaps/KSC-Johab-H.bcmap": "939993d213f68db763bf156217c217ae23af082b91a0eacecf3d11eb4ff8ef8c",
+      "pdfjs/cmaps/KSC-Johab-V.bcmap": "5d61967aac0e666def721e8b8d0fed8f95a879a14f2e76ce516c3d11c621e519",
+      "pdfjs/cmaps/KSC-V.bcmap": "d7da5afd9f1fe74816d79c9325f0139a4efb6438664ebfdf9a7aa92f3034360f",
+      "pdfjs/cmaps/KSCms-UHC-H.bcmap": "5b70d8f6a4fa9e2283dc649f0ff95d906d56efbee50a20e8d2faec3a8fed078e",
+      "pdfjs/cmaps/KSCms-UHC-HW-H.bcmap": "a5e6ba22aceb02fdedee11bfb9ed138463d89e85b87810b9f075b469d936f8ec",
+      "pdfjs/cmaps/KSCms-UHC-HW-V.bcmap": "890332a6a26880d463a12f2a6ff048bf9cf7e45077cfb1ca8815b89baa7bf411",
+      "pdfjs/cmaps/KSCms-UHC-V.bcmap": "1631b531c9a40c8cbe24c2317dba107362e49fa6e18af620414d627c111d570c",
+      "pdfjs/cmaps/KSCpc-EUC-H.bcmap": "709480682c55cedbb0124b9960d78e28febeee0df2e34607d61aac6601647ec7",
+      "pdfjs/cmaps/KSCpc-EUC-V.bcmap": "031707887d6fc2378a36cdb6775334fd7a236c3f95048d8436abf43fe26fc49d",
+      "pdfjs/cmaps/Katakana.bcmap": "3b6ca6642fbf8822da00d5e58a8aa275216d5c32dbf2bd73e934197fc9fc5c53",
+      "pdfjs/cmaps/LICENSE": "aa92ab5a472974865a96fd4a4e9c13bb41bf6fe1b309cb6b8da48bc9e19839a2",
+      "pdfjs/cmaps/NWP-H.bcmap": "286c6c9e335da330928a01edc3c97a3a623f1f7f3c42762b0a7dc2f651b1a78f",
+      "pdfjs/cmaps/NWP-V.bcmap": "3a75fb7b59adfb172710758c425d8ac6c93fd5360a64dd4afd5dd04e60ab4b4d",
+      "pdfjs/cmaps/RKSJ-H.bcmap": "a70de61a22a898f693f02cc011c3e3cff2e10aaa7cddb4661e456a21ae859f78",
+      "pdfjs/cmaps/RKSJ-V.bcmap": "68c1a64506471a524ea5cfc3b3a9f8f70031989a6bd95427b1351f33ccf50b06",
+      "pdfjs/cmaps/Roman.bcmap": "1c6b3ef9d9e5cb1aa329142ce9414b90f9b6d7f9182a2a9e927378dab8f0d43f",
+      "pdfjs/cmaps/UniCNS-UCS2-H.bcmap": "779428116752f34e2490a1941d24e4634c71e3c22d053b811d2090ae2fb3c704",
+      "pdfjs/cmaps/UniCNS-UCS2-V.bcmap": "1e5cc184b850ea44abc2df8ae5674279df668e8edf5e2a1a2ea2bd77adbd280f",
+      "pdfjs/cmaps/UniCNS-UTF16-H.bcmap": "32ff139b3c7b91d6ad25f994701f3ce7b242906022c418fd73e6493fc228bfe5",
+      "pdfjs/cmaps/UniCNS-UTF16-V.bcmap": "278eb1e68d1a236c60ef59472cf0176ee0d45f364285e76ca12419a08d46fb9a",
+      "pdfjs/cmaps/UniCNS-UTF32-H.bcmap": "bf26eb67fe19ee5ba915799e80ca72408400aa8342fdf6a244a4f44de8f97336",
+      "pdfjs/cmaps/UniCNS-UTF32-V.bcmap": "f7da3caf83ceb1cb37936fa10700d9ba6e9c3f72c5bc9724e3ac79bff0c0179e",
+      "pdfjs/cmaps/UniCNS-UTF8-H.bcmap": "2f2a742bcd1a84a148a4a518b9eed51a8f9c6ca5ed3bc5e2e41fff97de5dc2d8",
+      "pdfjs/cmaps/UniCNS-UTF8-V.bcmap": "b7c3f10780a8c62dd1c8ff6c30dc1e4e23b6cdc87c3a96fcd514cc98ffd3af9d",
+      "pdfjs/cmaps/UniGB-UCS2-H.bcmap": "9201569b402e81ad8860650bd86350c4fa28e5dd5971f05fcacaf40f51de18ed",
+      "pdfjs/cmaps/UniGB-UCS2-V.bcmap": "f10282335e4d64203bc2a653a3a47d745ec76c8ae04549f4d50180c1899be216",
+      "pdfjs/cmaps/UniGB-UTF16-H.bcmap": "386fd39581245c034da016a92d23f3df1117d169f996100050b264fc09a84e35",
+      "pdfjs/cmaps/UniGB-UTF16-V.bcmap": "0473cfbba612b92dd9918f0ff8aee9112897c48e0ffdc0eb82da3144ed8ea84a",
+      "pdfjs/cmaps/UniGB-UTF32-H.bcmap": "f48a145dc4e3ed1dca1dde7111716a72306a2a4191ab05c6bae3a5c3a961cd2f",
+      "pdfjs/cmaps/UniGB-UTF32-V.bcmap": "106acc49b7118bdef944e32107b4f348238f3929a0a15d3b7aab7b9101535993",
+      "pdfjs/cmaps/UniGB-UTF8-H.bcmap": "f217b439c80ee5fa1bc2cf6d1defcc319f8d84483d166a00ee199e05a68588df",
+      "pdfjs/cmaps/UniGB-UTF8-V.bcmap": "a64df947632878eacc532fa193c735c92a383b7d66e6f8374ac193af7c64fc63",
+      "pdfjs/cmaps/UniJIS-UCS2-H.bcmap": "ad2352f40870880fbf7f8ee5abadff743fbd025fbf9830b8ada472d1c5e4da0b",
+      "pdfjs/cmaps/UniJIS-UCS2-HW-H.bcmap": "16e87edca954177c0881c874859d6783220925d821b5cdfb8755b61ebd93f9ce",
+      "pdfjs/cmaps/UniJIS-UCS2-HW-V.bcmap": "1973457e2c0192819947e56068625b34fb9a72ecc8a476ce6d7eaae5f73e2e5c",
+      "pdfjs/cmaps/UniJIS-UCS2-V.bcmap": "42a133d8e2ce9dd6d2288018e01592d2bf2435b326d39b94ea0b6e6a44ac33d3",
+      "pdfjs/cmaps/UniJIS-UTF16-H.bcmap": "f6a89c5688978548c83fcee990e205bc63c74274d5c69b49032a3bd4c49a05ee",
+      "pdfjs/cmaps/UniJIS-UTF16-V.bcmap": "c67126fc7c73850855186bb0d6482ac0a365057e0b58778c4ab9f234683fef53",
+      "pdfjs/cmaps/UniJIS-UTF32-H.bcmap": "96195950ce0fe24443d8eb426fa6b88534ec421d7bef9046f0b2362809cfba73",
+      "pdfjs/cmaps/UniJIS-UTF32-V.bcmap": "ed4dafda402bdd19c4d5d8bf2ab41473c0f86f384552b4c7b963d6627daedeb1",
+      "pdfjs/cmaps/UniJIS-UTF8-H.bcmap": "798fb0bf06ab0788d1f6a91c2db7de581612eef03c628f10e8f7ecd8f70ab448",
+      "pdfjs/cmaps/UniJIS-UTF8-V.bcmap": "1021611424f913b2df0bfdbe94bd327c04e224ec89d8e821c6501ea3d21f4265",
+      "pdfjs/cmaps/UniJIS2004-UTF16-H.bcmap": "710a32d7cb43fd6bd9dbf30da5971f8c941590f74441e208d852c2be0e74cc97",
+      "pdfjs/cmaps/UniJIS2004-UTF16-V.bcmap": "3b149aff5c5707b57fb3215d1775852c8b1f413ec0f679ea628f25cf87fe098d",
+      "pdfjs/cmaps/UniJIS2004-UTF32-H.bcmap": "8d2658e18741af7937d586a57c89729a6fec0d86121197c1f8518aa58b29cdfb",
+      "pdfjs/cmaps/UniJIS2004-UTF32-V.bcmap": "6dd475782f2897648a683c48b2fa015a15b8f06856760bddc8a17a63f418bacb",
+      "pdfjs/cmaps/UniJIS2004-UTF8-H.bcmap": "691c614ce432b3e62486efb54e5c84c6da5afe9b51b21253bde4758feb484183",
+      "pdfjs/cmaps/UniJIS2004-UTF8-V.bcmap": "40a8c7ea2d46711c5f78fc9a878a7db68b1543ba5cd60ecf14f519a2deb829b7",
+      "pdfjs/cmaps/UniJISPro-UCS2-HW-V.bcmap": "6826f94d789d7bf1960668c1c5819c34c9585c1b23152fbc19ee81c7df08524b",
+      "pdfjs/cmaps/UniJISPro-UCS2-V.bcmap": "493de9fd1a08f7946065d8ab58f0c3c9fe489f5a0f109f2d05a3169b4bd5789f",
+      "pdfjs/cmaps/UniJISPro-UTF8-V.bcmap": "6181d382cf736c5e09492e8be9f26f31fa25b7462253f23ab16646af432cad81",
+      "pdfjs/cmaps/UniJISX0213-UTF32-H.bcmap": "692044e1fb33445668632bc9fe7386805c624864be1ddeb29d65bb0c99fc630c",
+      "pdfjs/cmaps/UniJISX0213-UTF32-V.bcmap": "dd54e16ca7bffb3a886242549b2bf7d78a277087f7c60d2636f118c21a5b0646",
+      "pdfjs/cmaps/UniJISX02132004-UTF32-H.bcmap": "f80ea5a989be30ccda5a8804baef6d3b4b044d2b339bf8b31c671b2466171cf6",
+      "pdfjs/cmaps/UniJISX02132004-UTF32-V.bcmap": "94c22bd99e771c5fbe0dd8dc39850570d4db0075074aca13e272813edd7cc57f",
+      "pdfjs/cmaps/UniKS-UCS2-H.bcmap": "a1081396ab4adb6f4a5b6c15f896963c244c1c9bcb65ce5616d06096a1b9811c",
+      "pdfjs/cmaps/UniKS-UCS2-V.bcmap": "6cab547431958fbdc1d401d06ebd4dd61a73f5509a10f974df32bcbca11a2e43",
+      "pdfjs/cmaps/UniKS-UTF16-H.bcmap": "42d35b396286499dfae1737a07adb3a64500df37b426580bfb1d3ea872938519",
+      "pdfjs/cmaps/UniKS-UTF16-V.bcmap": "5bdb7390c80dcc136cb47d41dc7460082560969c17322ee739fe3020fb642410",
+      "pdfjs/cmaps/UniKS-UTF32-H.bcmap": "3a01ec51ed1b828101351e337ffb8250abe11880032e5210f881170fed2588de",
+      "pdfjs/cmaps/UniKS-UTF32-V.bcmap": "dfda895eceaed081af030dbbb962b49629eea817fc3c02bae15db93d0c68acd7",
+      "pdfjs/cmaps/UniKS-UTF8-H.bcmap": "3fac9c65145f72d7d42157a3b9c5ed6904632184e6a0888f2b828699afd2002f",
+      "pdfjs/cmaps/UniKS-UTF8-V.bcmap": "9ecc6cf30dd354b9778ddba163b6cc7302b087ce9f39d1ba73472d2b75ed13ca",
+      "pdfjs/cmaps/V.bcmap": "b9ad1c0c09ff14bca52f9a28a9767eb857ad0e8946e64ba14c7387a7eb69866a",
+      "pdfjs/cmaps/WP-Symbol.bcmap": "543923bead225732aba30976690ee89095a19628277b5863efecc2c728d5d7bf",
+      "pdfjs/iccs/CGATS001Compat-v2-micro.icc": "73e1ba37d2bad5bab2a964f40a9eed96209666efc067c3322626214bbef234a0",
+      "pdfjs/iccs/LICENSE": "286e4fd7b447330b2c88e23890e3cd0a9d38cb398d4a59cb247f578ccbda3213",
+      "pdfjs/standard_fonts/FoxitDingbats.pfb": "845c752392b6c914fb989c75a08b7792b88f542d2499042ef2889f8c814a16ed",
+      "pdfjs/standard_fonts/FoxitFixed.pfb": "b6c8fe53f134b8b6d4578cd2d544df4cee9624c4efa8d51a560fb40ea296101b",
+      "pdfjs/standard_fonts/FoxitFixedBold.pfb": "f1b7159702973f54fc86254ea38bcf3712b2a736eb3a0995751e9f4bb45ad603",
+      "pdfjs/standard_fonts/FoxitFixedBoldItalic.pfb": "8a000945843bd31add06aee63bf9fd41b7578b4f3242a4b7cd46349ad9d24d4d",
+      "pdfjs/standard_fonts/FoxitFixedItalic.pfb": "5007faf8320fa1fcc08b8894b356ad976f60b992ba29ee5272578bbdebaf3876",
+      "pdfjs/standard_fonts/FoxitSerif.pfb": "4f57d2b9d884af8f907bf22df6019b52d86cbf6214fdbd02b1ae05472a543f35",
+      "pdfjs/standard_fonts/FoxitSerifBold.pfb": "0bdf4b04e964139818d51eda03d566ba999fc3ba2421b1c6c51f9dc969022e80",
+      "pdfjs/standard_fonts/FoxitSerifBoldItalic.pfb": "a406cac82583bf98175cb62c87ed5e95c45fbb34eece63a10b0a13e793cb2e10",
+      "pdfjs/standard_fonts/FoxitSerifItalic.pfb": "610ae0687198045c4db5d1a6650fd5e92536631706382eb8b72e38df578d0ae9",
+      "pdfjs/standard_fonts/FoxitSymbol.pfb": "47967d055530e7357088a08403115425643ec2cdfd6201ba8af0fbd7116c1539",
+      "pdfjs/standard_fonts/LICENSE_FOXIT": "b578cdd2345840ada550bd12519533812320d5f1d21cf4c1c7e1b1b0a31c98b7",
+      "pdfjs/standard_fonts/LICENSE_LIBERATION": "d2c4d5b3e115a519cb58eb691aa64538397e2611f9ebe801392cf9667997e7dc",
+      "pdfjs/standard_fonts/LiberationSans-Bold.ttf": "361c61b82d575c5c35fd9157fda8b0194bcfcd0d88ea8521a4fb5dd53d33dddc",
+      "pdfjs/standard_fonts/LiberationSans-BoldItalic.ttf": "a224075ac17495ad0a3af3bc0a419ac0704a8b3fd1095456201fb9b095fc281d",
+      "pdfjs/standard_fonts/LiberationSans-Italic.ttf": "832b4406dbef23628800d3aaad21048534ac84d7e3ad955be83b8172ed8ef512",
+      "pdfjs/standard_fonts/LiberationSans-Regular.ttf": "f8ace1f892b2bd9dc1792ba7f097fa7588f84fed48321480e04de5390828221f",
+      "pdfjs/wasm/LICENSE_JBIG2": "9e66b7f1b934a28b37f3bc4dac97915de1674271e79a0a88182a18ed9731b4d1",
+      "pdfjs/wasm/LICENSE_OPENJPEG": "a6af136f3e15038a666b61f376612a07d9a4e48cb7c01adbf3e33b3f14ab49b6",
+      "pdfjs/wasm/LICENSE_PDFJS_JBIG2": "aad3cce09842e00e9e11ad5e8fef8cc02fbc3a3768fe2f007443b9cee37aaee5",
+      "pdfjs/wasm/LICENSE_PDFJS_OPENJPEG": "717fc62da03292dbb4dd0c8280bd4ce7bb8550dcf31d772bc93455fb50313425",
+      "pdfjs/wasm/LICENSE_PDFJS_QCMS": "508a77d2e7b51d98adeed32648ad124b7b30241a8e70b2e72c99f92d8e5874d1",
+      "pdfjs/wasm/LICENSE_PDFJS_QUICKJS": "7fdaed3d938f3dfce7189db07e74773c23789143a55db81a95d09dcbfda267b0",
+      "pdfjs/wasm/LICENSE_QCMS": "36d847ae882f6574ebc72f56a4f354e4f104fde4a584373496482e97d52d31bc",
+      "pdfjs/wasm/LICENSE_QUICKJS": "598fd7fc928e4350abce36e337ba5a1346923c5c692f5be92c3d8e29ddd7c18d",
+      "pdfjs/wasm/jbig2.wasm": "466f45c2a61a698152fb5400c27e56ff2ceb73dcb71fde3fc366a502308eaab0",
+      "pdfjs/wasm/jbig2_nowasm_fallback.js": "70150223396487e1ccfef7eac61fc780074ad7fcc9e843b702a8a3bc23107494",
+      "pdfjs/wasm/openjpeg.wasm": "7ea4b2b04613370ad4e9c1162da750cc88b4b176eac0d0c164b3caff23fc0a46",
+      "pdfjs/wasm/openjpeg_nowasm_fallback.js": "2855f1590e7fd7abbbf204cd13a5c09d30c92fe2c9313fb72b64aa763fe8b4f3",
+      "pdfjs/wasm/qcms_bg.wasm": "663d86126d5f5fcb1c61490f94353e2a8375660b8c5498ab3ebab5a34b08800e",
+      "pdfjs/wasm/quickjs-eval.js": "fe7930418e869791ce892567dbd0bc4698152b7e550b5cefa553992c56ddc325",
+      "pdfjs/wasm/quickjs-eval.wasm": "7bcacc9f22cacf7e9b23866d2a6d1639693d40c7f144e41b7c69ed37ba9cbe8f",
+      "sw.js": "3f4615a428e3f3a73c39b27412dc81ca0e3ad1320145693c8421457d4ba67885"
+    },
+    "fixtureBundleHashes": {
+      "0034daa10d9f135409e33a160dbf09a4b4f05a04-capnweb-module.txt": "bcde163637a5eb059c4d6cbdc43d26fa875ef3ad6dae7156d9afa33e09b715f4",
+      "27ac4efd446a8e42f66c23f2800bc4c5046b244f-worktree-binding.txt": "e478be5c691de2126069ebdc30ea0f1ca5dc2ca5bf4ded46bd6f95a8cf9ae1df",
+      "2c62e835303dca21309b1823c80918a4d40ff768-decision-model-binding.txt": "8b1bf8cb006ad01eb8a1c2b3ccb5cf3ee135c457f5ef00f02f4a306f3637ae31",
+      "3c7d98e2479ab707f20030fde101ac533b7ce566-exports-binding.txt": "ae1f284721626d7ec2a346f88cdd5615eae04cb8205863986c5cb2a63498dc0b",
+      "45712d46fdc49527b927eb40f539dc4de45da1d7-html-sanitizer-runtime.txt": "096b7ff44fc4f7e4d14e35c287863337bc6202b367e0143f5160581457aa87eb",
+      "69fba2c1f6b1b4cc72f75bf782397e717f045bb4-agent-spawner-binding.txt": "d2a29158c2b27aeec692d7d93a31e1e1dc9a4373b1fda61545472f3c5bcd3ab9",
+      "926f572006949f2ac74febf04a120a459c723d57-browser-export-runtime.txt": "4129b8b46468910ce6c3eaf092ab5bd9c78f9e25d53f609a3808aecc36cab70f",
+      "README.md": "b6f7b647b6b969fc205fa324872c6cde783994207cf0d2a92df6af053ecd82a0",
+      "ceed0dfab1ad175d8ed2801d4f356708efcd5a3e-ai-model-binding.txt": "bd79d266b323818fa9fbd8c87dbbc73546ee6c3fea108d1ed80e75e64add3dea",
+      "server.js": "ca1037a1e2d922021aec103ba2ed9ede21a1335200b9fe06e30671398a9aead6"
+    }
+  },
+  "limitations": [
+    "P0 remains in_progress; P1-P6 not_started; formal AC/V not_run",
+    "UI signout clears only local state; copied upstream token remains valid until explicit revocation",
+    "Monitoring browser bridge, TLS/CSRF/HttpOnly, Workspace business/environment binding and production account enrollment remain incomplete",
+    "No Linux browser, production, real model, full upstream UI or complete anonymous-surface security audit",
+    "Prior recipients retain previously disclosed data; admin soft settings UI still shows stored values",
+    "Fixture bundle is test-only and must not become an exposed deployment entrypoint"
+  ],
+  "checks": {
+    "directory": ".local/p0/access-checks-1796807829545",
+    "results": [
+      {
+        "name": "foundation",
+        "command": "pnpm",
+        "args": [
+          "check"
+        ],
+        "startedAt": "2026-12-09T09:17:09.546Z",
+        "endedAt": "2026-12-09T09:17:11.239Z",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "passed": true,
+        "expectedCode": 0,
+        "matchesExpectation": true
+      },
+      {
+        "name": "upstream",
+        "command": "pnpm",
+        "args": [
+          "upstream:check"
+        ],
+        "startedAt": "2026-12-09T09:17:09.549Z",
+        "endedAt": "2026-12-09T09:17:09.827Z",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "passed": true,
+        "expectedCode": 0,
+        "matchesExpectation": true
+      },
+      {
+        "name": "readiness",
+        "command": "pnpm",
+        "args": [
+          "readiness",
+          "--strict"
+        ],
+        "startedAt": "2026-12-09T09:17:09.552Z",
+        "endedAt": "2026-12-09T09:17:09.775Z",
+        "code": 2,
+        "signal": null,
+        "timedOut": false,
+        "passed": false,
+        "expectedCode": 2,
+        "matchesExpectation": true
+      }
+    ]
+  },
+  "cleanup": {
+    "testContainersRemoved": true,
+    "processesClosedByHarness": true,
+    "dedicatedVm": "mily-os-p0",
+    "vmStoppedAt": "2026-12-09T17:17:18+08:00"
+  }
+}

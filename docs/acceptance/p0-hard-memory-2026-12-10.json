@@ -1,0 +1,856 @@
+{
+  "date": "2026-12-10",
+  "timezone": "Asia/Hong_Kong",
+  "round": "E014",
+  "baseline": "2b51c1983aec2d6cf31822b8d540130f38c9aaf3",
+  "revision": "uncommitted; identified by SHA-256",
+  "sourceHashes": {
+    "p0/access/browser.mjs": "0ac70313f88865d21d348fe2d497a41abe9cad69d43b51086d7b323b2bc10a95",
+    "p0/access/check.mjs": "57ff8e9c09fc3e2a1777254012cbb90479f471c0cc11aa2b131917fdd37a9ff0",
+    "p0/access/runner.mjs": "75bb92ce77717672c18f76bcc74b30521666d063a4a0967833c490f6315e40e0",
+    "p0/identity/bind-workspace.mjs": "d103b0f68c447dcf354993efcccf1dd44df94f01645164ec229ea270a89d9168",
+    "p0/identity/check.mjs": "99a41a54ff5c4ae040c3056b06cccdac0ea752d558900f99c3e5e1a1c7815d02",
+    "p0/identity/credential.mjs": "111e527491f2b72363accb435b965fe48639484b596d61fd1697cfb81dc4d553",
+    "p0/identity/linked-logout.mjs": "f86024aebf3cb8b2c6abfac80e295239e7f5094dcd3595dd450af16d54f5b759",
+    "p0/identity/manage.mjs": "018c3af796d30e084346f0dd280655aba39c6879219cf091bba4fc5ef6ea5b2a",
+    "p0/identity/policy.mjs": "7581e27eb1081209ff78cea07dfc8a2c357eaa8629b3eaf9ba408305b60f8c6a",
+    "p0/identity/processes.mjs": "27a5d29a24e7451304e9d24b1b1bb8dd2d0d98cd674a9438430af8ae3cced76e",
+    "p0/identity/revocation-client.mjs": "7c5f0f84843e32a5d9e4952e55ae551aa9d4270f166ad98cbb6777376f367159",
+    "p0/identity/server.mjs": "6f743039832f19a9e7a258e093525f945d7f57cc57890c766a8b3208d213c28d",
+    "p0/identity/store.mjs": "44e623f0339ecc52f553f291275c3e2f2c1d9412ab09822a1e3c896e81c98980",
+    "p0/identity/sync-work.mjs": "bff7b13613b06f3c9e87aa2a5dd9f9afdd0ce111922599f3c2a4ac58b8a8a2eb",
+    "p0/identity/sync.mjs": "54d2f5d51f613226a17ccf9d73b4e1e9ce079a30b2fc216ada4115620c7d6042",
+    "p0/identity/upstream.mjs": "283638c4f6db7eec82e6268bd4b3b140e8605316a16b6784790a1a5df8cefdb9",
+    "p0/identity/workspace.mjs": "ddd3c6e1375264174d509433d377787daf442a95ccc422f381cb90c4c9079000",
+    "p0/upstream/session-control.ts": "2a259447db828777448ea6f9ecb7beb315f2f9c703705a64698aa80dc592af7c",
+    "p0/upstream/session-revocation.patch": "72e44276b1edef5edea91eaa46184be4bdc04a59133014a8eb5f54cd0f69a53f",
+    "p0/upstream/session-transport.ts": "08aac125b9538aa37c88706dd675a51ca35546e3f848577303af87f9c30bf708",
+    "p0/upstream-access/access-policy.ts": "b16e443ca9451abab550a5843d319bc6fea2baf572d8fd262b7223fce743748c",
+    "p0/upstream-access/closed-access.patch": "bc85747590eeaff19d7b3168824ffb8265097676bb77afccf9ae1d19ad7abf5c",
+    "p0/upstream-access/useAuth.access.test.tsx": "c813fde0a45df2f74f2e37c81ba7937be51bce73a218642ea8cb3e2495f248b4",
+    "p0/logout/browser.mjs": "b9602ff4146c5898de80980f0538f381488afea3d264968343577100897537f2",
+    "p0/logout/check.mjs": "23bce2a5e41b88a2be69bef05c8b40a44b0522b0dc6482a622fd9fb0b4c5d1e8",
+    "p0/logout/runner.mjs": "6d2d027b93158c438d7b8ec3b81a1e7bb5c833f29b4150ea1581132ca4edfb05",
+    "p0/upstream-logout/LogoutStatus.tsx": "83eff777a52b0c45b8cd96b5ecfa993eb7fe6c2670488365744012c98b54f1c1",
+    "p0/upstream-logout/serverLogout.ts": "4946aee4be4e37e61d2f95369ba3fcf8c0f9657b706638f16e00f0dabb4db3bb",
+    "p0/upstream-logout/session-logout.patch": "5f33461da000978a20198862981020fc10201d8a8424c34ea7ddcf95ccbbd169",
+    "p0/upstream-logout/session-logout.ts": "fb4c0deaaed71ec247a2afd5d5798e54b0c0d02d714d7c53e9321c9cfcb692a5",
+    "p0/upstream-logout/useAuth.logout.test.tsx": "4ee8fe804f1907d675e08c4a09b499e01f9176f1b892e34635e34ca9137b0d2a",
+    "p0/upstream-logout/vitest.config.ts": "1d36667040e0b668f5fa2edf9291f51ad91bde7ee0a7d0055943a38890c38689",
+    "p0/codemode/fake-model.js": "14bdd635e414f8afd98f6d6b6aaceae433a1095603b38e1bb6123538acfab660",
+    "p0/codemode/runner.mjs": "91deefcedc4ff6f0f837294d52d756b72be780b23da1e42a47e0e629ab986fdf",
+    "p0/upstream-codemode/readonly-code-mode.patch": "7225572cfbee3ded3a4b9ad27c2a5817709b5d080f8323be1b5f810a3bfab2a1",
+    "p0/executor/Dockerfile": "ebada1d7b9445a7fd4203d2c96d149a6092ed8009da723045fcf072c3bc71524",
+    "p0/executor/cgroups.mjs": "6ff933c55a0a06d06c24020928153ca9abdf09ce416ad43584459c2d0d4efc9d",
+    "p0/executor/journal.mjs": "90622b0a7ad4757c46717044b2848f5887cc98ad63d285419eb6ae458c7ae66a",
+    "p0/executor/launch.c": "6e5b39cdbf22798807f435418e050ad49dabe7955590ba76b09e764917142dbc",
+    "p0/executor/protocol.mjs": "3dde46363bd11cc2a57efef45b641658c1fb87a91761098f76023e9f76eee5df",
+    "p0/executor/recovery.mjs": "0e79f2cbeda8db76abd4b130ef4486b4e82851a989bb62b5462263784daf1bd0",
+    "p0/executor/runner.mjs": "ca008c36b695fe8496eafbf4f79ddc9b1ba4453abe2067a05e07c889a6f9ae4a",
+    "p0/executor/supervisor.mjs": "9acf2208d0be309c5e10ed8720e5c0af1b771a25fedb9433d10e15867457be6b",
+    "p0/executor/worker.js": "58188f180887c0c57d7fdf67332ad774568a534dcf7e7c2d9b8836c3375c993b",
+    "p0/upstream-executor/isolated-code.ts": "f9507515308296fa6d303fe1036ec788c8d391df7d59b0656d59647b665bfaa5",
+    "p0/upstream-executor/process-executor.patch": "2151ebaec2ccf7cd4ef894ea57a82df0cc2612822c546f967744dcc9cee66db4",
+    "package.json": "95437ab5e0326f32c1a3a2f9c3495e621eea85d0b63d7ae10e76fde4e8dcf0e3",
+    "pnpm-lock.yaml": "7aeeb97063394c70d2114a97997fb3cf875faee858c487d8e11b2a1ece2df2b8",
+    "scripts/p0/access.mjs": "00a35b928399ff06112dfde62ffd395392238f85a109733795d5bd3283a8b88f",
+    "scripts/p0/revocation-build.mjs": "eafd5c24c0f5079e9031049db69f9ea15c5bbed730df6721eb2d5a9a9f65f93b",
+    "scripts/p0/workshop-prepare.mjs": "75584ea30b759aac04117b4a146a9274763150afe7cb7266fd915a01d0794629",
+    "scripts/p0/lab-runner.mjs": "8df45c4a73b936043f667497314cc2b62033c85e4bb28d9bcaa37a4d8258ed8d",
+    "scripts/p0/cgroup-lab.mjs": "5d60ffe0a782a04ae5e1614d69caaf2804f01d517ce644c64de5d46b52ccf681",
+    "scripts/p0/cgroup-lab.sh": "8434fec3a9d09feecf565673dddeef00aecce548cb7e94c5c529ad4149c2a79e",
+    "scripts/p0/process.mjs": "1fa8379229c3ff1d3daebc22dea069a0fe9aa532c766427d8a87baef3b6ed3a8",
+    "p0/workshop/.dockerignore": "e4a48601996311d025cd45253668b6c7af4e8a080e7dec75004f3325f55f6e95",
+    "p0/workshop/Dockerfile": "d7e8286597fa12c810a7e6f6365e507a0d6e20fd16c764f4cdbaf7d8ca17692a",
+    "p0/workshop/boot.mjs": "11b9782be1fc14bb8ebb86f9cfec4a58ef839e7f29dab05984c4d4422f80c5e3",
+    "config/phase-gates.json": "b8ff8841daba02bea9584811b0a373ef71c1a61f2ec191eb49f66e19dfec74a4",
+    "tests/executor-protocol.test.mjs": "6cab8ca36e62f835d6aadc83c15b0b82f65ef1b4b709f1860d38f1cc68bb8f59",
+    "tests/executor-recovery.test.mjs": "395e4b18dbb159f0ee16a751751ee69587ac27e8681f503c075fa2aaab11fd88"
+  },
+  "reusedUpstreamBuild": ".local/p0/executor-build-1796879017815",
+  "upstreamRebuiltThisRound": false,
+  "nativeBuild": {
+    "imageBuildLogSha256": "c30d8e4b6bd8ea68cff709d9106476c869c764769900b5c2e725762095d15e53",
+    "compiler": "GCC 12.2.0; build stage only",
+    "launcherSha256": "f7185028f73eda4628a83c7f91e56169ac6f9b769d466553749376e8358a1ec3"
+  },
+  "patchHashes": {
+    "p0/upstream/session-control.ts": "2a259447db828777448ea6f9ecb7beb315f2f9c703705a64698aa80dc592af7c",
+    "p0/upstream/session-revocation.patch": "72e44276b1edef5edea91eaa46184be4bdc04a59133014a8eb5f54cd0f69a53f",
+    "p0/upstream/session-transport.ts": "08aac125b9538aa37c88706dd675a51ca35546e3f848577303af87f9c30bf708",
+    "p0/upstream-access/access-policy.ts": "b16e443ca9451abab550a5843d319bc6fea2baf572d8fd262b7223fce743748c",
+    "p0/upstream-access/closed-access.patch": "bc85747590eeaff19d7b3168824ffb8265097676bb77afccf9ae1d19ad7abf5c",
+    "p0/upstream-access/useAuth.access.test.tsx": "c813fde0a45df2f74f2e37c81ba7937be51bce73a218642ea8cb3e2495f248b4",
+    "p0/upstream-logout/LogoutStatus.tsx": "83eff777a52b0c45b8cd96b5ecfa993eb7fe6c2670488365744012c98b54f1c1",
+    "p0/upstream-logout/serverLogout.ts": "4946aee4be4e37e61d2f95369ba3fcf8c0f9657b706638f16e00f0dabb4db3bb",
+    "p0/upstream-logout/session-logout.patch": "5f33461da000978a20198862981020fc10201d8a8424c34ea7ddcf95ccbbd169",
+    "p0/upstream-logout/session-logout.ts": "fb4c0deaaed71ec247a2afd5d5798e54b0c0d02d714d7c53e9321c9cfcb692a5",
+    "p0/upstream-logout/useAuth.logout.test.tsx": "4ee8fe804f1907d675e08c4a09b499e01f9176f1b892e34635e34ca9137b0d2a",
+    "p0/upstream-logout/vitest.config.ts": "1d36667040e0b668f5fa2edf9291f51ad91bde7ee0a7d0055943a38890c38689",
+    "p0/upstream-codemode/readonly-code-mode.patch": "7225572cfbee3ded3a4b9ad27c2a5817709b5d080f8323be1b5f810a3bfab2a1",
+    "p0/upstream-executor/isolated-code.ts": "f9507515308296fa6d303fe1036ec788c8d391df7d59b0656d59647b665bfaa5",
+    "p0/upstream-executor/process-executor.patch": "2151ebaec2ccf7cd4ef894ea57a82df0cc2612822c546f967744dcc9cee66db4"
+  },
+  "bundleHashes": {
+    "0034daa10d9f135409e33a160dbf09a4b4f05a04-capnweb-module.txt": "bcde163637a5eb059c4d6cbdc43d26fa875ef3ad6dae7156d9afa33e09b715f4",
+    "27ac4efd446a8e42f66c23f2800bc4c5046b244f-worktree-binding.txt": "e478be5c691de2126069ebdc30ea0f1ca5dc2ca5bf4ded46bd6f95a8cf9ae1df",
+    "2c62e835303dca21309b1823c80918a4d40ff768-decision-model-binding.txt": "8b1bf8cb006ad01eb8a1c2b3ccb5cf3ee135c457f5ef00f02f4a306f3637ae31",
+    "3c7d98e2479ab707f20030fde101ac533b7ce566-exports-binding.txt": "ae1f284721626d7ec2a346f88cdd5615eae04cb8205863986c5cb2a63498dc0b",
+    "45712d46fdc49527b927eb40f539dc4de45da1d7-html-sanitizer-runtime.txt": "096b7ff44fc4f7e4d14e35c287863337bc6202b367e0143f5160581457aa87eb",
+    "69fba2c1f6b1b4cc72f75bf782397e717f045bb4-agent-spawner-binding.txt": "d2a29158c2b27aeec692d7d93a31e1e1dc9a4373b1fda61545472f3c5bcd3ab9",
+    "926f572006949f2ac74febf04a120a459c723d57-browser-export-runtime.txt": "4129b8b46468910ce6c3eaf092ab5bd9c78f9e25d53f609a3808aecc36cab70f",
+    "README.md": "e8ec5a558a09f4f95f9fd5bc0fea6b41e6c8bcf887ea46c748a3980418a70a0c",
+    "ceed0dfab1ad175d8ed2801d4f356708efcd5a3e-ai-model-binding.txt": "bd79d266b323818fa9fbd8c87dbbc73546ee6c3fea108d1ed80e75e64add3dea",
+    "server.js": "bcd6d7a3b159cf2ab07686be66070c055a71a3408598fb1ec3b34615f26a8c76"
+  },
+  "executionHarnessSha256": "a861630e5f5bc9214c1a75bac49b5989c7df53c0862d246ea7e3966d65c4f3a5",
+  "artifactComparison": {
+    "allRunsMatchCurrentSources": true,
+    "originalE013BundleMatches": true,
+    "originalE012RegressionBundleMatches": true,
+    "originalE007RegressionBundleMatches": true,
+    "originalE007AssetsMatchAllRuns": true,
+    "originalE005FixtureMatchesAllRuns": true,
+    "extractedHarnessMatchesRuntime": true,
+    "executorRuntimeFilesMatch": true,
+    "compiledServiceHashes": {
+      "linux": {
+        "check.mjs": "fa66a86b3b4ac8f6c29676ad4d130a7c2ae4b81fd8fbbb88a171f2a896524293",
+        "identity-server.mjs": "93834574bdc29dfd5f01c345d7a718192cc5c6555a831aca5e972c371287a3fe"
+      },
+      "codemodeRegression": {
+        "check.mjs": "eaef9686cf82638dffc3e60116f2db9003272c8b6266979e864a3e662c3e4a1a",
+        "identity-server.mjs": "93834574bdc29dfd5f01c345d7a718192cc5c6555a831aca5e972c371287a3fe"
+      },
+      "monitorRegression": {
+        "check.mjs": "7bc1589ccbf81743f41ae0cd9017f7dbd0aa8b1b8c543be419e1ede747ab129e",
+        "identity-server.mjs": "93834574bdc29dfd5f01c345d7a718192cc5c6555a831aca5e972c371287a3fe"
+      }
+    },
+    "frontendAssetCount": 284
+  },
+  "runs": {
+    "linux": {
+      "directory": ".local/p0/workshop-1796880251732-21xTSe",
+      "driverResultSha256": "297916a478b0fd78977d6ced1874e7ea68863af5e6fdbd6daeec0831d379ecf0",
+      "kind": "isolated-code-executor",
+      "environment": {
+        "platform": "linux",
+        "arch": "arm64",
+        "release": "6.8.0-117-generic",
+        "node": "v24.19.0"
+      },
+      "workerd": "workerd 2026-11-23",
+      "startedAt": "2026-12-10T05:24:18.959Z",
+      "endedAt": "2026-12-10T05:24:40.227Z",
+      "passed": true,
+      "tests": [
+        {
+          "name": "fixture-proves-existing-users-grants-links-and-published-blueprint",
+          "status": "passed",
+          "durationMs": 472
+        },
+        {
+          "name": "closed-default-config-and-direct-registration-refusal",
+          "status": "passed",
+          "durationMs": 350
+        },
+        {
+          "name": "admin-settings-cannot-reopen-deployment-ceiling",
+          "status": "passed",
+          "durationMs": 9
+        },
+        {
+          "name": "previously-redeemed-direct-and-old-link-access-refused",
+          "status": "passed",
+          "durationMs": 7
+        },
+        {
+          "name": "new-share-links-rotation-grants-and-default-link-refused",
+          "status": "passed",
+          "durationMs": 5
+        },
+        {
+          "name": "anonymous-blueprint-metadata-download-and-http-preview-closed",
+          "status": "passed",
+          "durationMs": 20
+        },
+        {
+          "name": "bundled-templates-still-work-nonbundled-and-import-refused",
+          "status": "passed",
+          "durationMs": 88
+        },
+        {
+          "name": "snapshot-and-blueprint-publish-mutations-refused",
+          "status": "passed",
+          "durationMs": 6
+        },
+        {
+          "name": "closed-kernel-still-verifies-independent-monitor-identity",
+          "status": "passed",
+          "durationMs": 138
+        },
+        {
+          "name": "sigkill-keeps-monitor-readable-and-restart-keeps-policy-closed",
+          "status": "passed",
+          "durationMs": 340
+        },
+        {
+          "name": "codemode-real-sdk-agent-loop-loader-and-persisted-tool-result",
+          "status": "passed",
+          "durationMs": 264
+        },
+        {
+          "name": "codemode-no-parent-bindings-callbacks-or-persistent-restore-capability",
+          "status": "passed",
+          "durationMs": 49
+        },
+        {
+          "name": "codemode-mutation-and-connection-tools-are-absent-and-rejected-at-dispatch",
+          "status": "passed",
+          "durationMs": 37
+        },
+        {
+          "name": "codemode-direct-network-loopback-metadata-public-and-model-endpoint-denied",
+          "status": "passed",
+          "durationMs": 52
+        },
+        {
+          "name": "codemode-imported-env-cannot-expose-parent-capabilities-and-syntax-errors-remain-failures",
+          "status": "passed",
+          "durationMs": 87
+        },
+        {
+          "name": "codemode-each-execution-gets-a-fresh-isolate-with-no-global-state-inheritance",
+          "status": "passed",
+          "durationMs": 82
+        },
+        {
+          "name": "codemode-provider-outage-is-an-error-while-independent-monitor-remains-readable",
+          "status": "passed",
+          "durationMs": 2804
+        },
+        {
+          "name": "codemode-pending-provider-can-be-stopped-without-blocking-monitor",
+          "status": "passed",
+          "durationMs": 23
+        },
+        {
+          "name": "codemode-restart-retains-real-chat-results-and-can-run-a-new-readonly-turn",
+          "status": "passed",
+          "durationMs": 685
+        },
+        {
+          "name": "executor-private-auth-method-and-fixed-policy-refuse-capability-expansion",
+          "status": "passed",
+          "durationMs": 14
+        },
+        {
+          "name": "executor-kernel-cpu-limit-terminates-only-job-and-workshop-stays-responsive",
+          "status": "passed",
+          "durationMs": 1040
+        },
+        {
+          "name": "executor-kernel-memory-limit-terminates-burst-allocation-and-retains-workshop",
+          "status": "passed",
+          "durationMs": 93
+        },
+        {
+          "name": "executor-wall-limit-terminates-idle-execution-and-next-call-succeeds",
+          "status": "passed",
+          "durationMs": 4085
+        },
+        {
+          "name": "executor-bounded-output-fails-without-returning-partial-success",
+          "status": "passed",
+          "durationMs": 47
+        },
+        {
+          "name": "executor-concurrency-ceiling-refuses-third-job-and-client-cancel-reaps-both",
+          "status": "passed",
+          "durationMs": 60
+        },
+        {
+          "name": "executor-real-stop-agent-cancels-child-before-wall-timeout",
+          "status": "passed",
+          "durationMs": 45
+        },
+        {
+          "name": "executor-independent-deadline-kills-job-even-when-supervisor-is-stopped",
+          "status": "passed",
+          "durationMs": 4822
+        },
+        {
+          "name": "executor-service-outage-fails-closed-and-restart-restores-isolated-execution",
+          "status": "passed",
+          "durationMs": 850
+        },
+        {
+          "name": "executor-memory-oom-still-enforced-while-supervisor-is-stopped",
+          "status": "passed",
+          "durationMs": 1131
+        },
+        {
+          "name": "executor-kernel-lease-refuses-another-supervisor-even-while-paused",
+          "status": "passed",
+          "durationMs": 5
+        },
+        {
+          "name": "executor-sigkill-recovery-ends-recorded-job-before-admitting-new-work",
+          "status": "passed",
+          "durationMs": 1566
+        },
+        {
+          "name": "executor-unowned-files-or-cgroups-refuse-recovery-without-deleting-them",
+          "status": "passed",
+          "durationMs": 822
+        },
+        {
+          "name": "executor-parent-memory-budget-cannot-be-raised-and-native-paths-are-fixed",
+          "status": "passed",
+          "durationMs": 5
+        },
+        {
+          "name": "executor-native-launcher-refuses-missing-hard-limit-before-joining-or-starting-code",
+          "status": "passed",
+          "durationMs": 6
+        },
+        {
+          "name": "executor-journal-reservation-failure-prevents-process-and-cgroup-creation",
+          "status": "passed",
+          "durationMs": 7
+        },
+        {
+          "name": "executor-journal-finalization-failure-withholds-output-and-requires-recovery",
+          "status": "passed",
+          "durationMs": 853
+        },
+        {
+          "name": "executor-completed-jobs-leave-no-workerd-process-or-execution-files",
+          "status": "passed",
+          "durationMs": 7
+        }
+      ],
+      "testCount": 37,
+      "codeMode": {
+        "model": "local scripted HTTP/SSE",
+        "steps": 2,
+        "actualKernelToolResult": true
+      },
+      "providerOutage": {
+        "errorRecorded": true,
+        "requests": 3,
+        "monitorAvailable": true
+      },
+      "cpuLimit": {
+        "reason": "CPU_LIMIT",
+        "wallMs": 1016,
+        "peakRssBytes": 65978368,
+        "rssSamples": 43,
+        "exitCode": null,
+        "exitSignal": "SIGXCPU",
+        "memoryPeakBytes": 12505088,
+        "memoryMaxBytes": 201326592,
+        "swapMaxBytes": 0,
+        "memoryEvents": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "workshopAndMonitorLatencyMs": 6
+      },
+      "memoryLimit": {
+        "reason": "MEMORY_LIMIT",
+        "wallMs": 71,
+        "peakRssBytes": 175017984,
+        "rssSamples": 2,
+        "exitCode": null,
+        "exitSignal": "SIGKILL",
+        "memoryPeakBytes": 201326592,
+        "memoryMaxBytes": 201326592,
+        "swapMaxBytes": 0,
+        "memoryEvents": {
+          "low": 0,
+          "high": 0,
+          "max": 48,
+          "oom": 1,
+          "oom_kill": 2,
+          "oom_group_kill": 1
+        },
+        "workshopAndMonitorLatencyMs": 4
+      },
+      "wallLimit": {
+        "reason": "WALL_LIMIT",
+        "wallMs": 4007,
+        "peakRssBytes": 61394944,
+        "rssSamples": 166,
+        "exitCode": null,
+        "exitSignal": "SIGKILL",
+        "memoryPeakBytes": 12275712,
+        "memoryMaxBytes": 201326592,
+        "swapMaxBytes": 0,
+        "memoryEvents": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "workshopAndMonitorLatencyMs": 4
+      },
+      "cancellationMs": 31,
+      "independentDeadlineVerified": true,
+      "executor": {
+        "linuxOnly": true,
+        "nativeCpuSeconds": 1,
+        "wallMs": 4000,
+        "hardMemoryBytes": 201326592,
+        "totalMemoryBytes": 402653184,
+        "swapBytes": 0,
+        "maxActive": 2,
+        "hardMemoryCapVerified": true,
+        "cleaned": true
+      },
+      "memoryWhileStopped": {
+        "memoryPeakBytes": 201326592,
+        "memoryMaxBytes": 201326592,
+        "swapMaxBytes": 0,
+        "memoryEvents": {
+          "low": 0,
+          "high": 0,
+          "max": 52,
+          "oom": 1,
+          "oom_kill": 2,
+          "oom_group_kill": 1
+        }
+      },
+      "crashRecovery": {
+        "interruptedRecorded": true,
+        "replayed": false,
+        "repeatedRecoveryIdempotent": true
+      },
+      "nativeLauncherSha256": "f7185028f73eda4628a83c7f91e56169ac6f9b769d466553749376e8358a1ec3",
+      "image": {
+        "id": "sha256:96c2539f88d0ef4e5e19eff700b62513ef25a0e70fccd078162eaf908b69ca76",
+        "os": "linux",
+        "arch": "arm64"
+      },
+      "isolation": {
+        "network": "none",
+        "readOnly": true,
+        "user": "1000:1000",
+        "cpus": 2,
+        "memory": "1536m",
+        "pids": 128
+      },
+      "delegation": {
+        "rootMemoryBytes": 2147483648,
+        "tasksMemoryBytes": 402653184,
+        "taskMemoryBytes": 201326592,
+        "swapBytes": 0,
+        "cgroupNamespace": "host",
+        "mount": "dedicated tasks cgroup only"
+      },
+      "containerRemoved": true,
+      "delegationRemoved": true
+    },
+    "codemodeRegression": {
+      "directory": ".local/p0/workshop-1796880250395-8XlpX8",
+      "driverResultSha256": "994baf7bdbeed4870138313d42ccdf39754c63a2df68484ed03cc34ca0c45881",
+      "kind": "readonly-codemode-integration",
+      "environment": {
+        "platform": "darwin",
+        "arch": "arm64",
+        "release": "25.6.0",
+        "node": "v24.19.0"
+      },
+      "workerd": "workerd 2026-11-23",
+      "startedAt": "2026-12-10T05:24:10.881Z",
+      "endedAt": "2026-12-10T05:24:19.739Z",
+      "passed": true,
+      "tests": [
+        {
+          "name": "fixture-proves-existing-users-grants-links-and-published-blueprint",
+          "status": "passed",
+          "durationMs": 646
+        },
+        {
+          "name": "closed-default-config-and-direct-registration-refusal",
+          "status": "passed",
+          "durationMs": 339
+        },
+        {
+          "name": "admin-settings-cannot-reopen-deployment-ceiling",
+          "status": "passed",
+          "durationMs": 11
+        },
+        {
+          "name": "previously-redeemed-direct-and-old-link-access-refused",
+          "status": "passed",
+          "durationMs": 7
+        },
+        {
+          "name": "new-share-links-rotation-grants-and-default-link-refused",
+          "status": "passed",
+          "durationMs": 4
+        },
+        {
+          "name": "anonymous-blueprint-metadata-download-and-http-preview-closed",
+          "status": "passed",
+          "durationMs": 18
+        },
+        {
+          "name": "bundled-templates-still-work-nonbundled-and-import-refused",
+          "status": "passed",
+          "durationMs": 121
+        },
+        {
+          "name": "snapshot-and-blueprint-publish-mutations-refused",
+          "status": "passed",
+          "durationMs": 7
+        },
+        {
+          "name": "closed-kernel-still-verifies-independent-monitor-identity",
+          "status": "passed",
+          "durationMs": 150
+        },
+        {
+          "name": "sigkill-keeps-monitor-readable-and-restart-keeps-policy-closed",
+          "status": "passed",
+          "durationMs": 346
+        },
+        {
+          "name": "codemode-real-sdk-agent-loop-loader-and-persisted-tool-result",
+          "status": "passed",
+          "durationMs": 217
+        },
+        {
+          "name": "codemode-no-parent-bindings-callbacks-or-persistent-restore-capability",
+          "status": "passed",
+          "durationMs": 19
+        },
+        {
+          "name": "codemode-mutation-and-connection-tools-are-absent-and-rejected-at-dispatch",
+          "status": "passed",
+          "durationMs": 51
+        },
+        {
+          "name": "codemode-direct-network-loopback-metadata-public-and-model-endpoint-denied",
+          "status": "passed",
+          "durationMs": 20
+        },
+        {
+          "name": "codemode-imported-env-cannot-expose-parent-capabilities-and-syntax-errors-remain-failures",
+          "status": "passed",
+          "durationMs": 25
+        },
+        {
+          "name": "codemode-each-execution-gets-a-fresh-isolate-with-no-global-state-inheritance",
+          "status": "passed",
+          "durationMs": 25
+        },
+        {
+          "name": "codemode-provider-outage-is-an-error-while-independent-monitor-remains-readable",
+          "status": "passed",
+          "durationMs": 3024
+        },
+        {
+          "name": "codemode-pending-provider-can-be-stopped-without-blocking-monitor",
+          "status": "passed",
+          "durationMs": 24
+        },
+        {
+          "name": "codemode-restart-retains-real-chat-results-and-can-run-a-new-readonly-turn",
+          "status": "passed",
+          "durationMs": 627
+        },
+        {
+          "name": "codemode-unbounded-code-is-contained-by-runtime-limit-or-explicit-process-watchdog",
+          "status": "passed",
+          "durationMs": 3012
+        }
+      ],
+      "testCount": 20,
+      "codeMode": {
+        "model": "local scripted HTTP/SSE",
+        "steps": 2,
+        "actualKernelToolResult": true
+      },
+      "providerOutage": {
+        "errorRecorded": true,
+        "requests": 3,
+        "monitorAvailable": true
+      },
+      "resourceLimit": {
+        "requestedCpuMs": 50,
+        "nativeCpuRefusal": false,
+        "processWatchdog": true,
+        "wallMs": 3008,
+        "memoryLimitVerified": false
+      }
+    },
+    "monitorRegression": {
+      "directory": ".local/p0/workshop-1796880250395-YKB6mn",
+      "driverResultSha256": "7ebde99aee5bdcd040625e6724377b7b2b516ac3c627d41a56f6dad9ffc57efb",
+      "kind": "https-monitor-integration",
+      "environment": {
+        "platform": "darwin",
+        "arch": "arm64",
+        "release": "25.6.0",
+        "node": "v24.19.0"
+      },
+      "workerd": "workerd 2026-11-23",
+      "startedAt": "2026-12-10T05:24:10.881Z",
+      "endedAt": "2026-12-10T05:24:32.011Z",
+      "passed": true,
+      "tests": [
+        {
+          "name": "fixture-proves-existing-users-grants-links-and-published-blueprint",
+          "status": "passed",
+          "durationMs": 647
+        },
+        {
+          "name": "closed-default-config-and-direct-registration-refusal",
+          "status": "passed",
+          "durationMs": 337
+        },
+        {
+          "name": "admin-settings-cannot-reopen-deployment-ceiling",
+          "status": "passed",
+          "durationMs": 12
+        },
+        {
+          "name": "previously-redeemed-direct-and-old-link-access-refused",
+          "status": "passed",
+          "durationMs": 7
+        },
+        {
+          "name": "new-share-links-rotation-grants-and-default-link-refused",
+          "status": "passed",
+          "durationMs": 5
+        },
+        {
+          "name": "anonymous-blueprint-metadata-download-and-http-preview-closed",
+          "status": "passed",
+          "durationMs": 18
+        },
+        {
+          "name": "bundled-templates-still-work-nonbundled-and-import-refused",
+          "status": "passed",
+          "durationMs": 117
+        },
+        {
+          "name": "snapshot-and-blueprint-publish-mutations-refused",
+          "status": "passed",
+          "durationMs": 9
+        },
+        {
+          "name": "closed-kernel-still-verifies-independent-monitor-identity",
+          "status": "passed",
+          "durationMs": 151
+        },
+        {
+          "name": "sigkill-keeps-monitor-readable-and-restart-keeps-policy-closed",
+          "status": "passed",
+          "durationMs": 347
+        },
+        {
+          "name": "tls-certificate-validation-host-boundary-and-private-core-still-rejects-browser",
+          "status": "passed",
+          "durationMs": 25
+        },
+        {
+          "name": "browser-exchange-secure-cookie-server-identity-and-current-business-scope",
+          "status": "passed",
+          "durationMs": 65
+        },
+        {
+          "name": "csrf-query-body-bearer-and-ambiguous-cookie-refused-with-session-retained",
+          "status": "passed",
+          "durationMs": 36
+        },
+        {
+          "name": "active-cookie-not-replaced-single-session-logout-and-idempotent-retry",
+          "status": "passed",
+          "durationMs": 31
+        },
+        {
+          "name": "monitor-outage-refuses-data-and-does-not-confirm-logout-or-clear-cookie",
+          "status": "passed",
+          "durationMs": 238
+        },
+        {
+          "name": "workerd-sigkill-keeps-existing-monitor-cookie-readable-new-login-unavailable",
+          "status": "passed",
+          "durationMs": 541
+        },
+        {
+          "name": "gateway-sigkill-restart-keeps-persistent-session-and-renders-no-healthy-placeholder",
+          "status": "passed",
+          "durationMs": 126
+        },
+        {
+          "name": "gateway-workshop-logout-revokes-linked-monitor-session-without-clearing-unrelated-cookie",
+          "status": "passed",
+          "durationMs": 204
+        },
+        {
+          "name": "linked-logout-revokes-issued-tickets-and-old-workspace-but-preserves-other-logins",
+          "status": "passed",
+          "durationMs": 520
+        },
+        {
+          "name": "linked-logout-workerd-outage-persists-monitor-denial-across-core-and-gateway-restart",
+          "status": "passed",
+          "durationMs": 972
+        },
+        {
+          "name": "linked-logout-audit-failures-before-and-after-upstream-dispatch-remain-unconfirmed",
+          "status": "passed",
+          "durationMs": 204
+        },
+        {
+          "name": "linked-logout-core-outage-cannot-report-success-or-end-only-the-workshop",
+          "status": "passed",
+          "durationMs": 423
+        },
+        {
+          "name": "all-device-request-csrf-proof-and-audit-boundaries-preserve-session-on-refusal",
+          "status": "passed",
+          "durationMs": 198
+        },
+        {
+          "name": "all-device-signed-confirmation-revokes-own-devices-tickets-and-workspace-not-other-account",
+          "status": "passed",
+          "durationMs": 866
+        },
+        {
+          "name": "all-device-outage-and-restart-continue-durable-background-work-without-browser-resubmission",
+          "status": "passed",
+          "durationMs": 6062
+        },
+        {
+          "name": "all-device-confirmation-audit-failure-retains-pending-until-background-retry",
+          "status": "passed",
+          "durationMs": 6078
+        },
+        {
+          "name": "workspace-local-provisioning-verifies-real-owner-and-returns-server-bound-business",
+          "status": "passed",
+          "durationMs": 136
+        },
+        {
+          "name": "workspace-cookie-credential-other-owner-and-client-scope-cannot-widen-binding",
+          "status": "passed",
+          "durationMs": 264
+        },
+        {
+          "name": "workspace-outage-keeps-general-monitor-independent-and-failed-provision-retries-after-restart",
+          "status": "passed",
+          "durationMs": 830
+        },
+        {
+          "name": "workspace-real-audit-failures-refuse-binding-and-data-without-storing-credentials",
+          "status": "passed",
+          "durationMs": 162
+        },
+        {
+          "name": "workspace-grant-revocation-and-real-relogin-cannot-recover-business-access",
+          "status": "passed",
+          "durationMs": 557
+        },
+        {
+          "name": "operator-disable-immediately-invalidates-existing-browser-cookie",
+          "status": "passed",
+          "durationMs": 178
+        }
+      ],
+      "testCount": 32
+    }
+  },
+  "checks": [
+    {
+      "name": "foundation",
+      "expectedCode": 0,
+      "log": ".local/p0/hard-memory-checks-CsPtLi/foundation.log",
+      "command": "pnpm",
+      "args": [
+        "check"
+      ],
+      "startedAt": "2026-12-10T05:29:59.412Z",
+      "endedAt": "2026-12-10T05:30:01.144Z",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "passed": true,
+      "expectedResult": true
+    },
+    {
+      "name": "upstream",
+      "expectedCode": 0,
+      "log": ".local/p0/hard-memory-checks-CsPtLi/upstream.log",
+      "command": "pnpm",
+      "args": [
+        "upstream:check"
+      ],
+      "startedAt": "2026-12-10T05:29:59.417Z",
+      "endedAt": "2026-12-10T05:29:59.686Z",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "passed": true,
+      "expectedResult": true
+    },
+    {
+      "name": "readiness",
+      "expectedCode": 2,
+      "log": ".local/p0/hard-memory-checks-CsPtLi/readiness.log",
+      "command": "pnpm",
+      "args": [
+        "readiness",
+        "--strict"
+      ],
+      "startedAt": "2026-12-10T05:29:59.419Z",
+      "endedAt": "2026-12-10T05:29:59.651Z",
+      "code": 2,
+      "signal": null,
+      "timedOut": false,
+      "passed": false,
+      "expectedResult": true
+    }
+  ],
+  "cleanup": {
+    "linuxContainerRemoved": true,
+    "delegationRemoved": true,
+    "noRemainingP0Containers": true,
+    "noRemainingDelegationsInDedicatedVM": true,
+    "virtualMachine": "mily-os-p0",
+    "stopStatus": "stopped",
+    "stoppedAt": "2026-12-10T13:25:30+08:00",
+    "localServiceProcessCheck": "no workerd, identity-server, browser-server or executor supervisor process; pgrep exit 1",
+    "perExecutionCleanup": "integration verifies no child processes/zombies, empty execution directories and empty task cgroup list"
+  },
+  "limitations": [
+    "Linux cgroup accounting differs from RSS; kernel documents possible temporary overage",
+    "Same-state-directory process crash recovery verified; not VM outage, disk corruption or long-running stress",
+    "Unowned E013/unknown resources and unsupported schema refuse startup; no automatic adoption",
+    "Dedicated VM initialization requires constrained cgroup privileges; production deployment pending",
+    "Only the cgroup namespace is host; a dedicated writable cgroup subtree is mounted; no Docker socket, general host directory or network",
+    "No business/Gatekeeper delegation, real cloud model, production interface or notification calls",
+    "No upstream typecheck/frontend/Chrome rerun this round; E013 bundle and E007 frontend unchanged",
+    "P0 in progress; P1-P6 and formal AC/V unpassed"
+  ],
+  "designReference": "https://docs.kernel.org/admin-guide/cgroup-v2.html",
+  "failedAttempts": [
+    {
+      "directory": ".local/p0/workshop-1796879979233-1eWf4j",
+      "resultSha256": "80889d9f34f4438c714026c444c16c7a51f31ad76bf5e3cdfecfa663314dde58",
+      "cause": "supervisor could be stopped after group entry but before code submission; fixed with explicit entered marker and pre-OOM assertion"
+    }
+  ],
+  "checksDirectory": ".local/p0/hard-memory-checks-CsPtLi"
+}

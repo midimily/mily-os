@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "inputs": [
+    {
+      "id": "target_os",
+      "requiredBy": "P0",
+      "type": "string",
+      "description": "VPS B或等价隔离Linux测试机的OS版本",
+      "value": null
+    },
+    {
+      "id": "target_arch",
+      "requiredBy": "P0",
+      "type": "string",
+      "description": "目标CPU架构：amd64或arm64",
+      "value": null
+    },
+    {
+      "id": "target_vcpu",
+      "requiredBy": "P0",
+      "type": "number",
+      "description": "目标CPU核数",
+      "value": null
+    },
+    {
+      "id": "target_memory_gib",
+      "requiredBy": "P0",
+      "type": "number",
+      "description": "目标内存GiB",
+      "value": null
+    },
+    {
+      "id": "target_disk_gib",
+      "requiredBy": "P0",
+      "type": "number",
+      "description": "目标可用SSD GiB",
+      "value": null
+    },
+    {
+      "id": "isolation_plan",
+      "requiredBy": "P0",
+      "type": "string",
+      "description": "动态代码额外隔离方式和宿主虚拟化条件",
+      "value": null
+    },
+    {
+      "id": "test_environment",
+      "requiredBy": "P0",
+      "type": "string",
+      "description": "隔离测试环境标识，不填密码或SSH密钥",
+      "value": null
+    },
+    {
+      "id": "metric_transport",
+      "requiredBy": "P3",
+      "type": "string",
+      "description": "A/B私网拉取或仅出站的约束",
+      "value": null
+    },
+    {
+      "id": "vite_ai_revision",
+      "requiredBy": "P3",
+      "type": "string",
+      "description": "微搭AI线上实际发布版本",
+      "value": null
+    },
+    {
+      "id": "primary_channel",
+      "requiredBy": "P4",
+      "type": "string",
+      "description": "主通知渠道与值班组引用，不填token",
+      "value": null
+    },
+    {
+      "id": "backup_channel",
+      "requiredBy": "P4",
+      "type": "string",
+      "description": "独立备用渠道与值班组引用",
+      "value": null
+    },
+    {
+      "id": "watchdog_service",
+      "requiredBy": "P0",
+      "type": "string",
+      "description": "独立于A/B的失联检测方案",
+      "value": null
+    },
+    {
+      "id": "model_provider",
+      "requiredBy": "P5",
+      "type": "string",
+      "description": "允许的模型提供方和模型标识",
+      "value": null
+    },
+    {
+      "id": "daily_model_budget",
+      "requiredBy": "P5",
+      "type": "number",
+      "description": "单日金额上限，币种在data_policy说明",
+      "value": null
+    },
+    {
+      "id": "data_policy",
+      "requiredBy": "P5",
+      "type": "string",
+      "description": "允许给模型的脱敏字段、日志范围和预算币种",
+      "value": null
+    }
+  ]
+}

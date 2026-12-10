@@ -1,0 +1,735 @@
+{
+  "round": "E020",
+  "date": "2026-12-10",
+  "timezone": "Asia/Hong_Kong",
+  "targetVersion": "0.1.0-alpha.1",
+  "releaseDirectory": ".local/p0/alpha-release-NIpm9j",
+  "releaseManifestSha256": "d2ed1e014b54560c4788008c4f8db5f28c18e0fb18ffb637a5b7a861f99d59d8",
+  "release": {
+    "format": 1,
+    "targetVersion": "0.1.0-alpha.1",
+    "buildId": "alpha-dev-1796899900630",
+    "profile": "alpha-monitor-application-v1",
+    "baseline": "2b51c1983aec2d6cf31822b8d540130f38c9aaf3",
+    "compatibility": {
+      "identity": 5,
+      "monitoring": 1,
+      "receiver": 2,
+      "storageContract": "8bcafeca1469920a179bf6cb5e0180ff50af98c9085a2a5a2b6400765d9256ea"
+    },
+    "features": {
+      "ai": false,
+      "codeMode": false,
+      "workspace": false,
+      "sharing": false,
+      "registration": false,
+      "ingestion": true
+    },
+    "runtime": {
+      "node": "24.19.0",
+      "workerd": "2026-11-23"
+    },
+    "sourceHashes": {
+      "p0/alpha/.dockerignore": "6ccde5b18aab7d87e34f2e06ac8dc679b75644424cf74a768638dfe37d8e124f",
+      "p0/alpha/app.js": "becd3d5ef33d749b5793b7bea2e87ac1c351e5ea5f854913e6f0a0152b680902",
+      "p0/alpha/application-checks.mjs": "a0c519226d082c3db81edaf87886245ad16746d3155b35c3099f496fefcb4c1a",
+      "p0/alpha/browser-checks.mjs": "f3f145e7cabc96fc7787739058686161444748158f54b7753b86e20a57e9a88f",
+      "p0/alpha/check.mjs": "aff504fabe4b83e869004533a8c89773e9f44086f9e8fe3e340f99d58ee45610",
+      "p0/alpha/cli.mjs": "8a3f2c433b3dde32ca6ab59bbec2b79096d31fca99e28938efc4368dcf3c8293",
+      "p0/alpha/collector-checks.mjs": "effda5dd6940848a40b5ffba689881a740c9fc95f037dbf6ba6333b01e83305a",
+      "p0/alpha/index.html": "d6e2c1c437b505479b10699aa42dcb29a77b1f83338d0dcfc55c6d812389f5bc",
+      "p0/alpha/installation.mjs": "8d0f3b17d7c5c05866e54518a54821b57c168354848f76ca8fa7bdd2dc611679",
+      "p0/alpha/kernel.mjs": "ba3b8e65fa50bcf153266f789215b711c38e3a4e89e8550866e29b3f4fe35598",
+      "p0/alpha/lifecycle.mjs": "e1967167cee97f35ff2e6331fc2ac936defdaae79b98753863065f26d1d58da1",
+      "p0/alpha/release.mjs": "b3aae12df708ad6b105598b027c60b475aedee32eab9f718cc6cb734d7325ad8",
+      "p0/alpha/server.mjs": "a931245f4a7c9a9272ae74ba05a3600d942b2df43070523177adea863c8665b1",
+      "p0/collector/application-protocol.mjs": "cb66887e1754a8947cef9f206e7409d6ea55438504b0615e98e3366190401cb8",
+      "p0/collector/application-sample.mjs": "d0ba44fc394596c6567d16969309d22e97c9a7131a085a7162bcac7b7a3fe7a6",
+      "p0/collector/application-view.mjs": "25ad7d290106dea93cba4ebd5f54414ecda3547ffe252730663267af597f3175",
+      "p0/collector/cli.mjs": "2ce59132c0610f00d5c9e2e4c25293fae16323d0ee2ac5c8c63e71b6cc25e8ce",
+      "p0/collector/client.mjs": "471d446a0515ac6a189a6f907973eaa33b5f2f427e3543e82cdd6ed4281f6c9c",
+      "p0/collector/protocol.mjs": "66ec2ce053b3b54550c7aad9a02535cacaed70996cb9492c9de88a71389ec5e1",
+      "p0/collector/queue.mjs": "819886b8eb73fde373eac5dc12260492f4bcc141fb8c02f480b2b7027c943c91",
+      "p0/collector/receiver.mjs": "5c92439e8afcd59d7278bad394e2d08b76c1071b1c0ca037e1c2ba5d043f168c",
+      "p0/collector/sample.mjs": "2c6243343fdb621ea7d96a1272eddba661b1f26482555b9ed08ab42a6c5515dd",
+      "p0/upstream-alpha/identity-only.patch": "ed2737985606b5f9659f6ac4019f4f8eed2d048097309e7ce046babe81e0217b",
+      "p0/upstream-alpha/identity.ts": "303e7bc8ea2610a43e5329639d4628df3eb48a2aedb8189e0fe07ff3a4b210a2",
+      "p0/identity/bind-workspace.mjs": "d103b0f68c447dcf354993efcccf1dd44df94f01645164ec229ea270a89d9168",
+      "p0/identity/check.mjs": "99a41a54ff5c4ae040c3056b06cccdac0ea752d558900f99c3e5e1a1c7815d02",
+      "p0/identity/credential.mjs": "111e527491f2b72363accb435b965fe48639484b596d61fd1697cfb81dc4d553",
+      "p0/identity/linked-logout.mjs": "f86024aebf3cb8b2c6abfac80e295239e7f5094dcd3595dd450af16d54f5b759",
+      "p0/identity/manage.mjs": "018c3af796d30e084346f0dd280655aba39c6879219cf091bba4fc5ef6ea5b2a",
+      "p0/identity/monitoring-store.mjs": "9c5e5b2df60389b82e07bc2e63c6a838bbe55c7f46d2cf35b31c2380c8927ae7",
+      "p0/identity/monitoring.mjs": "a4993d78719739b260cc546d013e5f99b6fd813685db047430a7222caa2b696f",
+      "p0/identity/policy.mjs": "7581e27eb1081209ff78cea07dfc8a2c357eaa8629b3eaf9ba408305b60f8c6a",
+      "p0/identity/processes.mjs": "27a5d29a24e7451304e9d24b1b1bb8dd2d0d98cd674a9438430af8ae3cced76e",
+      "p0/identity/revocation-client.mjs": "7c5f0f84843e32a5d9e4952e55ae551aa9d4270f166ad98cbb6777376f367159",
+      "p0/identity/server.mjs": "de34aa8e67fa14ff6a3c153729dc4faed700205e3f1d93a650f063af679686d5",
+      "p0/identity/store.mjs": "ff5d2d2403434d092ffb4fa429d9fdca0e6810002bc56aaef787184cd91dbac7",
+      "p0/identity/sync-work.mjs": "bff7b13613b06f3c9e87aa2a5dd9f9afdd0ce111922599f3c2a4ac58b8a8a2eb",
+      "p0/identity/sync.mjs": "54d2f5d51f613226a17ccf9d73b4e1e9ce079a30b2fc216ada4115620c7d6042",
+      "p0/identity/upstream.mjs": "283638c4f6db7eec82e6268bd4b3b140e8605316a16b6784790a1a5df8cefdb9",
+      "p0/identity/workspace.mjs": "ddd3c6e1375264174d509433d377787daf442a95ccc422f381cb90c4c9079000",
+      "packages/monitoring-domain/src/health.ts": "9612d6d877684951b625d63b5c4cdbd37c541a26d39f5411fee72512b7edb079",
+      "packages/monitoring-contracts/src/index.ts": "0efb2a66a644cd56693e95a494797ab76a5eb11861f0e4c5ad711747091b8eff",
+      "scripts/p0/alpha-build.mjs": "9945e5f0b0c99224137642e85203dec9d08f203a9d897c4c7825ba9fbf8e89cf",
+      "scripts/p0/revocation-build.mjs": "27749f5c7173a049988c30f230bd5946a47fdf703d3f56dd26c838df15237d47",
+      "p0/browser/policy.mjs": "66cf86938755c82ab5653e25a5bcaedb28f18d4b7da3ab812446cd695023cf9a",
+      "p0/browser/style.css": "ec23f58a74fd822aaf24245bec62f50c5b02ab27edde8ab43470dac6e7f59a28",
+      "scripts/p0/alpha-check.mjs": "43ecfc26afb12db372f5b8b95b9d85bcc7f6477b2f0e2331cc06ad28dcbc80ef",
+      "scripts/p0/lab-runner.mjs": "f2859eb529b123b9076ab333ed50cf90b965896628def85e3cd69163303996c2"
+    },
+    "patchHashes": {
+      "p0/upstream/session-control.ts": "2a259447db828777448ea6f9ecb7beb315f2f9c703705a64698aa80dc592af7c",
+      "p0/upstream/session-revocation.patch": "72e44276b1edef5edea91eaa46184be4bdc04a59133014a8eb5f54cd0f69a53f",
+      "p0/upstream/session-transport.ts": "08aac125b9538aa37c88706dd675a51ca35546e3f848577303af87f9c30bf708",
+      "p0/upstream-access/access-policy.ts": "b16e443ca9451abab550a5843d319bc6fea2baf572d8fd262b7223fce743748c",
+      "p0/upstream-access/closed-access.patch": "bc85747590eeaff19d7b3168824ffb8265097676bb77afccf9ae1d19ad7abf5c",
+      "p0/upstream-access/useAuth.access.test.tsx": "c813fde0a45df2f74f2e37c81ba7937be51bce73a218642ea8cb3e2495f248b4",
+      "p0/upstream-logout/LogoutStatus.tsx": "83eff777a52b0c45b8cd96b5ecfa993eb7fe6c2670488365744012c98b54f1c1",
+      "p0/upstream-logout/serverLogout.ts": "4946aee4be4e37e61d2f95369ba3fcf8c0f9657b706638f16e00f0dabb4db3bb",
+      "p0/upstream-logout/session-logout.patch": "5f33461da000978a20198862981020fc10201d8a8424c34ea7ddcf95ccbbd169",
+      "p0/upstream-logout/session-logout.ts": "fb4c0deaaed71ec247a2afd5d5798e54b0c0d02d714d7c53e9321c9cfcb692a5",
+      "p0/upstream-logout/useAuth.logout.test.tsx": "4ee8fe804f1907d675e08c4a09b499e01f9176f1b892e34635e34ca9137b0d2a",
+      "p0/upstream-logout/vitest.config.ts": "1d36667040e0b668f5fa2edf9291f51ad91bde7ee0a7d0055943a38890c38689",
+      "p0/upstream-alpha/identity-only.patch": "ed2737985606b5f9659f6ac4019f4f8eed2d048097309e7ce046babe81e0217b",
+      "p0/upstream-alpha/identity.ts": "303e7bc8ea2610a43e5329639d4628df3eb48a2aedb8189e0fe07ff3a4b210a2"
+    },
+    "files": {
+      "UPSTREAM-LICENSE": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+      "app.js": "d365068950584e9a41d99143a4911cde954e852b79fad0e637f468d56a9a0e18",
+      "bootstrap.capnp": "ba1aa0e732ff58c5284001977b5592ba547dfef98af1c66f2e83c2bbe4e9817d",
+      "bundle/0034daa10d9f135409e33a160dbf09a4b4f05a04-capnweb-module.txt": "bcde163637a5eb059c4d6cbdc43d26fa875ef3ad6dae7156d9afa33e09b715f4",
+      "bundle/27ac4efd446a8e42f66c23f2800bc4c5046b244f-worktree-binding.txt": "e478be5c691de2126069ebdc30ea0f1ca5dc2ca5bf4ded46bd6f95a8cf9ae1df",
+      "bundle/2c62e835303dca21309b1823c80918a4d40ff768-decision-model-binding.txt": "8b1bf8cb006ad01eb8a1c2b3ccb5cf3ee135c457f5ef00f02f4a306f3637ae31",
+      "bundle/3c7d98e2479ab707f20030fde101ac533b7ce566-exports-binding.txt": "ae1f284721626d7ec2a346f88cdd5615eae04cb8205863986c5cb2a63498dc0b",
+      "bundle/45712d46fdc49527b927eb40f539dc4de45da1d7-html-sanitizer-runtime.txt": "096b7ff44fc4f7e4d14e35c287863337bc6202b367e0143f5160581457aa87eb",
+      "bundle/69fba2c1f6b1b4cc72f75bf782397e717f045bb4-agent-spawner-binding.txt": "d2a29158c2b27aeec692d7d93a31e1e1dc9a4373b1fda61545472f3c5bcd3ab9",
+      "bundle/926f572006949f2ac74febf04a120a459c723d57-browser-export-runtime.txt": "4129b8b46468910ce6c3eaf092ab5bd9c78f9e25d53f609a3808aecc36cab70f",
+      "bundle/README.md": "4bf047e9c10be0d2467df5e6504899b37adba7cc178d5588dc6ad6dc8dd3e753",
+      "bundle/ceed0dfab1ad175d8ed2801d4f356708efcd5a3e-ai-model-binding.txt": "bd79d266b323818fa9fbd8c87dbbc73546ee6c3fea108d1ed80e75e64add3dea",
+      "bundle/server.js": "aa06255923e1f34ae351ae69d4bb3f24b9f74cf6b7cb82c0dceacb6c3382d7de",
+      "cli.mjs": "c9d1ddc0df7b38bb5a44baf326e48c454382f58a1ab601f4e0a35cbe723a2d87",
+      "collector.mjs": "730f3bb21d887167f1aff3d0102971410815938b08c428f151ed350f179e51c7",
+      "index.html": "d6e2c1c437b505479b10699aa42dcb29a77b1f83338d0dcfc55c6d812389f5bc",
+      "kernel.mjs": "200c5a5e9e1a55bce24f47efc86fc610570b4c934002cc8d15fe49f0f643f79f",
+      "password.mjs": "4ef69cbf60cc65689a38cf1d827a9a06ac8874a9864ed20965b73937a4cdca8f",
+      "server.mjs": "ede72fae95de85ce201aa07dd49ecba726c02cf2ca0fbc76a066b2a0f7c2c5fc",
+      "storage/bindings.js": "f9c536f2764b4ae67ea7ffaaf458a3bec2fc01925a3007e51aad48d3e6e51ce7",
+      "storage/core.js": "7a3b458459a0f84f778d260a9e572c49c6f8c4b34e270557cc20915fa3e8cd41",
+      "storage/store.js": "247044e848b665be07242c5e37a03f4f522525f7374a0681bc3f626bee18898f",
+      "style.css": "ec23f58a74fd822aaf24245bec62f50c5b02ab27edde8ab43470dac6e7f59a28",
+      "workshop.capnp": "04d6f8e0b1c780603236c30853ed9d246193b58df72f68a9c7ee83258bf4c499"
+    }
+  },
+  "currentSourcesMatch": true,
+  "testSourceHashes": {
+    "tests/application-collector.test.mjs": "13707645931031aa16f299cbf9128689832c33485a48164489f0a6d600253930",
+    "tests/alpha-lifecycle.test.mjs": "c0da05531f35330ad343d08b6088d63db3b3e854a26be348598abd9915f39def",
+    "tests/collector.test.mjs": "4a68ab377cce0fb409f8c5b745b944f166e5876c06a2a60369c0ce4d782e3099",
+    "scripts/p0/application-systemd-check.mjs": "ab849f4195445c90201d59bec191b647b5b685e6b3a97101bb5d950a22ad8075"
+  },
+  "viteAiReference": {
+    "revision": "c49b48f142ed87bd9321025db259a397c9ac5faa",
+    "readOnly": true,
+    "productionEquivalent": false,
+    "sourceHashes": {
+      "server/src/app.ts": "1d916201a53b5e78bfec5cfef0a3534ed9de8e105ddff25bf0cb7e62dac13414",
+      "server/src/product/app.ts": "c2d9ddad555360ea02eed47fcc8f0e1648c01ce238072b05085a04337eaa8e85",
+      "server/src/product/approval-notice-worker.ts": "fd6eaffeaba97f8c4ab4dc8ded5216232fc4bee49f212af661f534e26bca0290",
+      "deploy/wecom/viteai-callback.service": "13dfb391f4b49841597fcab01fb7390b3f6e990a4646a1fd859e71d78e3c5da8",
+      "deploy/product/viteai-product.service": "50356b8af379780238e2ee2a874219f90918ee01942ce25e49c8f2eb9ee7c522"
+    },
+    "cleanAfterWork": true
+  },
+  "runs": [
+    {
+      "name": "linux",
+      "directory": ".local/p0/alpha-run-Dlwva5",
+      "driverSha256": "b5f99b0ab10fc6d95505366295c51bb40a5dd47f1cd8d8654c37408aca22917e",
+      "integrationSha256": "9fbe6a7042681517ba03c755bdc1faa5e6fd3d110596599189462fbd8640c994",
+      "result": {
+        "kind": "alpha-lifecycle",
+        "environment": {
+          "platform": "linux",
+          "arch": "arm64",
+          "node": "v24.19.0"
+        },
+        "startedAt": "2026-12-10T10:51:55.283Z",
+        "tests": [
+          {
+            "name": "fresh-internal-account-init-without-registration-fixture",
+            "status": "passed",
+            "durationMs": 815
+          },
+          {
+            "name": "tls-origin-cookie-csrf-and-bounded-login-enforced",
+            "status": "passed",
+            "durationMs": 15
+          },
+          {
+            "name": "ai-workspace-model-share-registration-and-rpc-refused-at-both-boundaries",
+            "status": "passed",
+            "durationMs": 51
+          },
+          {
+            "name": "empty-monitoring-unknown-and-other-business-refused",
+            "status": "passed",
+            "durationMs": 6
+          },
+          {
+            "name": "installed-host-zero-samples-and-unauthorized-scope-stay-unavailable",
+            "status": "passed",
+            "durationMs": 31
+          },
+          {
+            "name": "https-ingest-rejects-browser-credentials-scope-injection-and-oversized-body",
+            "status": "passed",
+            "durationMs": 14
+          },
+          {
+            "name": "linux-real-proc-statfs-sample-https-commit-and-scoped-read",
+            "status": "passed",
+            "durationMs": 267
+          },
+          {
+            "name": "lost-receipt-retry-after-queue-reopen-is-idempotent-and-conflicts-refused",
+            "status": "passed",
+            "durationMs": 15
+          },
+          {
+            "name": "receiver-persistence-failure-withholds-ack-and-retry-commits-once",
+            "status": "passed",
+            "durationMs": 8
+          },
+          {
+            "name": "kernel-stop-keeps-installation-ingest-and-host-read-working",
+            "status": "passed",
+            "durationMs": 4
+          },
+          {
+            "name": "application-plan-empty-coverage-scope-and-live-config-mutation-refused",
+            "status": "passed",
+            "durationMs": 33
+          },
+          {
+            "name": "actual-loopback-health-and-task-file-collector-to-https-with-systemd-unavailable-explicit",
+            "status": "passed",
+            "durationMs": 267
+          },
+          {
+            "name": "live-success-cannot-hide-ready-failure-or-task-with-no-success",
+            "status": "passed",
+            "durationMs": 11
+          },
+          {
+            "name": "health-probes-refuse-redirect-permission-false-200-oversize-and-bound-total-time",
+            "status": "passed",
+            "durationMs": 2012
+          },
+          {
+            "name": "missing-private-malformed-task-file-stays-unknown-and-old-summary-does-not-refresh",
+            "status": "passed",
+            "durationMs": 18
+          },
+          {
+            "name": "application-receipt-retry-scope-and-persistence-failure-preserve-data-boundaries",
+            "status": "passed",
+            "durationMs": 14
+          },
+          {
+            "name": "application-ingest-and-read-continue-during-identity-outage",
+            "status": "passed",
+            "durationMs": 8
+          },
+          {
+            "name": "live-instance-lock-refuses-second-start-snapshot-and-switch",
+            "status": "passed",
+            "durationMs": 31
+          },
+          {
+            "name": "existing-monitor-session-survives-kernel-unavailable-new-login-refused",
+            "status": "passed",
+            "durationMs": 3017
+          },
+          {
+            "name": "graceful-stop-and-restart-preserve-session-and-refuse-reinitialization",
+            "status": "passed",
+            "durationMs": 396
+          },
+          {
+            "name": "supervisor-kill-reaps-kernel-and-retains-activity-lock-until-stopped",
+            "status": "passed",
+            "durationMs": 447
+          },
+          {
+            "name": "offline-compatible-candidate-switch-restarts-with-current-data",
+            "status": "passed",
+            "durationMs": 337
+          },
+          {
+            "name": "rollback-preserves-local-revocation-instead-of-restoring-old-database",
+            "status": "passed",
+            "durationMs": 339
+          },
+          {
+            "name": "future-schema-refused-before-pointer-or-state-rewrite",
+            "status": "passed",
+            "durationMs": 8
+          },
+          {
+            "name": "damaged-release-and-snapshot-refused-without-overwriting-destination",
+            "status": "passed",
+            "durationMs": 11
+          },
+          {
+            "name": "complete-stopped-snapshot-restores-in-fresh-directory-with-login-data",
+            "status": "passed",
+            "durationMs": 323
+          },
+          {
+            "name": "all-device-logout-uses-real-signed-revocation-after-restore",
+            "status": "passed",
+            "durationMs": 861
+          },
+          {
+            "name": "single-session-logout-retry-confirms-already-invalid-cookie",
+            "status": "passed",
+            "durationMs": 20
+          },
+          {
+            "name": "live-installation-revocation-pauses-delivery-and-removes-healthy-host-state",
+            "status": "passed",
+            "durationMs": 49
+          },
+          {
+            "name": "login-rate-limit-does-not-block-existing-monitor-session",
+            "status": "passed",
+            "durationMs": 41
+          }
+        ],
+        "passed": true,
+        "buildId": "alpha-dev-1796899900630",
+        "compatibility": {
+          "identity": 5,
+          "monitoring": 1,
+          "receiver": 2,
+          "storageContract": "8bcafeca1469920a179bf6cb5e0180ff50af98c9085a2a5a2b6400765d9256ea"
+        },
+        "realCollection": {
+          "performed": true,
+          "source": "Linux VM /proc and container root filesystem",
+          "validMetrics": 5,
+          "notProduction": true
+        },
+        "applicationCollection": {
+          "transport": "Actual local HTTP and file reads, then HTTPS commit",
+          "sources": "Controlled live/ready server and synthetic single-task summary",
+          "production": false,
+          "linuxCollectorCli": true,
+          "systemdManagerAvailable": false
+        },
+        "endedAt": "2026-12-10T10:52:05.085Z"
+      },
+      "isolation": {
+        "network": "none",
+        "readOnly": true,
+        "user": "1000:1000",
+        "cpus": 2,
+        "memory": "2g",
+        "pids": 128
+      },
+      "image": {
+        "id": "sha256:55f909830d5a3664f25522e4ecb14ee1c994e1efe67181d0510c0947b6a4d6cc",
+        "os": "linux",
+        "arch": "arm64"
+      },
+      "containerRemoved": true
+    },
+    {
+      "name": "macosChrome",
+      "directory": ".local/p0/alpha-run-3YGE4n",
+      "driverSha256": "c97d67471f076ab16a7990a6b9d71ddeb4bd12878358918a7796b75df15d7b73",
+      "integrationSha256": "7cd98b9208081e14649e9a8d8f7f1458b5c78077d7a577519237a7ac7ea112f8",
+      "result": {
+        "kind": "alpha-lifecycle",
+        "environment": {
+          "platform": "darwin",
+          "arch": "arm64",
+          "node": "v24.19.0"
+        },
+        "startedAt": "2026-12-10T10:51:52.244Z",
+        "tests": [
+          {
+            "name": "fresh-internal-account-init-without-registration-fixture",
+            "status": "passed",
+            "durationMs": 1023
+          },
+          {
+            "name": "tls-origin-cookie-csrf-and-bounded-login-enforced",
+            "status": "passed",
+            "durationMs": 13
+          },
+          {
+            "name": "ai-workspace-model-share-registration-and-rpc-refused-at-both-boundaries",
+            "status": "passed",
+            "durationMs": 56
+          },
+          {
+            "name": "empty-monitoring-unknown-and-other-business-refused",
+            "status": "passed",
+            "durationMs": 7
+          },
+          {
+            "name": "installed-host-zero-samples-and-unauthorized-scope-stay-unavailable",
+            "status": "passed",
+            "durationMs": 49
+          },
+          {
+            "name": "https-ingest-rejects-browser-credentials-scope-injection-and-oversized-body",
+            "status": "passed",
+            "durationMs": 16
+          },
+          {
+            "name": "macos-refuses-linux-collection-and-labels-protocol-fixture",
+            "status": "passed",
+            "durationMs": 54
+          },
+          {
+            "name": "lost-receipt-retry-after-queue-reopen-is-idempotent-and-conflicts-refused",
+            "status": "passed",
+            "durationMs": 13
+          },
+          {
+            "name": "receiver-persistence-failure-withholds-ack-and-retry-commits-once",
+            "status": "passed",
+            "durationMs": 6
+          },
+          {
+            "name": "kernel-stop-keeps-installation-ingest-and-host-read-working",
+            "status": "passed",
+            "durationMs": 5
+          },
+          {
+            "name": "application-plan-empty-coverage-scope-and-live-config-mutation-refused",
+            "status": "passed",
+            "durationMs": 49
+          },
+          {
+            "name": "actual-loopback-health-and-task-file-collector-to-https-with-systemd-unavailable-explicit",
+            "status": "passed",
+            "durationMs": 10
+          },
+          {
+            "name": "live-success-cannot-hide-ready-failure-or-task-with-no-success",
+            "status": "passed",
+            "durationMs": 8
+          },
+          {
+            "name": "health-probes-refuse-redirect-permission-false-200-oversize-and-bound-total-time",
+            "status": "passed",
+            "durationMs": 2005
+          },
+          {
+            "name": "missing-private-malformed-task-file-stays-unknown-and-old-summary-does-not-refresh",
+            "status": "passed",
+            "durationMs": 16
+          },
+          {
+            "name": "application-receipt-retry-scope-and-persistence-failure-preserve-data-boundaries",
+            "status": "passed",
+            "durationMs": 12
+          },
+          {
+            "name": "application-ingest-and-read-continue-during-identity-outage",
+            "status": "passed",
+            "durationMs": 8
+          },
+          {
+            "name": "live-instance-lock-refuses-second-start-snapshot-and-switch",
+            "status": "passed",
+            "durationMs": 48
+          },
+          {
+            "name": "existing-monitor-session-survives-kernel-unavailable-new-login-refused",
+            "status": "passed",
+            "durationMs": 3013
+          },
+          {
+            "name": "graceful-stop-and-restart-preserve-session-and-refuse-reinitialization",
+            "status": "passed",
+            "durationMs": 482
+          },
+          {
+            "name": "supervisor-kill-reaps-kernel-and-retains-activity-lock-until-stopped",
+            "status": "passed",
+            "durationMs": 498
+          },
+          {
+            "name": "offline-compatible-candidate-switch-restarts-with-current-data",
+            "status": "passed",
+            "durationMs": 418
+          },
+          {
+            "name": "rollback-preserves-local-revocation-instead-of-restoring-old-database",
+            "status": "passed",
+            "durationMs": 421
+          },
+          {
+            "name": "future-schema-refused-before-pointer-or-state-rewrite",
+            "status": "passed",
+            "durationMs": 9
+          },
+          {
+            "name": "damaged-release-and-snapshot-refused-without-overwriting-destination",
+            "status": "passed",
+            "durationMs": 17
+          },
+          {
+            "name": "complete-stopped-snapshot-restores-in-fresh-directory-with-login-data",
+            "status": "passed",
+            "durationMs": 383
+          },
+          {
+            "name": "all-device-logout-uses-real-signed-revocation-after-restore",
+            "status": "passed",
+            "durationMs": 851
+          },
+          {
+            "name": "single-session-logout-retry-confirms-already-invalid-cookie",
+            "status": "passed",
+            "durationMs": 20
+          },
+          {
+            "name": "chrome-alpha-internal-login-and-expiry-without-workshop-or-browser-credential",
+            "status": "passed",
+            "durationMs": 2306
+          },
+          {
+            "name": "chrome-host-view-is-separate-from-business-health-and-shows-coverage",
+            "status": "passed",
+            "durationMs": 124
+          },
+          {
+            "name": "chrome-application-view-separates-ready-task-and-unavailable-service",
+            "status": "passed",
+            "durationMs": 109
+          },
+          {
+            "name": "chrome-application-failure-clears-old-state-and-evidence-expiry-clears-all-checks",
+            "status": "passed",
+            "durationMs": 1890
+          },
+          {
+            "name": "chrome-alpha-identity-outage-keeps-authorized-monitoring-readable",
+            "status": "passed",
+            "durationMs": 140
+          },
+          {
+            "name": "chrome-alpha-late-snapshot-cannot-repaint-after-another-tab-logout",
+            "status": "passed",
+            "durationMs": 194
+          },
+          {
+            "name": "live-installation-revocation-pauses-delivery-and-removes-healthy-host-state",
+            "status": "passed",
+            "durationMs": 65
+          },
+          {
+            "name": "login-rate-limit-does-not-block-existing-monitor-session",
+            "status": "passed",
+            "durationMs": 32
+          }
+        ],
+        "passed": true,
+        "buildId": "alpha-dev-1796899900630",
+        "compatibility": {
+          "identity": 5,
+          "monitoring": 1,
+          "receiver": 2,
+          "storageContract": "8bcafeca1469920a179bf6cb5e0180ff50af98c9085a2a5a2b6400765d9256ea"
+        },
+        "realCollection": {
+          "performed": false,
+          "source": "Explicit synthetic HTTPS protocol fixture; Linux collector refused",
+          "notProduction": true
+        },
+        "applicationCollection": {
+          "transport": "Actual local HTTP and file reads, then HTTPS commit",
+          "sources": "Controlled live/ready server and synthetic single-task summary",
+          "production": false,
+          "linuxCollectorCli": false,
+          "systemdManagerAvailable": false
+        },
+        "endedAt": "2026-12-10T10:52:07.668Z"
+      },
+      "isolation": null,
+      "image": null,
+      "containerRemoved": null
+    }
+  ],
+  "systemd": {
+    "directory": ".local/p0/application-systemd-CgfHJE",
+    "resultSha256": "b653893c6c4b6df5d3939102fcf9cd90906463f090672204253cd1b1ec08723f",
+    "result": {
+      "kind": "application-systemd-readonly",
+      "startedAt": "2026-12-10T10:51:52.526Z",
+      "environment": "Dedicated Colima Linux VM; systemctl executed via local VM SSH",
+      "tests": [
+        {
+          "name": "docker.service",
+          "command": [
+            "colima",
+            "ssh",
+            "--profile",
+            "mily-os-p0",
+            "--",
+            "/usr/bin/systemctl",
+            "show",
+            "--no-pager",
+            "--property=LoadState,ActiveState,SubState,NRestarts",
+            "--",
+            "docker.service"
+          ],
+          "parsed": {
+            "unit": "docker.service",
+            "state": "pass",
+            "reason": "ok",
+            "restarts": 0
+          },
+          "status": "passed"
+        },
+        {
+          "name": "mily-application-nonexistent.service",
+          "command": [
+            "colima",
+            "ssh",
+            "--profile",
+            "mily-os-p0",
+            "--",
+            "/usr/bin/systemctl",
+            "show",
+            "--no-pager",
+            "--property=LoadState,ActiveState,SubState,NRestarts",
+            "--",
+            "mily-application-nonexistent.service"
+          ],
+          "parsed": {
+            "unit": "mily-application-nonexistent.service",
+            "state": "unknown",
+            "reason": "not_found",
+            "restarts": null
+          },
+          "status": "passed"
+        }
+      ],
+      "passed": true,
+      "limitations": [
+        "Not a Debian VPS or vite-ai service",
+        "Collector Node process is not running inside VM; exact fixed argv and parser exercised against real systemd",
+        "No stop, restart, enable, service creation or production operation"
+      ],
+      "endedAt": "2026-12-10T10:51:53.082Z"
+    }
+  },
+  "screenshots": [
+    {
+      "path": ".local/p0/alpha-run-3YGE4n/alpha-host-protocol-fixture.png",
+      "sha256": "d7f5d1bdb63dcd5f24c118c3177a381aa990aafd51077f66ea6682eccb2e6f6e",
+      "visuallyReviewed": true
+    },
+    {
+      "path": ".local/p0/alpha-run-3YGE4n/alpha-connected.png",
+      "sha256": "7bfbd8c426a035e08564a788b4f54c202a0ce9a0d40f4ee97bc76de2feaf7633",
+      "visuallyReviewed": true
+    },
+    {
+      "path": ".local/p0/alpha-run-3YGE4n/alpha-identity-down.png",
+      "sha256": "b394973ac2ab2c54dfc9e8f7f77751bbe690f59c991204507d11e4f0a8847245",
+      "visuallyReviewed": true
+    },
+    {
+      "path": ".local/p0/alpha-run-3YGE4n/alpha-application-fixture.png",
+      "sha256": "24bc32a110084e9cd14d517682626480bb5773b6d6c22800d67ca3ca6797689a",
+      "visuallyReviewed": true
+    }
+  ],
+  "checks": [
+    {
+      "name": "foundation",
+      "log": ".local/p0/application-collection-checks-rOtAhh/foundation.log",
+      "expectedCode": 0,
+      "command": "pnpm",
+      "args": [
+        "check"
+      ],
+      "startedAt": "2026-12-10T10:55:14.472Z",
+      "endedAt": "2026-12-10T10:55:16.247Z",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "passed": true,
+      "expectedResult": true,
+      "logSha256": "e83c344e9092c834a250d9a4bb935b00d273f7da778cb3ed2b9cc3e11ba73550"
+    },
+    {
+      "name": "upstream",
+      "log": ".local/p0/application-collection-checks-rOtAhh/upstream.log",
+      "expectedCode": 0,
+      "command": "pnpm",
+      "args": [
+        "upstream:check"
+      ],
+      "startedAt": "2026-12-10T10:55:14.481Z",
+      "endedAt": "2026-12-10T10:55:14.795Z",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "passed": true,
+      "expectedResult": true,
+      "logSha256": "407168c3769c2eb3153ddb9a2e40e04d8ea6cfc72465896ff829ef7ae519279c"
+    },
+    {
+      "name": "readiness",
+      "log": ".local/p0/application-collection-checks-rOtAhh/readiness.log",
+      "expectedCode": 2,
+      "command": "pnpm",
+      "args": [
+        "readiness",
+        "--strict"
+      ],
+      "startedAt": "2026-12-10T10:55:14.484Z",
+      "endedAt": "2026-12-10T10:55:14.737Z",
+      "code": 2,
+      "signal": null,
+      "timedOut": false,
+      "passed": false,
+      "expectedResult": true,
+      "logSha256": "51979fc7d1a385814c9af2035541f0a9e3f1414c07b81365ebfc18d6f48125af"
+    }
+  ],
+  "limitations": [
+    "Development artifacts, no installable dual package or VPS deployment",
+    "Actual loopback HTTP and file reads use controlled endpoints and synthetic task summaries",
+    "ViteAI production task summary producer has not been implemented or connected",
+    "Container has no systemd manager; VM test exercises exact show argv and parser via local SSH, not installed collector daemon",
+    "Receiver v2 and new profile refuse E019 v1 state; no migration or released-version downgrade",
+    "SQLite remains prototype; production storage/retention/rotation/events/notifications/external watchdog incomplete",
+    "No Debian 13 host, amd64, low-resource or 24-hour acceptance",
+    "P0-P6 and formal AC/V and alpha release gates remain unpassed"
+  ],
+  "foundationTests": {
+    "tests": 132,
+    "passed": 132,
+    "failed": 0,
+    "skipped": 0
+  },
+  "exampleConfigsValidated": true,
+  "cleanup": {
+    "containersRemoved": true,
+    "dedicatedContainerInventoryEmpty": true,
+    "localAlphaProcessInventoryEmpty": true,
+    "vmProfile": "mily-os-p0",
+    "vmStoppedAt": "2026-12-10T18:55:34+08:00"
+  }
+}

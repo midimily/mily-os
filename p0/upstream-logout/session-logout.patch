@@ -1,0 +1,298 @@
+--- a/packages/workshop-backend/src/server.ts
++++ b/packages/workshop-backend/src/server.ts
+@@ -1,3 +1,4 @@
++import { endMilyBrowserSession } from "./mily-session-logout.js";
+ import { denyMilySharing } from "./mily-access-policy.js";
+ import { SessionTransport } from "./mily-session-transport.js";
+ export { MilySessionControl } from "./mily-session-control.js";
+@@ -967,6 +968,10 @@
+ export default {
+   async fetch(req: Request, env: Env, ctx: ExecutionContext) {
+     let url = new URL(req.url);
++    if (url.pathname === "/api/session/logout") {
++      return endMilyBrowserSession(req, (username, token) =>
++        ctx.exports.UserDurableObject.getByName(username).endMilySession(token));
++    }
+ 
+     // Read on every request, off the critical path: a failure only means the next request reports
+     // it again. Only the update status of a deployment the deploy flow installed reads the tag, so
+--- a/packages/workshop-backend/src/storage-schema/user-storage.ts
++++ b/packages/workshop-backend/src/storage-schema/user-storage.ts
+@@ -287,6 +287,8 @@
+       milyRevocations: collection<{revision: number; commandId: string; operation: string; at: number}>()({
+         primaryKey: "revision",
+       }),
++      // The credential hash is a non-redeemable audit key, never a raw bearer token.
++      milySessionEnds: collection<{tokenId: string; at: number}>()({primaryKey: "tokenId"}),
+       sessions: collection<LoginSessionRecord>()({
+         primaryKey: "tokenId",
+       }),
+--- a/packages/workshop-backend/src/user.ts
++++ b/packages/workshop-backend/src/user.ts
+@@ -484,6 +484,18 @@
+             error,
+           });
+         });
++  }
++
++  /** End only the presented credential. Audit and deletion commit together; retries are inert. */
++  async endMilySession(token: string): Promise<void> {
++    const bytes = Uint8Array.fromBase64(token);
++    if (bytes.length !== 32 || bytes.toBase64() !== token) throw new Error("Invalid credential");
++    const tokenId = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)).toHex();
++    this.ctx.storage.transactionSync(() => {
++      if (!this.storage.sessions.get(tokenId)) return;
++      this.storage.milySessionEnds.put({tokenId, at: Date.now()});
++      this.storage.sessions.delete(tokenId);
++    });
+   }
+ 
+   async authenticate(token: string): Promise<void> {
+--- a/packages/workshop-frontend/src/useAuth.ts
++++ b/packages/workshop-frontend/src/useAuth.ts
+@@ -1,4 +1,5 @@
+ import { useState, useEffect, useRef } from 'react'
++import { endServerSession, PENDING_LOGOUT_KEY, LOGOUT_EVENT, publishLogout, resetSessionConnection, type LogoutEvent } from './features/auth/serverLogout'
+ import { RpcStub } from 'capnweb'
+ import { PublicApi, AuthenticatedApi } from '@gadgets/workshop-shared/api'
+ import { setReportedUserId } from './errorReporting'
+@@ -28,6 +29,11 @@
+     error: null
+   })
+ 
++  const [logoutStatus, setLogoutStatus] = useState<'idle' | 'pending' | 'failed'>(
++    () => sessionStorage.getItem(PENDING_LOGOUT_KEY) ? 'failed' : 'idle')
++  const logoutInFlight = useRef(false)
++  const currentToken = useRef(authState.token)
++  currentToken.current = authState.token
+   const authGeneration = useRef(0)
+ 
+   // Track current authenticated API stub for cleanup on unmount.
+@@ -83,7 +89,10 @@
+   }, [authState.authenticatedApi, nativeConnectSession])
+ 
+   useEffect(() => {
+-    if (CF_ACCESS_MODE) {
++    if (sessionStorage.getItem(PENDING_LOGOUT_KEY)) {
++      setLogoutStatus('failed')
++      setAuthState(prev => ({...prev, isLoading: false}))
++    } else if (CF_ACCESS_MODE) {
+       authenticateWithCfAccess()
+     } else {
+       const storedToken = localStorage.getItem('authToken')
+@@ -149,10 +158,12 @@
+   }
+ 
+   const login = (token: string) => {
++    currentToken.current = token
++    setLogoutStatus('idle')
+     authenticateWithToken(token)
+   }
+ 
+-  const logout = () => {
++  const finishLocalLogout = (token: string | null) => {
+     authGeneration.current++
+     try {
+       disconnectNativeNotificationEnrollment()
+@@ -176,7 +187,7 @@
+         error: null
+       }
+     })
+-    localStorage.removeItem('authToken')
++    if (localStorage.getItem('authToken') === token) localStorage.removeItem('authToken')
+     forgetModelSelection()
+ 
+     if (CF_ACCESS_MODE) {
+@@ -185,10 +196,50 @@
+     }
+   }
+ 
++  const logout = async () => {
++    if (logoutInFlight.current) return
++    const token = sessionStorage.getItem(PENDING_LOGOUT_KEY) || authState.token || localStorage.getItem('authToken')
++    if (!token) { finishLocalLogout(null); setLogoutStatus('idle'); return }
++    logoutInFlight.current = true
++    authGeneration.current++
++    setLogoutStatus('pending')
++    try {
++      // A tab reload must not turn an unconfirmed logout into a successful sign out.
++      sessionStorage.setItem(PENDING_LOGOUT_KEY, token)
++      publishLogout({status: 'pending', token})
++      await endServerSession(token)
++      if (sessionStorage.getItem(PENDING_LOGOUT_KEY) === token) sessionStorage.removeItem(PENDING_LOGOUT_KEY)
++      publishLogout({status: 'confirmed', token})
++      if (!localStorage.getItem('authToken')) resetSessionConnection()
++    } catch {
++      publishLogout({status: 'failed', token})
++    } finally { logoutInFlight.current = false }
++  }
++
++  useEffect(() => {
++    // Several upstream routes mount useAuth at once. All must show the same exit result.
++    const changed = (event: Event) => {
++      const {status, token} = (event as CustomEvent<LogoutEvent>).detail
++      const pending = sessionStorage.getItem(PENDING_LOGOUT_KEY)
++      if (pending && pending !== token) return
++      if (status !== 'confirmed' && currentToken.current && currentToken.current !== token) return
++      if (status === 'confirmed') {
++        if (!currentToken.current || currentToken.current === token) finishLocalLogout(token)
++        setLogoutStatus('idle')
++      } else {
++        authGeneration.current++
++        setLogoutStatus(status)
++      }
++    }
++    window.addEventListener(LOGOUT_EVENT, changed)
++    return () => window.removeEventListener(LOGOUT_EVENT, changed)
++  }, [])
++
+   return {
+     ...authState,
++    logoutStatus,
+     login,
+     logout,
+-    isAuthenticated: !!authState.authenticatedApi && !authState.isLoading && !authState.error
++    isAuthenticated: logoutStatus === 'idle' && !!authState.authenticatedApi && !authState.isLoading && !authState.error
+   }
+ }
+--- a/packages/workshop-frontend/src/routes/__root.tsx
++++ b/packages/workshop-frontend/src/routes/__root.tsx
+@@ -1,3 +1,4 @@
++import { LogoutStatus } from '../features/auth/LogoutStatus'
+ import { logRpcFailure } from '../rpcErrors'
+ import { useState, useEffect } from 'react'
+ import { createRootRoute, Outlet, useMatch, useRouterState } from '@tanstack/react-router'
+@@ -31,7 +32,7 @@
+ function RootComponent() {
+   const rpcStub = useRpcStub()
+   const connectionLost = useConnectionLost()
+-  const { isAuthenticated, authenticatedApi, isLoading, error, logout, login } = useAuth(rpcStub)
++  const { isAuthenticated, authenticatedApi, isLoading, error, logout, login, logoutStatus } = useAuth(rpcStub)
+   const pathname = useRouterState({ select: (s) => s.location.pathname })
+   const workspace = useMatch({ from: '/workspace/$id', shouldThrow: false })
+ 
+@@ -57,6 +58,8 @@
+       login(token)
+     }
+   }
++
++  if (logoutStatus !== 'idle') return <LogoutStatus pending={logoutStatus === 'pending'} onRetry={logout} />
+ 
+   // Loading state
+   if (isLoading && !standalone) {
+--- a/packages/workshop-frontend/src/ProtectedRoute.tsx
++++ b/packages/workshop-frontend/src/ProtectedRoute.tsx
+@@ -1,3 +1,4 @@
++import { LogoutStatus } from './features/auth/LogoutStatus'
+ import { ReactNode } from 'react'
+ import { RpcStub } from 'capnweb'
+ import { PublicApi } from '@gadgets/workshop-shared/api'
+@@ -12,7 +13,7 @@
+ }
+ 
+ export default function ProtectedRoute({ children, rpcStub }: ProtectedRouteProps) {
+-  const { isAuthenticated, authenticatedApi, isLoading, error, logout, login } = useAuth(rpcStub)
++  const { isAuthenticated, authenticatedApi, isLoading, error, logout, login, logoutStatus } = useAuth(rpcStub)
+ 
+   const handleLoginSuccess = () => {
+     // Trigger re-authentication by calling login with stored token
+@@ -21,6 +22,8 @@
+       login(token)
+     }
+   }
++
++  if (logoutStatus !== 'idle') return <LogoutStatus pending={logoutStatus === 'pending'} onRetry={logout} />
+ 
+   if (isLoading) {
+     return (
+--- a/packages/workshop-frontend/src/useAuth.test.tsx
++++ b/packages/workshop-frontend/src/useAuth.test.tsx
+@@ -1,3 +1,4 @@
++vi.mock('./features/auth/serverLogout', async importOriginal => ({...await importOriginal<typeof import('./features/auth/serverLogout')>(), endServerSession: vi.fn(async () => {}), resetSessionConnection: vi.fn()}))
+ // @vitest-environment jsdom
+ /* eslint-disable react/react-in-jsx-scope */
+ 
+@@ -75,6 +76,7 @@
+     containers.forEach(container => container.remove())
+     containers.length = 0
+     localStorage.clear()
++    sessionStorage.clear()
+     vi.unstubAllEnvs()
+     vi.unstubAllGlobals()
+     vi.clearAllMocks()
+@@ -150,7 +152,7 @@
+     localStorage.setItem('authToken', 'stored-token')
+     const { controls } = await mount(stubPublicApi(person))
+ 
+-    act(() => controls.logout())
++    await act(async () => controls.logout())
+ 
+     expect(setReportedUserId).toHaveBeenLastCalledWith(undefined)
+   })
+@@ -162,7 +164,7 @@
+     })
+     localStorage.setItem('authToken', 'stored-token')
+     const { controls } = await mount(stubPublicApi(person))
+-    act(() => controls.logout())
++    await act(async () => controls.logout())
+     expect(disconnectNativeNotificationEnrollment).toHaveBeenCalledOnce()
+     expect(sessionEnded).toHaveBeenCalledOnce()
+   })
+@@ -177,7 +179,7 @@
+     if (callback === 'disconnect') vi.mocked(disconnectNativeNotificationEnrollment)
+       .mockImplementationOnce(() => { throw new Error('native bridge unavailable') })
+     const { controls } = await mount(stubPublicApi(person))
+-    act(() => controls.logout())
++    await act(async () => controls.logout())
+     expect(disconnectNativeNotificationEnrollment).toHaveBeenCalledOnce()
+     expect(localStorage.getItem('authToken')).toBeNull()
+     expect(setReportedUserId).toHaveBeenLastCalledWith(undefined)
+@@ -188,7 +190,7 @@
+     const { api, release } = deferredPublicApi()
+     const { controls } = await mount(api)
+ 
+-    act(() => controls.logout())
++    await act(async () => controls.logout())
+     expect(setReportedUserId).toHaveBeenLastCalledWith(undefined)
+ 
+     // Disposing the stub is not a defence: capnweb does not guarantee that disposal rejects a call
+--- a/packages/workshop-frontend/src/useAuth.access.test.tsx
++++ b/packages/workshop-frontend/src/useAuth.access.test.tsx
+@@ -1,3 +1,4 @@
++vi.mock('./features/auth/serverLogout', async importOriginal => ({...await importOriginal<typeof import('./features/auth/serverLogout')>(), endServerSession: vi.fn(async () => {}), resetSessionConnection: vi.fn()}))
+ // @vitest-environment jsdom
+ import { act } from 'react'
+ import { createRoot, type Root } from 'react-dom/client'
+@@ -24,7 +25,7 @@
+   localStorage.setItem('authToken', 'first-token')
+   await act(async () => root.render(<Consumer />))
+ }
+-afterEach(() => { act(() => root?.unmount()); element?.remove(); requests.length = 0; localStorage.clear() })
++afterEach(() => { act(() => root?.unmount()); element?.remove(); requests.length = 0; localStorage.clear(); sessionStorage.clear() })
+ 
+ it('does not expose an authenticated UI until the server verifies the identity', async () => {
+   await mount(); expect(state.isAuthenticated).toBe(false); expect(state.isLoading).toBe(true)
+--- a/packages/workshop-frontend/src/ConnectHandoffPage.test.tsx
++++ b/packages/workshop-frontend/src/ConnectHandoffPage.test.tsx
+@@ -19,7 +19,8 @@
+     authenticatedApi: testState.authenticatedApi,
+     isLoading: testState.isLoading,
+     login: vi.fn<(token: string) => void>(),
+-    logout: vi.fn<() => void>(),
++    logoutStatus: 'idle',
++    logout: vi.fn(async () => {}),
+   })),
+ }))
+ 
+--- a/packages/workshop-frontend/src/rootRoute.test.tsx
++++ b/packages/workshop-frontend/src/rootRoute.test.tsx
+@@ -33,7 +33,8 @@
+     isLoading: testState.isLoading,
+     error: null,
+     login: vi.fn<(token: string) => void>(),
+-    logout: vi.fn<() => void>(),
++    logoutStatus: 'idle',
++    logout: vi.fn(async () => {}),
+   }),
+ }))
+ 

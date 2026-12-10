@@ -1,0 +1,692 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-10",
+  "note": "E021 交付 Debian 12/13 amd64 离线安装测试双包；最终 QEMU 安装 B20/A18、归档/签名/root 拒绝、A128MiB 单循环通过，原 Linux arm64 全链路30通过。具备非 root 管理、单元生成、备份恢复、兼容切换和停用。无真实 VPS/systemd自启、生产摘要/通知/存储保留或低配长期验收。P0进行中，P1–P6、AC/V和alpha六门槛未通过。",
+  "phases": [
+    {
+      "id": "P0",
+      "title": "自托管与契约验证",
+      "dependsOn": [],
+      "tasks": [
+        {
+          "id": "P0-01",
+          "title": "基线与构建",
+          "scope": "固定上游SHA、lockfile、workerd版本、目标OS／CPU；盘点云绑定和实际调用",
+          "exitCriteria": "构建清单、版本、依赖／绑定表、未覆盖调用",
+          "status": "in_progress",
+          "evidence": [
+            "docs/acceptance/P0_2026-12-09.md",
+            "docs/acceptance/P0_WORKSHOP_2026-12-09.md",
+            "docs/acceptance/P0_VPS_TEST_KITS_2026-12-10.md"
+          ]
+        },
+        {
+          "id": "P0-02",
+          "title": "生产启动骨架",
+          "scope": "不用Wrangler常驻；独立workerd启动最小登录／Workspace与前端",
+          "exitCriteria": "可重放配置、启动和关闭记录、端口边界",
+          "status": "in_progress",
+          "evidence": [
+            "docs/acceptance/P0_WORKSHOP_2026-12-09.md",
+            "docs/acceptance/P0_ACCESS_2026-12-09.md",
+            "docs/acceptance/P0_LOGOUT_2026-12-09.md",
+            "docs/acceptance/P0_BROWSER_MONITOR_2026-12-10.md",
+            "docs/acceptance/P0_LINKED_LOGOUT_2026-12-10.md",
+            "docs/acceptance/P0_ALL_DEVICE_LOGOUT_2026-12-10.md",
+            "docs/acceptance/P0_WORKSPACE_BINDINGS_2026-12-10.md",
+            "docs/acceptance/P0_INDEPENDENT_MONITORING_2026-12-10.md",
+            "docs/acceptance/P0_ALPHA_LIFECYCLE_2026-12-10.md",
+            "docs/acceptance/P0_HOST_COLLECTION_2026-12-10.md",
+            "docs/acceptance/P0_APPLICATION_COLLECTION_2026-12-10.md",
+            "docs/acceptance/P0_VPS_TEST_KITS_2026-12-10.md"
+          ]
+        },
+        {
+          "id": "P0-03",
+          "title": "持久化",
+          "scope": "DO同步KV、事务、SQL、Facet、持久stub、alarm；空闲／强停后恢复",
+          "exitCriteria": "重启前后对象与状态校验；无丢失／重复副作用依据",
+          "status": "in_progress",
+          "evidence": [
+            "docs/acceptance/P0_2026-12-09.md",
+            "docs/acceptance/P0_WORKSHOP_2026-12-09.md"
+          ]
+        },
+        {
+          "id": "P0-04",
+          "title": "动态执行及隔离",
+          "scope": "一次Code Mode只读调用；绑定隔离、网络拒绝、CPU／内存限制",
+          "exitCriteria": "正常查询及越权、内网、元数据地址、失控代码拒绝记录",
+          "status": "in_progress",
+          "evidence": [
+            "docs/acceptance/P0_2026-12-09.md",
+            "docs/acceptance/P0_CODE_MODE_2026-12-10.md",
+            "docs/acceptance/P0_PROCESS_EXECUTOR_2026-12-10.md",
+            "docs/acceptance/P0_HARD_MEMORY_2026-12-10.md"
+          ]
+        },
+        {
+          "id": "P0-05",
+          "title": "KV／对象适配",
+          "scope": "实际调用子集、流／二进制／cursor／TTL／保留键；Blueprint完整安装与读取",
+          "exitCriteria": "契约结果、对象hash、缺少绑定时行为",
+          "status": "in_progress",
+          "evidence": [
+            "docs/acceptance/P0_WORKSHOP_2026-12-09.md"
+          ]
+        },
+        {
+          "id": "P0-06",
+          "title": "身份与监控桥",
+          "scope": "上游登录换监控票据、查业务、撤权；workerd故障时已有监控会话访问",
+          "exitCriteria": "票据拒绝／过期、撤权、独立API响应；原始秘密不入记录",
+          "status": "in_progress",
+          "evidence": [
+            "docs/acceptance/P0_IDENTITY_2026-12-09.md",
+            "docs/acceptance/P0_REVOCATION_2026-12-09.md",
+            "docs/acceptance/P0_ACCESS_2026-12-09.md",
+            "docs/acceptance/P0_LOGOUT_2026-12-09.md",
+            "docs/acceptance/P0_BROWSER_MONITOR_2026-12-10.md",
+            "docs/acceptance/P0_LINKED_LOGOUT_2026-12-10.md",
+            "docs/acceptance/P0_ALL_DEVICE_LOGOUT_2026-12-10.md",
+            "docs/acceptance/P0_WORKSPACE_BINDINGS_2026-12-10.md",
+            "docs/acceptance/P0_SCOPED_MONITORING_2026-12-10.md",
+            "docs/acceptance/P0_INDEPENDENT_MONITORING_2026-12-10.md",
+            "docs/acceptance/P0_ALPHA_LIFECYCLE_2026-12-10.md",
+            "docs/acceptance/P0_HOST_COLLECTION_2026-12-10.md",
+            "docs/acceptance/P0_APPLICATION_COLLECTION_2026-12-10.md"
+          ]
+        },
+        {
+          "id": "P0-07",
+          "title": "无云绑定运行",
+          "scope": "禁用Browser／Analytics等可选功能；假模型及一次授权真实模型调用",
+          "exitCriteria": "无Cloudflare账号所需路径清单；失败提示和功能开关",
+          "status": "in_progress",
+          "evidence": [
+            "docs/acceptance/P0_CODE_MODE_2026-12-10.md",
+            "docs/acceptance/P0_ALPHA_LIFECYCLE_2026-12-10.md",
+            "docs/acceptance/P0_HOST_COLLECTION_2026-12-10.md"
+          ]
+        },
+        {
+          "id": "P0-08",
+          "title": "备份与回退",
+          "scope": "完整停止写入快照、干净实例恢复、旧build回滚与schema兼容检查",
+          "exitCriteria": "备份清单、恢复校验、RPO/RTO实测与限制",
+          "status": "in_progress",
+          "evidence": [
+            "docs/acceptance/P0_2026-12-09.md",
+            "docs/acceptance/P0_ALPHA_LIFECYCLE_2026-12-10.md",
+            "docs/acceptance/P0_HOST_COLLECTION_2026-12-10.md",
+            "docs/acceptance/P0_APPLICATION_COLLECTION_2026-12-10.md",
+            "docs/acceptance/P0_VPS_TEST_KITS_2026-12-10.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P1",
+      "title": "产品骨架与业务权限",
+      "dependsOn": [
+        "P0"
+      ],
+      "tasks": [
+        {
+          "id": "P1-01",
+          "title": "领域与数据库",
+          "scope": "核心表、唯一键、外键、RLS、migration；覆盖管理状态和健康状态",
+          "exitCriteria": "域内查询／跨域拒绝；迁移可重复验证",
+          "status": "not_started",
+          "evidence": []
+        },
+        {
+          "id": "P1-02",
+          "title": "身份与协作",
+          "scope": "监控票据、活动会话、业务角色、Workspace关联幂等任务",
+          "exitCriteria": "旧stub／缓存撤权；配置变更审计失败时拒绝",
+          "status": "not_started",
+          "evidence": []
+        },
+        {
+          "id": "P1-03",
+          "title": "产品入口",
+          "scope": "中文品牌、总览、详情骨架、权限管理；去除未启用功能入口",
+          "exitCriteria": "无需对话即可查看状态；移动端基本可用",
+          "status": "not_started",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "P2",
+      "title": "基础监控与自身健康",
+      "dependsOn": [
+        "P1"
+      ],
+      "tasks": [
+        {
+          "id": "P2-01",
+          "title": "指标和状态",
+          "scope": "接入Prometheus、blackbox；固定查询模板、预期检查、TTL、状态归约",
+          "exitCriteria": "过期／缺样本显示未知；关键失败不被平均值掩盖",
+          "status": "not_started",
+          "evidence": []
+        },
+        {
+          "id": "P2-02",
+          "title": "配置与自身健康",
+          "scope": "版本化规则、校验reload、平台metrics、外部心跳",
+          "exitCriteria": "无效配置不替换旧版本；规则不推进会触发失联",
+          "status": "not_started",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "P3",
+      "title": "接入包与微搭AI适配",
+      "dependsOn": [
+        "P0",
+        "P1"
+      ],
+      "tasks": [
+        {
+          "id": "P3-01",
+          "title": "适配包",
+          "scope": "manifest、固定采集器、版本探测、签名／hash、安装／卸载说明",
+          "exitCriteria": "非特权、权限清单、兼容拒绝与回退路径",
+          "status": "not_started",
+          "evidence": []
+        },
+        {
+          "id": "P3-02",
+          "title": "上报与证据",
+          "scope": "去重、乱序、时钟、限流、重试、磁盘队列、脱敏",
+          "exitCriteria": "接收确认后可恢复；断网不影响应用",
+          "status": "not_started",
+          "evidence": []
+        },
+        {
+          "id": "P3-03",
+          "title": "微搭AI联合适配",
+          "scope": "线上盘点、最少埋点、任务／授权／发表结果、备份事实",
+          "exitCriteria": "责任人确认每项信号业务含义；缺口明示",
+          "status": "not_started",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "P4",
+      "title": "事件与可靠通知",
+      "dependsOn": [
+        "P2",
+        "P3"
+      ],
+      "tasks": [
+        {
+          "id": "P4-01",
+          "title": "事件",
+          "scope": "Webhook持久化、稳定指纹、关联、认领、备注、恢复证据、关闭",
+          "exitCriteria": "重复/乱序不误恢复；活动告警对账",
+          "status": "not_started",
+          "evidence": []
+        },
+        {
+          "id": "P4-02",
+          "title": "通知",
+          "scope": "路由、Outbox、收件权限、备用、升级、死信、维护到期",
+          "exitCriteria": "主要渠道和处理进程分别故障仍有可用提醒",
+          "status": "not_started",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "P5",
+      "title": "只读智能分析与模板",
+      "dependsOn": [
+        "P1",
+        "P4"
+      ],
+      "tasks": [
+        {
+          "id": "P5-01",
+          "title": "Gatekeeper",
+          "scope": "先完整Session／资源／observer契约；再Vendor、User、Session与统一observe",
+          "exitCriteria": "所有读含空结果和缓存均授权；生产写方法不存在",
+          "status": "not_started",
+          "evidence": []
+        },
+        {
+          "id": "P5-02",
+          "title": "AI与模板",
+          "scope": "证据快照、上下文预算、故障分析、趋势说明、事件总结",
+          "exitCriteria": "事实可回查；模型不可用不影响原始事件和通知",
+          "status": "not_started",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "P6",
+      "title": "联调、恢复及阶段验收",
+      "dependsOn": [
+        "P0",
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5"
+      ],
+      "tasks": [
+        {
+          "id": "P6-01",
+          "title": "运维与恢复",
+          "scope": "镜像摘要、密钥备份策略、数据恢复、配置／应用升级回退",
+          "exitCriteria": "干净环境恢复；独立失联检测实测",
+          "status": "not_started",
+          "evidence": []
+        },
+        {
+          "id": "P6-02",
+          "title": "第二业务与验收",
+          "scope": "相同模板接第二个受控样例，完整隔离与通知演练",
+          "exitCriteria": "G-01至G-07及AC/V用例证据齐全",
+          "status": "not_started",
+          "evidence": []
+        }
+      ]
+    }
+  ],
+  "traceability": [
+    {
+      "requirement": "BIZ-01",
+      "phases": [
+        "P1",
+        "P3"
+      ]
+    },
+    {
+      "requirement": "BIZ-02",
+      "phases": [
+        "P1",
+        "P3"
+      ]
+    },
+    {
+      "requirement": "BIZ-03",
+      "phases": [
+        "P1",
+        "P3"
+      ]
+    },
+    {
+      "requirement": "BIZ-04",
+      "phases": [
+        "P1",
+        "P5"
+      ]
+    },
+    {
+      "requirement": "ADP-01",
+      "phases": [
+        "P3"
+      ]
+    },
+    {
+      "requirement": "ADP-02",
+      "phases": [
+        "P3"
+      ]
+    },
+    {
+      "requirement": "ADP-03",
+      "phases": [
+        "P3"
+      ]
+    },
+    {
+      "requirement": "ADP-04",
+      "phases": [
+        "P3",
+        "P6"
+      ]
+    },
+    {
+      "requirement": "ADP-05",
+      "phases": [
+        "P3",
+        "P6"
+      ]
+    },
+    {
+      "requirement": "ADP-06",
+      "phases": [
+        "P3",
+        "P6"
+      ]
+    },
+    {
+      "requirement": "MON-01",
+      "phases": [
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "requirement": "MON-02",
+      "phases": [
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "requirement": "MON-03",
+      "phases": [
+        "P3"
+      ]
+    },
+    {
+      "requirement": "MON-04",
+      "phases": [
+        "P3"
+      ]
+    },
+    {
+      "requirement": "MON-05",
+      "phases": [
+        "P3",
+        "P5"
+      ]
+    },
+    {
+      "requirement": "MON-06",
+      "phases": [
+        "P3",
+        "P5"
+      ]
+    },
+    {
+      "requirement": "MON-07",
+      "phases": [
+        "P2"
+      ]
+    },
+    {
+      "requirement": "MON-08",
+      "phases": [
+        "P3",
+        "P6"
+      ]
+    },
+    {
+      "requirement": "MON-09",
+      "phases": [
+        "P2",
+        "P6"
+      ]
+    },
+    {
+      "requirement": "ALT-01",
+      "phases": [
+        "P2",
+        "P4"
+      ]
+    },
+    {
+      "requirement": "ALT-02",
+      "phases": [
+        "P2",
+        "P4"
+      ]
+    },
+    {
+      "requirement": "ALT-03",
+      "phases": [
+        "P4"
+      ]
+    },
+    {
+      "requirement": "ALT-04",
+      "phases": [
+        "P4"
+      ]
+    },
+    {
+      "requirement": "ALT-05",
+      "phases": [
+        "P4"
+      ]
+    },
+    {
+      "requirement": "ALT-06",
+      "phases": [
+        "P4"
+      ]
+    },
+    {
+      "requirement": "ALT-07",
+      "phases": [
+        "P2",
+        "P4"
+      ]
+    },
+    {
+      "requirement": "AI-01",
+      "phases": [
+        "P5"
+      ]
+    },
+    {
+      "requirement": "AI-02",
+      "phases": [
+        "P5"
+      ]
+    },
+    {
+      "requirement": "AI-03",
+      "phases": [
+        "P5"
+      ]
+    },
+    {
+      "requirement": "AI-04",
+      "phases": [
+        "P5"
+      ]
+    },
+    {
+      "requirement": "AI-05",
+      "phases": [
+        "P5"
+      ]
+    },
+    {
+      "requirement": "AI-06",
+      "phases": [
+        "P5"
+      ]
+    },
+    {
+      "requirement": "AI-07",
+      "phases": [
+        "P1",
+        "P5"
+      ]
+    },
+    {
+      "requirement": "NFR-01",
+      "phases": [
+        "P0",
+        "P3",
+        "P6"
+      ]
+    },
+    {
+      "requirement": "NFR-05",
+      "phases": [
+        "P0",
+        "P3",
+        "P6"
+      ]
+    },
+    {
+      "requirement": "NFR-02",
+      "phases": [
+        "P1",
+        "P5"
+      ]
+    },
+    {
+      "requirement": "NFR-03",
+      "phases": [
+        "P1",
+        "P5"
+      ]
+    },
+    {
+      "requirement": "NFR-04",
+      "phases": [
+        "P1",
+        "P4",
+        "P5"
+      ]
+    },
+    {
+      "requirement": "NFR-06",
+      "phases": [
+        "P0",
+        "P6"
+      ]
+    },
+    {
+      "requirement": "NFR-07",
+      "phases": [
+        "P6"
+      ]
+    },
+    {
+      "requirement": "NFR-08",
+      "phases": [
+        "P2",
+        "P6"
+      ]
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "AC-01",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "AC-02",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "AC-03",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "AC-04",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "AC-05",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "AC-06",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "AC-07",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "AC-08",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "AC-09",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "AC-10",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "AC-11",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "AC-12",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "AC-13",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "AC-14",
+      "status": "not_run",
+      "evidence": []
+    }
+  ],
+  "supplemental": [
+    {
+      "id": "V-01",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "V-02",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "V-03",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "V-04",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "V-05",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "V-06",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "V-07",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "V-08",
+      "status": "not_run",
+      "evidence": []
+    }
+  ]
+}

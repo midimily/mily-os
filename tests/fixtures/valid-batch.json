@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "adapter_id": "mily-test",
+  "adapter_version": "0.1.0",
+  "installation_id": "test-installation-a",
+  "boot_id": "test-boot-1",
+  "sequence": 1,
+  "sent_at": 1796600000000,
+  "events": [
+    {
+      "event_id": "heartbeat-1",
+      "resource_id": "test-host-a",
+      "kind": "heartbeat",
+      "observed_at": 1796600000000,
+      "quality": "valid",
+      "payload": {
+        "sequence": 1
+      }
+    },
+    {
+      "event_id": "backup-1",
+      "resource_id": "test-backup-a",
+      "kind": "backup",
+      "observed_at": 1796600000000,
+      "quality": "valid",
+      "payload": {
+        "last_success_at": 1796599990000,
+        "offsite_copy": "unknown",
+        "last_restore_verified_at": null
+      }
+    }
+  ]
+}

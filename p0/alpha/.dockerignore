@@ -1,0 +1,6 @@
+**
+!release/
+!release/**
+!check.mjs
+!boot.mjs
+!Dockerfile

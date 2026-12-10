@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>米立 AI · 监控入口</title><link rel="stylesheet" href="/monitor/style.css"><script type="module" src="/monitor/app.js"></script></head>
+<body><main>
+<header><p class="eyebrow">米立 AI / P0 验证环境</p><h1>监控工作台</h1><p>独立查看当前身份获准访问的业务资料。</p></header>
+<nav><a href="/">打开工作台登录</a><button id="refresh" type="button">刷新</button></nav>
+<section aria-label="登录状态"><p id="status" role="status">正在确认监控会话…</p><p id="identity"></p><button id="login" hidden type="button">使用工作台身份登录监控</button><button id="logout" hidden type="button">退出当前监控会话</button> <button id="logout-all" hidden type="button">退出全部设备</button> <button id="retry-all" hidden type="button">重试并查询退出结果</button> <button id="leave-all" hidden type="button">查看当前会话</button></section>
+<dialog id="confirm-all" aria-labelledby="confirm-title"><h2 id="confirm-title">退出当前账号的全部设备？</h2><p>将退出当前账号的所有工作台与监控登录。其他账号不受影响。</p><button id="confirm-submit" type="button">确认退出全部设备</button> <button id="confirm-cancel" type="button">取消</button></dialog>
+<section id="businesses" hidden aria-label="授权业务"><h2>授权业务</h2><p>尚未采集监控数据，健康状态未知。</p><ul id="list"></ul></section>
+<section id="monitoring" hidden aria-label="业务监控快照"><h2>业务监控快照</h2><p id="monitoring-status" role="status"></p><p id="monitoring-summary"></p><ul id="monitoring-checks"></ul></section>
+<section id="workspaces" hidden aria-label="Workspace 业务绑定"><h2>Workspace 业务绑定</h2><p>以下为已配置的绑定，查看时会重新验证工作台访问权。</p><ul id="workspace-list"></ul><p id="workspace-status" role="status"></p><p id="workspace-detail" hidden></p></section>
+<footer>当前入口使用合成业务资料。单会话退出与全部设备退出分别处理；已提交的全部设备退出请求由后台重试，确认前保持未完成。</footer>
+</main></body></html>

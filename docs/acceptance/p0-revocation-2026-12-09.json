@@ -1,0 +1,675 @@
+{
+  "date": "2026-12-09",
+  "timezone": "Asia/Hong_Kong",
+  "baseline": "2b51c1983aec2d6cf31822b8d540130f38c9aaf3",
+  "revision": "uncommitted source and patch hashes",
+  "sourceHashes": {
+    "config/phase-gates.json": "26a5c86231082dba64850b49d2b0d82e42d43205763a85b66a65718232e4c23c",
+    "p0/identity/check.mjs": "99a41a54ff5c4ae040c3056b06cccdac0ea752d558900f99c3e5e1a1c7815d02",
+    "p0/identity/manage.mjs": "018c3af796d30e084346f0dd280655aba39c6879219cf091bba4fc5ef6ea5b2a",
+    "p0/identity/policy.mjs": "2167faf81642152663de8255ff8040d955d0958ec794d9724c2eab0a2e0ad0a2",
+    "p0/identity/processes.mjs": "27a5d29a24e7451304e9d24b1b1bb8dd2d0d98cd674a9438430af8ae3cced76e",
+    "p0/identity/revocation-client.mjs": "7c5f0f84843e32a5d9e4952e55ae551aa9d4270f166ad98cbb6777376f367159",
+    "p0/identity/server.mjs": "29e1d42d8045f2c9bebdab07395321b05bd8ec11c317b49b206f472318c2147a",
+    "p0/identity/store.mjs": "f5b21dec4b60629d00e175a5d8909b4f6f690c065dd452e47398581a60108b25",
+    "p0/identity/sync.mjs": "f7b14398538a07cb55b76359d17e28041dd9b154cc212bc6ca52c094c482d6ef",
+    "p0/identity/upstream.mjs": "2333cdd6524ef81b5d1abda808388be1ff9795648e7f9f81454f5d2f969a3cfd",
+    "p0/licenses/cloudflare-os-LICENSE": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+    "p0/revocation/check.mjs": "cae9ec34b399752076b40435525fa943ea0aba159ff228277c70ef60c2e962e3",
+    "p0/upstream/session-control.ts": "2a259447db828777448ea6f9ecb7beb315f2f9c703705a64698aa80dc592af7c",
+    "p0/upstream/session-revocation.patch": "72e44276b1edef5edea91eaa46184be4bdc04a59133014a8eb5f54cd0f69a53f",
+    "p0/upstream/session-transport.ts": "08aac125b9538aa37c88706dd675a51ca35546e3f848577303af87f9c30bf708",
+    "p0/workshop/.dockerignore": "a1567b56f0d3646499dcb940839d2854cda5806a7d4cc9a6ddc2f3b8f7c9cda9",
+    "package.json": "24473e7204c9150decca2666e198469f82bda7a85f70aac5b81c71892fd1bd0b",
+    "scripts/p0/identity.mjs": "53beea4992a96d79116a4a8b8ed0952e67bc6bd9dc8201618d10fdf0938cb884",
+    "scripts/p0/lab-runner.mjs": "cab55775565479b0f1a118d3e6947eb4b8005ce4bcb3a92f91e157a7219163d3",
+    "scripts/p0/prepare.mjs": "621097a3f25cbe0c6f713ab2ad8d2b008bf3c9cb86da4d00694e5ed80161a78a",
+    "scripts/p0/process.mjs": "1fa8379229c3ff1d3daebc22dea069a0fe9aa532c766427d8a87baef3b6ed3a8",
+    "scripts/p0/revocation-build.mjs": "b47b2048e50b4d3de163b04f092a39da2789c80581b3f2e1a7f1602331d668c6",
+    "scripts/p0/revocation-workshop.mjs": "18a315fb4a04ebae4c6f7750a2f363b5a12693f7d213c3fd04c2b64f612052c3",
+    "scripts/p0/revocation.mjs": "88d574e1b514180645c5016f302a0831e66c6527d7ad0d4b0308690aaebf1ca0",
+    "scripts/p0/runtime.mjs": "3fdb8caf18854e25e913b34025ebf5c5c75e1e7d40b78d88b4913431baa7feaa",
+    "scripts/p0/upstream-build.mjs": "2ff8925caf61c3394dae5b3e2f38a9a2e42df5e0c6c08876fc604ad05c0258b4",
+    "scripts/p0/workshop-build.mjs": "add758864e1103a2de4b8067f38d0e6bea5c87a8efd44733265dfc23f1610523",
+    "scripts/p0/workshop-prepare.mjs": "a577accc3e0b73a963c1b5b042082ed206907f2507881afd40a03f8af6d2e466",
+    "scripts/p0/workshop.mjs": "48c0226771da4f66bf0603d0cd86b394b3cf8241c6d2e7a48acf45b7a1e8b8fb",
+    "tests/p0-harness.test.mjs": "96ec7f0198e58b23c1d17834a15770e123d898fa4c0c96595e3e73cdc27882ac",
+    "tests/p0-identity.test.mjs": "ea142c47d07a98dc9f5a84cbe21ac3743fea11a5453161bd53411e188f2b9699",
+    "tests/p0-revocation.test.mjs": "d26794a6db45c5b33751f1ad760f4d61c285b7c5a1fb2d95f011a3dba5d364a6",
+    "tests/p0-storage.test.mjs": "e5ce1b1b813d12743b419be7540a051512c8fdb410e7432bb534e4d4cff39cbd"
+  },
+  "patchHashes": {
+    "p0/upstream/session-control.ts": "2a259447db828777448ea6f9ecb7beb315f2f9c703705a64698aa80dc592af7c",
+    "p0/upstream/session-revocation.patch": "72e44276b1edef5edea91eaa46184be4bdc04a59133014a8eb5f54cd0f69a53f",
+    "p0/upstream/session-transport.ts": "08aac125b9538aa37c88706dd675a51ca35546e3f848577303af87f9c30bf708"
+  },
+  "upstreamBuild": {
+    "passed": true,
+    "directory": ".local/p0/revocation-build-1796806130447",
+    "steps": [
+      {
+        "name": "blueprints",
+        "startedAt": "2026-12-09T08:48:51.511Z",
+        "endedAt": "2026-12-09T08:48:52.232Z",
+        "code": 0,
+        "passed": true
+      },
+      {
+        "name": "browser-runtime",
+        "startedAt": "2026-12-09T08:48:52.232Z",
+        "endedAt": "2026-12-09T08:48:52.323Z",
+        "code": 0,
+        "passed": true
+      },
+      {
+        "name": "typecheck",
+        "startedAt": "2026-12-09T08:48:52.324Z",
+        "endedAt": "2026-12-09T08:48:56.996Z",
+        "code": 0,
+        "passed": true
+      },
+      {
+        "name": "bundle",
+        "startedAt": "2026-12-09T08:48:56.997Z",
+        "endedAt": "2026-12-09T08:49:01.823Z",
+        "code": 0,
+        "passed": true
+      }
+    ]
+  },
+  "runs": {
+    "macos": {
+      "kind": "session-revocation-integration",
+      "baseline": "2b51c1983aec2d6cf31822b8d540130f38c9aaf3",
+      "patchHashes": {
+        "p0/upstream/session-control.ts": "2a259447db828777448ea6f9ecb7beb315f2f9c703705a64698aa80dc592af7c",
+        "p0/upstream/session-revocation.patch": "72e44276b1edef5edea91eaa46184be4bdc04a59133014a8eb5f54cd0f69a53f",
+        "p0/upstream/session-transport.ts": "08aac125b9538aa37c88706dd675a51ca35546e3f848577303af87f9c30bf708"
+      },
+      "sourceHashes": {
+        "p0/identity/check.mjs": "99a41a54ff5c4ae040c3056b06cccdac0ea752d558900f99c3e5e1a1c7815d02",
+        "p0/identity/manage.mjs": "018c3af796d30e084346f0dd280655aba39c6879219cf091bba4fc5ef6ea5b2a",
+        "p0/identity/policy.mjs": "2167faf81642152663de8255ff8040d955d0958ec794d9724c2eab0a2e0ad0a2",
+        "p0/identity/processes.mjs": "27a5d29a24e7451304e9d24b1b1bb8dd2d0d98cd674a9438430af8ae3cced76e",
+        "p0/identity/revocation-client.mjs": "7c5f0f84843e32a5d9e4952e55ae551aa9d4270f166ad98cbb6777376f367159",
+        "p0/identity/server.mjs": "29e1d42d8045f2c9bebdab07395321b05bd8ec11c317b49b206f472318c2147a",
+        "p0/identity/store.mjs": "f5b21dec4b60629d00e175a5d8909b4f6f690c065dd452e47398581a60108b25",
+        "p0/identity/sync.mjs": "f7b14398538a07cb55b76359d17e28041dd9b154cc212bc6ca52c094c482d6ef",
+        "p0/identity/upstream.mjs": "2333cdd6524ef81b5d1abda808388be1ff9795648e7f9f81454f5d2f969a3cfd",
+        "p0/revocation/check.mjs": "cae9ec34b399752076b40435525fa943ea0aba159ff228277c70ef60c2e962e3",
+        "p0/upstream/session-control.ts": "2a259447db828777448ea6f9ecb7beb315f2f9c703705a64698aa80dc592af7c",
+        "p0/upstream/session-revocation.patch": "72e44276b1edef5edea91eaa46184be4bdc04a59133014a8eb5f54cd0f69a53f",
+        "p0/upstream/session-transport.ts": "08aac125b9538aa37c88706dd675a51ca35546e3f848577303af87f9c30bf708"
+      },
+      "environment": {
+        "platform": "darwin",
+        "arch": "arm64",
+        "release": "25.6.0",
+        "node": "v24.19.0"
+      },
+      "workerd": "workerd 2026-11-23",
+      "startedAt": "2026-12-09T08:52:30.837Z",
+      "tests": [
+        {
+          "name": "patched-real-login-workspace-and-monitoring-session",
+          "status": "passed",
+          "durationMs": 715
+        },
+        {
+          "name": "private-control-refuses-public-user-forgery-and-batch-bypass",
+          "status": "passed",
+          "durationMs": 25
+        },
+        {
+          "name": "confirmed-revoke-invalidates-token-old-auth-and-workspace-stubs",
+          "status": "passed",
+          "durationMs": 142
+        },
+        {
+          "name": "duplicate-and-conflicting-commands-cannot-revoke-new-login",
+          "status": "passed",
+          "durationMs": 9
+        },
+        {
+          "name": "lost-receipt-retries-after-worker-restart-without-deleting-fresh-session",
+          "status": "passed",
+          "durationMs": 5393
+        },
+        {
+          "name": "forged-receipt-does-not-clear-disable-and-real-confirmation-persists",
+          "status": "passed",
+          "durationMs": 5387
+        },
+        {
+          "name": "workerd-outage-keeps-local-revoke-durable-and-independent-api-available",
+          "status": "passed",
+          "durationMs": 5939
+        },
+        {
+          "name": "restart-retains-idempotence-audit-and-disabled-state",
+          "status": "passed",
+          "durationMs": 32
+        },
+        {
+          "name": "credentials-absent-from-durable-jobs-receipts-and-process-logs",
+          "status": "passed",
+          "durationMs": 1
+        }
+      ],
+      "passed": true,
+      "audit": [
+        {
+          "action": "business.read",
+          "count": 6
+        },
+        {
+          "action": "business.read.denied",
+          "count": 1
+        },
+        {
+          "action": "enroll",
+          "count": 1
+        },
+        {
+          "action": "grant.revoke",
+          "count": 3
+        },
+        {
+          "action": "revocation.confirm",
+          "count": 4
+        },
+        {
+          "action": "revocation.retry",
+          "count": 3
+        },
+        {
+          "action": "session.create",
+          "count": 5
+        },
+        {
+          "action": "ticket.issue",
+          "count": 5
+        },
+        {
+          "action": "user.disable",
+          "count": 1
+        }
+      ],
+      "secretScan": {
+        "credentialsChecked": 20,
+        "findings": 0
+      },
+      "endedAt": "2026-12-09T08:52:48.499Z"
+    },
+    "linux": {
+      "kind": "session-revocation-integration",
+      "baseline": "2b51c1983aec2d6cf31822b8d540130f38c9aaf3",
+      "patchHashes": {
+        "p0/upstream/session-control.ts": "2a259447db828777448ea6f9ecb7beb315f2f9c703705a64698aa80dc592af7c",
+        "p0/upstream/session-revocation.patch": "72e44276b1edef5edea91eaa46184be4bdc04a59133014a8eb5f54cd0f69a53f",
+        "p0/upstream/session-transport.ts": "08aac125b9538aa37c88706dd675a51ca35546e3f848577303af87f9c30bf708"
+      },
+      "sourceHashes": {
+        "p0/identity/check.mjs": "99a41a54ff5c4ae040c3056b06cccdac0ea752d558900f99c3e5e1a1c7815d02",
+        "p0/identity/manage.mjs": "018c3af796d30e084346f0dd280655aba39c6879219cf091bba4fc5ef6ea5b2a",
+        "p0/identity/policy.mjs": "2167faf81642152663de8255ff8040d955d0958ec794d9724c2eab0a2e0ad0a2",
+        "p0/identity/processes.mjs": "27a5d29a24e7451304e9d24b1b1bb8dd2d0d98cd674a9438430af8ae3cced76e",
+        "p0/identity/revocation-client.mjs": "7c5f0f84843e32a5d9e4952e55ae551aa9d4270f166ad98cbb6777376f367159",
+        "p0/identity/server.mjs": "29e1d42d8045f2c9bebdab07395321b05bd8ec11c317b49b206f472318c2147a",
+        "p0/identity/store.mjs": "f5b21dec4b60629d00e175a5d8909b4f6f690c065dd452e47398581a60108b25",
+        "p0/identity/sync.mjs": "f7b14398538a07cb55b76359d17e28041dd9b154cc212bc6ca52c094c482d6ef",
+        "p0/identity/upstream.mjs": "2333cdd6524ef81b5d1abda808388be1ff9795648e7f9f81454f5d2f969a3cfd",
+        "p0/revocation/check.mjs": "cae9ec34b399752076b40435525fa943ea0aba159ff228277c70ef60c2e962e3",
+        "p0/upstream/session-control.ts": "2a259447db828777448ea6f9ecb7beb315f2f9c703705a64698aa80dc592af7c",
+        "p0/upstream/session-revocation.patch": "72e44276b1edef5edea91eaa46184be4bdc04a59133014a8eb5f54cd0f69a53f",
+        "p0/upstream/session-transport.ts": "08aac125b9538aa37c88706dd675a51ca35546e3f848577303af87f9c30bf708"
+      },
+      "environment": {
+        "platform": "linux",
+        "arch": "arm64",
+        "release": "6.8.0-117-generic",
+        "node": "v24.19.0"
+      },
+      "workerd": "workerd 2026-11-23",
+      "startedAt": "2026-12-09T08:52:41.981Z",
+      "tests": [
+        {
+          "name": "patched-real-login-workspace-and-monitoring-session",
+          "status": "passed",
+          "durationMs": 421
+        },
+        {
+          "name": "private-control-refuses-public-user-forgery-and-batch-bypass",
+          "status": "passed",
+          "durationMs": 26
+        },
+        {
+          "name": "confirmed-revoke-invalidates-token-old-auth-and-workspace-stubs",
+          "status": "passed",
+          "durationMs": 118
+        },
+        {
+          "name": "duplicate-and-conflicting-commands-cannot-revoke-new-login",
+          "status": "passed",
+          "durationMs": 10
+        },
+        {
+          "name": "lost-receipt-retries-after-worker-restart-without-deleting-fresh-session",
+          "status": "passed",
+          "durationMs": 5391
+        },
+        {
+          "name": "forged-receipt-does-not-clear-disable-and-real-confirmation-persists",
+          "status": "passed",
+          "durationMs": 5241
+        },
+        {
+          "name": "workerd-outage-keeps-local-revoke-durable-and-independent-api-available",
+          "status": "passed",
+          "durationMs": 5921
+        },
+        {
+          "name": "restart-retains-idempotence-audit-and-disabled-state",
+          "status": "passed",
+          "durationMs": 30
+        },
+        {
+          "name": "credentials-absent-from-durable-jobs-receipts-and-process-logs",
+          "status": "passed",
+          "durationMs": 0
+        }
+      ],
+      "passed": true,
+      "audit": [
+        {
+          "action": "business.read",
+          "count": 6
+        },
+        {
+          "action": "business.read.denied",
+          "count": 1
+        },
+        {
+          "action": "enroll",
+          "count": 1
+        },
+        {
+          "action": "grant.revoke",
+          "count": 3
+        },
+        {
+          "action": "revocation.confirm",
+          "count": 4
+        },
+        {
+          "action": "revocation.retry",
+          "count": 3
+        },
+        {
+          "action": "session.create",
+          "count": 5
+        },
+        {
+          "action": "ticket.issue",
+          "count": 5
+        },
+        {
+          "action": "user.disable",
+          "count": 1
+        }
+      ],
+      "secretScan": {
+        "credentialsChecked": 20,
+        "findings": 0
+      },
+      "endedAt": "2026-12-09T08:52:59.148Z"
+    },
+    "identityRegression": {
+      "kind": "identity-bridge-integration",
+      "baseline": "2b51c1983aec2d6cf31822b8d540130f38c9aaf3",
+      "environment": {
+        "platform": "darwin",
+        "arch": "arm64",
+        "release": "25.6.0",
+        "node": "v24.19.0"
+      },
+      "workerd": "workerd 2026-11-23",
+      "startedAt": "2026-12-09T08:52:49.312Z",
+      "tests": [
+        {
+          "name": "upstream-identity-to-scoped-independent-session",
+          "status": "passed",
+          "durationMs": 672
+        },
+        {
+          "name": "invalid-upstream-and-unenrolled-identity-refused",
+          "status": "passed",
+          "durationMs": 17
+        },
+        {
+          "name": "signature-audience-expiration-and-claim-refusals",
+          "status": "passed",
+          "durationMs": 19
+        },
+        {
+          "name": "concurrent-ticket-redemption-has-one-winner",
+          "status": "passed",
+          "durationMs": 6
+        },
+        {
+          "name": "client-role-scope-and-browser-input-refused",
+          "status": "passed",
+          "durationMs": 5
+        },
+        {
+          "name": "grant-revocation-current-reads-and-pending-sync",
+          "status": "passed",
+          "durationMs": 53
+        },
+        {
+          "name": "monitor-sigkill-restores-session-and-revocation",
+          "status": "passed",
+          "durationMs": 175
+        },
+        {
+          "name": "workerd-sigkill-existing-monitor-session-survives",
+          "status": "passed",
+          "durationMs": 120
+        },
+        {
+          "name": "audit-failure-refuses-read-and-secret-free-evidence",
+          "status": "passed",
+          "durationMs": 47
+        }
+      ],
+      "passed": true,
+      "outageReadMs": 2,
+      "audit": [
+        {
+          "action": "business.read",
+          "count": 8
+        },
+        {
+          "action": "business.read.denied",
+          "count": 6
+        },
+        {
+          "action": "enroll",
+          "count": 1
+        },
+        {
+          "action": "grant.revoke",
+          "count": 1
+        },
+        {
+          "action": "session.create",
+          "count": 4
+        },
+        {
+          "action": "session.logout",
+          "count": 1
+        },
+        {
+          "action": "ticket.issue",
+          "count": 5
+        },
+        {
+          "action": "user.disable",
+          "count": 2
+        }
+      ],
+      "secretScan": {
+        "credentialsChecked": 12,
+        "findings": 0
+      },
+      "endedAt": "2026-12-09T08:52:50.434Z",
+      "fixture": "synthetic users and business metadata; no monitoring samples or production credentials",
+      "sourceHashes": {
+        "p0/identity/check.mjs": "99a41a54ff5c4ae040c3056b06cccdac0ea752d558900f99c3e5e1a1c7815d02",
+        "p0/identity/manage.mjs": "018c3af796d30e084346f0dd280655aba39c6879219cf091bba4fc5ef6ea5b2a",
+        "p0/identity/policy.mjs": "2167faf81642152663de8255ff8040d955d0958ec794d9724c2eab0a2e0ad0a2",
+        "p0/identity/processes.mjs": "27a5d29a24e7451304e9d24b1b1bb8dd2d0d98cd674a9438430af8ae3cced76e",
+        "p0/identity/revocation-client.mjs": "7c5f0f84843e32a5d9e4952e55ae551aa9d4270f166ad98cbb6777376f367159",
+        "p0/identity/server.mjs": "29e1d42d8045f2c9bebdab07395321b05bd8ec11c317b49b206f472318c2147a",
+        "p0/identity/store.mjs": "f5b21dec4b60629d00e175a5d8909b4f6f690c065dd452e47398581a60108b25",
+        "p0/identity/sync.mjs": "f7b14398538a07cb55b76359d17e28041dd9b154cc212bc6ca52c094c482d6ef",
+        "p0/identity/upstream.mjs": "2333cdd6524ef81b5d1abda808388be1ff9795648e7f9f81454f5d2f969a3cfd"
+      }
+    },
+    "baseWorkshopRegression": {
+      "kind": "upstream-workshop-integration",
+      "baseline": "2b51c1983aec2d6cf31822b8d540130f38c9aaf3",
+      "environment": {
+        "platform": "darwin",
+        "arch": "arm64",
+        "release": "25.6.0",
+        "node": "v24.19.0"
+      },
+      "workerd": "workerd 2026-11-23",
+      "startedAt": "2026-12-09T08:53:07.866Z",
+      "tests": [
+        {
+          "name": "standalone-upstream-and-assets",
+          "status": "passed",
+          "durationMs": 337
+        },
+        {
+          "name": "persistent-storage-contracts",
+          "status": "passed",
+          "durationMs": 23
+        },
+        {
+          "name": "real-signup-login-avatar-and-invalid-credentials",
+          "status": "passed",
+          "durationMs": 52
+        },
+        {
+          "name": "all-bundled-blueprints-download-and-instantiate",
+          "status": "passed",
+          "durationMs": 118
+        },
+        {
+          "name": "workspace-write-and-cross-user-refusal",
+          "status": "passed",
+          "durationMs": 11
+        },
+        {
+          "name": "sigkill-restart-login-workspace-and-objects",
+          "status": "passed",
+          "durationMs": 368
+        },
+        {
+          "name": "missing-storage-binding-refuses-startup",
+          "status": "passed",
+          "durationMs": 306
+        }
+      ],
+      "passed": true,
+      "storage": {
+        "passed": [
+          "kv-binary-metadata-and-namespace-isolation",
+          "literal-prefix-cursor-and-cross-scope-refusal",
+          "ttl-expired-read-and-list",
+          "r2-stream-binary-metadata-checksum-and-consumption",
+          "r2-pagination-batch-delete-and-unsupported-refusal",
+          "failed-stream-no-partial-write"
+        ]
+      },
+      "blueprints": {
+        "format.document": {
+          "sha256": "5314e3670db14f1f15f56b9a606da637ec3f8c80efac7931c1b4c3e59f5692f0",
+          "bytes": 157579,
+          "commitId": "d7a28114b8a2aaa348dc02561dcf13db058daa52"
+        },
+        "format.slides": {
+          "sha256": "9650ecf18176cdc2148a82dead7a616fd271d0cf6b13d2d267a379c91645abd3",
+          "bytes": 319329,
+          "commitId": "ef25a8fca3aefe00b83c7484a6572be823cad6cb"
+        },
+        "format.spreadsheet": {
+          "sha256": "5e388d51e1b3432950821d3e1cfb38f843a2b66fe01e9ac2664dea1d6426d8ce",
+          "bytes": 244796,
+          "commitId": "9570e6c93dc7e99597054c48e9683a3ee02bd59f"
+        }
+      },
+      "endedAt": "2026-12-09T08:53:09.101Z"
+    },
+    "patchedWorkshopRegression": {
+      "kind": "upstream-workshop-integration",
+      "baseline": "2b51c1983aec2d6cf31822b8d540130f38c9aaf3",
+      "environment": {
+        "platform": "darwin",
+        "arch": "arm64",
+        "release": "25.6.0",
+        "node": "v24.19.0"
+      },
+      "workerd": "workerd 2026-11-23",
+      "startedAt": "2026-12-09T08:54:59.036Z",
+      "tests": [
+        {
+          "name": "standalone-upstream-and-assets",
+          "status": "passed",
+          "durationMs": 332
+        },
+        {
+          "name": "persistent-storage-contracts",
+          "status": "passed",
+          "durationMs": 22
+        },
+        {
+          "name": "real-signup-login-avatar-and-invalid-credentials",
+          "status": "passed",
+          "durationMs": 53
+        },
+        {
+          "name": "all-bundled-blueprints-download-and-instantiate",
+          "status": "passed",
+          "durationMs": 136
+        },
+        {
+          "name": "workspace-write-and-cross-user-refusal",
+          "status": "passed",
+          "durationMs": 29
+        },
+        {
+          "name": "sigkill-restart-login-workspace-and-objects",
+          "status": "passed",
+          "durationMs": 402
+        },
+        {
+          "name": "missing-storage-binding-refuses-startup",
+          "status": "passed",
+          "durationMs": 306
+        }
+      ],
+      "passed": true,
+      "storage": {
+        "passed": [
+          "kv-binary-metadata-and-namespace-isolation",
+          "literal-prefix-cursor-and-cross-scope-refusal",
+          "ttl-expired-read-and-list",
+          "r2-stream-binary-metadata-checksum-and-consumption",
+          "r2-pagination-batch-delete-and-unsupported-refusal",
+          "failed-stream-no-partial-write"
+        ]
+      },
+      "blueprints": {
+        "format.document": {
+          "sha256": "5314e3670db14f1f15f56b9a606da637ec3f8c80efac7931c1b4c3e59f5692f0",
+          "bytes": 157579,
+          "commitId": "d7a28114b8a2aaa348dc02561dcf13db058daa52"
+        },
+        "format.slides": {
+          "sha256": "9650ecf18176cdc2148a82dead7a616fd271d0cf6b13d2d267a379c91645abd3",
+          "bytes": 319329,
+          "commitId": "ef25a8fca3aefe00b83c7484a6572be823cad6cb"
+        },
+        "format.spreadsheet": {
+          "sha256": "5e388d51e1b3432950821d3e1cfb38f843a2b66fe01e9ac2664dea1d6426d8ce",
+          "bytes": 244796,
+          "commitId": "9570e6c93dc7e99597054c48e9683a3ee02bd59f"
+        }
+      },
+      "endedAt": "2026-12-09T08:55:00.344Z"
+    }
+  },
+  "container": {
+    "image": {
+      "id": "sha256:a13d341c263cbe5547ccd2e058b4345da9bcaf042b26dac79f8f969c142b2aad",
+      "os": "linux",
+      "arch": "arm64"
+    },
+    "baseImage": "sha256:8117d207d8dabdc644dfc44856cba5d064548d4e743e6e2a222e11d16529a7b0",
+    "isolation": {
+      "network": "none",
+      "readOnly": true,
+      "user": "1000:1000",
+      "cpus": 2,
+      "memory": "2g",
+      "pids": 128
+    },
+    "containerRemoved": true
+  },
+  "limits": [
+    "Synthetic users, metadata and local control transport only; no production deployment or external notifications.",
+    "Workspace business/environment binding and re-login resource authorization are not implemented.",
+    "Patched lab supports guarded WebSocket/password sessions only; HTTP batch and CF Access are refused.",
+    "Already authorized in-flight actions and previously delivered data cannot be rolled back by revocation.",
+    "Continuous streams, all authentication channels, concurrency/load, TLS/CSRF, key rotation, PostgreSQL/RLS and version rollback remain unverified.",
+    "A baseline without the new disabled-state checks must not be used to roll back an enabled revocation deployment.",
+    "P0-P6 stage gates remain unpassed."
+  ],
+  "finalChecks": {
+    "foundation": {
+      "command": "pnpm check",
+      "exitCode": 0,
+      "passedTests": 47,
+      "failedTests": 0,
+      "skippedTests": 0
+    },
+    "upstream": {
+      "command": "pnpm upstream:check",
+      "exitCode": 0,
+      "files": 15,
+      "clean": true
+    },
+    "readiness": {
+      "command": "pnpm readiness --strict",
+      "exitCode": 2,
+      "stageReady": false
+    },
+    "runs": [
+      {
+        "name": "check",
+        "startedAt": "2026-12-09T08:57:03.779Z",
+        "endedAt": "2026-12-09T08:57:05.496Z",
+        "code": 0,
+        "expectedCode": 0,
+        "expectedResult": true
+      },
+      {
+        "name": "upstream:check",
+        "startedAt": "2026-12-09T08:57:03.783Z",
+        "endedAt": "2026-12-09T08:57:04.049Z",
+        "code": 0,
+        "expectedCode": 0,
+        "expectedResult": true
+      },
+      {
+        "name": "readiness",
+        "startedAt": "2026-12-09T08:57:03.785Z",
+        "endedAt": "2026-12-09T08:57:04.004Z",
+        "code": 2,
+        "expectedCode": 2,
+        "expectedResult": true
+      }
+    ],
+    "rawDirectory": ".local/p0/revocation-checks-1796806623778"
+  },
+  "cleanup": {
+    "testContainerRemoved": true,
+    "colimaProfile": "mily-os-p0",
+    "status": "stopped",
+    "stoppedAt": "2026-12-09T16:57:11+08:00"
+  }
+}

@@ -1,0 +1,615 @@
+{
+  "round": "E021",
+  "date": "2026-12-10",
+  "timezone": "Asia/Hong_Kong",
+  "scope": "offline installation test kits; not full alpha release",
+  "releaseId": "e021-1796903161458",
+  "artifactVersion": "0.1.0-alpha.1-test.e021",
+  "targetVersion": "0.1.0-alpha.1",
+  "alphaBuildId": "alpha-dev-1796902611696",
+  "profile": "alpha-monitor-application-v1",
+  "baseline": "2b51c1983aec2d6cf31822b8d540130f38c9aaf3",
+  "sourceRevision": null,
+  "sourceIdentity": "uncommitted workspace identified by package provenance content hashes",
+  "runtimePins": {
+    "node": {
+      "package": "node-linux-x64",
+      "version": "24.19.0",
+      "url": "https://registry.npmjs.org/node-linux-x64/-/node-linux-x64-24.19.0.tgz",
+      "integrity": "sha512-vRk8mXc3mi3oveQf8wNrLKMuJWK7mBEi2ASQ8+Tv/0QjebLcsdodqVzE0xvCKPZ3575pG2jfWsKnfCVkoeIKTw=="
+    },
+    "workerd": {
+      "package": "@cloudflare/workerd-linux-64",
+      "version": "1.20261123.1",
+      "url": "https://registry.npmjs.org/@cloudflare/workerd-linux-64/-/workerd-linux-64-1.20261123.1.tgz",
+      "integrity": "sha512-hQs6svgH3YxdgKw7K0IVZ/gmeW49/z4UEHcxpsQHEa6Y2ZabUQef7YCI/BVcaCoHHp8p3cE/cziU3qh9ALIICw==",
+      "licenseUrl": "https://raw.githubusercontent.com/cloudflare/workerd/v1.20261123.1/LICENSE",
+      "licenseSha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+    }
+  },
+  "packages": [
+    {
+      "role": "platform",
+      "size": 95605829,
+      "sha256": "9b7ac74eea078070e321af5a82d62542cf56c798a046bc86d29fb919816e6160",
+      "files": 644,
+      "filename": "mily-os-platform_0.1.0-alpha.1-test.e021_linux_amd64.tar.gz",
+      "provenanceSourceFiles": 12
+    },
+    {
+      "role": "collector",
+      "size": 44317246,
+      "sha256": "167d1162e6c5de04fc79d5909885e97f53128746172269a2ea64afeadb02ddf8",
+      "files": 617,
+      "filename": "mily-os-vite-agent_0.1.0-alpha.1-test.e021_linux_amd64.tar.gz",
+      "provenanceSourceFiles": 12
+    }
+  ],
+  "publicKeyFingerprintSha256DER": "37b38a64f4b6767cfc8730b487ee3963b07b2a8c2effc0dda7cab27834910160",
+  "targetVPS": {
+    "platform": {
+      "os": "Debian 12",
+      "arch": "amd64",
+      "cpu": null,
+      "memory": null,
+      "disk": null
+    },
+    "collector": {
+      "os": "Debian 13",
+      "arch": "amd64",
+      "provider": "腾讯云轻量主机",
+      "cpu": null,
+      "memory": null,
+      "disk": null
+    }
+  },
+  "checks": {
+    "foundation": {
+      "passed": 138,
+      "failed": 0,
+      "skipped": 0,
+      "logSha256": "09579cd744aeac4a6e76a26d322291bc6f3b8187ca678a07ac87f7a04a9d9315"
+    },
+    "upstream": {
+      "passed": true,
+      "logSha256": "407168c3769c2eb3153ddb9a2e40e04d8ea6cfc72465896ff829ef7ae519279c"
+    },
+    "readinessStrict": {
+      "exitCode": 2,
+      "phasePassed": false,
+      "logSha256": "51979fc7d1a385814c9af2035541f0a9e3f1414c07b81365ebfc18d6f48125af"
+    },
+    "alphaLinuxRegression": {
+      "passed": true,
+      "environment": {
+        "platform": "linux",
+        "arch": "arm64",
+        "node": "v24.19.0"
+      },
+      "tests": [
+        {
+          "name": "fresh-internal-account-init-without-registration-fixture",
+          "status": "passed",
+          "durationMs": 833
+        },
+        {
+          "name": "tls-origin-cookie-csrf-and-bounded-login-enforced",
+          "status": "passed",
+          "durationMs": 14
+        },
+        {
+          "name": "ai-workspace-model-share-registration-and-rpc-refused-at-both-boundaries",
+          "status": "passed",
+          "durationMs": 55
+        },
+        {
+          "name": "empty-monitoring-unknown-and-other-business-refused",
+          "status": "passed",
+          "durationMs": 7
+        },
+        {
+          "name": "installed-host-zero-samples-and-unauthorized-scope-stay-unavailable",
+          "status": "passed",
+          "durationMs": 33
+        },
+        {
+          "name": "https-ingest-rejects-browser-credentials-scope-injection-and-oversized-body",
+          "status": "passed",
+          "durationMs": 16
+        },
+        {
+          "name": "linux-real-proc-statfs-sample-https-commit-and-scoped-read",
+          "status": "passed",
+          "durationMs": 253
+        },
+        {
+          "name": "lost-receipt-retry-after-queue-reopen-is-idempotent-and-conflicts-refused",
+          "status": "passed",
+          "durationMs": 8
+        },
+        {
+          "name": "receiver-persistence-failure-withholds-ack-and-retry-commits-once",
+          "status": "passed",
+          "durationMs": 5
+        },
+        {
+          "name": "kernel-stop-keeps-installation-ingest-and-host-read-working",
+          "status": "passed",
+          "durationMs": 4
+        },
+        {
+          "name": "application-plan-empty-coverage-scope-and-live-config-mutation-refused",
+          "status": "passed",
+          "durationMs": 34
+        },
+        {
+          "name": "actual-loopback-health-and-task-file-collector-to-https-with-systemd-unavailable-explicit",
+          "status": "passed",
+          "durationMs": 263
+        },
+        {
+          "name": "live-success-cannot-hide-ready-failure-or-task-with-no-success",
+          "status": "passed",
+          "durationMs": 8
+        },
+        {
+          "name": "health-probes-refuse-redirect-permission-false-200-oversize-and-bound-total-time",
+          "status": "passed",
+          "durationMs": 1889
+        },
+        {
+          "name": "missing-private-malformed-task-file-stays-unknown-and-old-summary-does-not-refresh",
+          "status": "passed",
+          "durationMs": 13
+        },
+        {
+          "name": "application-receipt-retry-scope-and-persistence-failure-preserve-data-boundaries",
+          "status": "passed",
+          "durationMs": 12
+        },
+        {
+          "name": "application-ingest-and-read-continue-during-identity-outage",
+          "status": "passed",
+          "durationMs": 7
+        },
+        {
+          "name": "live-instance-lock-refuses-second-start-snapshot-and-switch",
+          "status": "passed",
+          "durationMs": 31
+        },
+        {
+          "name": "existing-monitor-session-survives-kernel-unavailable-new-login-refused",
+          "status": "passed",
+          "durationMs": 3014
+        },
+        {
+          "name": "graceful-stop-and-restart-preserve-session-and-refuse-reinitialization",
+          "status": "passed",
+          "durationMs": 374
+        },
+        {
+          "name": "supervisor-kill-reaps-kernel-and-retains-activity-lock-until-stopped",
+          "status": "passed",
+          "durationMs": 442
+        },
+        {
+          "name": "offline-compatible-candidate-switch-restarts-with-current-data",
+          "status": "passed",
+          "durationMs": 352
+        },
+        {
+          "name": "rollback-preserves-local-revocation-instead-of-restoring-old-database",
+          "status": "passed",
+          "durationMs": 358
+        },
+        {
+          "name": "future-schema-refused-before-pointer-or-state-rewrite",
+          "status": "passed",
+          "durationMs": 9
+        },
+        {
+          "name": "damaged-release-and-snapshot-refused-without-overwriting-destination",
+          "status": "passed",
+          "durationMs": 10
+        },
+        {
+          "name": "complete-stopped-snapshot-restores-in-fresh-directory-with-login-data",
+          "status": "passed",
+          "durationMs": 334
+        },
+        {
+          "name": "all-device-logout-uses-real-signed-revocation-after-restore",
+          "status": "passed",
+          "durationMs": 850
+        },
+        {
+          "name": "single-session-logout-retry-confirms-already-invalid-cookie",
+          "status": "passed",
+          "durationMs": 20
+        },
+        {
+          "name": "live-installation-revocation-pauses-delivery-and-removes-healthy-host-state",
+          "status": "passed",
+          "durationMs": 45
+        },
+        {
+          "name": "login-rate-limit-does-not-block-existing-monitor-session",
+          "status": "passed",
+          "durationMs": 40
+        }
+      ],
+      "containerRemoved": true
+    }
+  },
+  "installationTests": {
+    "platform": {
+      "role": "platform",
+      "archiveSha256": "9b7ac74eea078070e321af5a82d62542cf56c798a046bc86d29fb919816e6160",
+      "portableArchiveVerified": true,
+      "image": "sha256:7caf35b07df0fc7981c8824c7b319686d337b6b87a87afe7cf4dfe5a724a326a",
+      "containerState": {
+        "exitCode": 0,
+        "oomKilled": false,
+        "error": ""
+      },
+      "isolation": {
+        "memoryBytes": 2147483648,
+        "nanoCpus": 2000000000,
+        "pidsLimit": 128
+      },
+      "result": {
+        "kind": "offline-test-kit-installation",
+        "role": "platform",
+        "releaseId": "e021-1796903161458",
+        "environment": {
+          "os": "PRETTY_NAME=\"Debian GNU/Linux 12 (bookworm)\"\nNAME=\"Debian GNU/Linux\"\nVERSION_ID=\"12\"\nVERSION=\"12 (bookworm)\"\nVERSION_CODENAME=bookworm\nID=debian\nHOME_URL=\"https://www.debian.org/\"\nSUPPORT_URL=\"https://www.debian.org/support\"\nBUG_REPORT_URL=\"https://bugs.debian.org/\"\n",
+          "arch": "x64",
+          "node": "v24.19.0",
+          "execution": "amd64 QEMU on arm64 VM",
+          "systemdPID1": false,
+          "network": "none; controlled loopback only"
+        },
+        "tests": [
+          {
+            "name": "outer-archive-signature-valid-before-extraction",
+            "status": "passed",
+            "durationMs": 13145
+          },
+          {
+            "name": "packaged-node-is-linux-amd64-pinned-version",
+            "status": "passed",
+            "durationMs": 514
+          },
+          {
+            "name": "fresh-private-install-and-host-preflight",
+            "status": "passed",
+            "durationMs": 38684
+          },
+          {
+            "name": "reinstallation-refused-without-changing-state",
+            "status": "passed",
+            "durationMs": 18472
+          },
+          {
+            "name": "diagnose-does-not-invent-health-or-initialization",
+            "status": "passed",
+            "durationMs": 16001
+          },
+          {
+            "name": "signed-incompatible-candidate-refused-without-state-change",
+            "status": "passed",
+            "durationMs": 31141
+          },
+          {
+            "name": "tampered-package-refused-before-install",
+            "status": "passed",
+            "durationMs": 2648
+          },
+          {
+            "name": "password-enrollment-refuses-noninteractive-secret-input",
+            "status": "passed",
+            "durationMs": 15693
+          },
+          {
+            "name": "real-workerd-account-initialization-with-site-tls",
+            "status": "passed",
+            "durationMs": 37849
+          },
+          {
+            "name": "installation-credential-private-and-not-printed",
+            "status": "passed",
+            "durationMs": 16759
+          },
+          {
+            "name": "unit-generation-is-nonroot-and-does-not-install-system-service",
+            "status": "passed",
+            "durationMs": 16086
+          },
+          {
+            "name": "packaged-supervisor-start-login-and-unimplemented-route-refusal",
+            "status": "passed",
+            "durationMs": 22146
+          },
+          {
+            "name": "live-backup-and-version-switch-refused",
+            "status": "passed",
+            "durationMs": 16125
+          },
+          {
+            "name": "sigterm-stops-installed-service-cleanly",
+            "status": "passed",
+            "durationMs": 242
+          },
+          {
+            "name": "unexpected-monitored-server-exit-still-fails-supervisor",
+            "status": "passed",
+            "durationMs": 20612
+          },
+          {
+            "name": "stopped-backup-and-new-prefix-restore",
+            "status": "passed",
+            "durationMs": 67181
+          },
+          {
+            "name": "compatible-switch-preserves-current-database",
+            "status": "passed",
+            "durationMs": 48688
+          },
+          {
+            "name": "rollback-keeps-post-switch-state-and-does-not-restore-backup",
+            "status": "passed",
+            "durationMs": 65398
+          },
+          {
+            "name": "restored-instance-starts-and-retains-login-and-scope",
+            "status": "passed",
+            "durationMs": 21428
+          },
+          {
+            "name": "retire-prevents-restart-and-retains-data",
+            "status": "passed",
+            "durationMs": 47652
+          }
+        ],
+        "passed": true,
+        "endedAt": "2026-12-10T11:56:56.606Z"
+      },
+      "exitCode": 0,
+      "rootInstallRefused": true,
+      "containerRemoved": true,
+      "volumeRemoved": true
+    },
+    "collector": {
+      "role": "collector",
+      "archiveSha256": "167d1162e6c5de04fc79d5909885e97f53128746172269a2ea64afeadb02ddf8",
+      "portableArchiveVerified": true,
+      "image": "sha256:8eb6a7d32694290064e46dee9c84f20aa759147b0f0c127aa877d4400e07af29",
+      "containerState": {
+        "exitCode": 0,
+        "oomKilled": false,
+        "error": ""
+      },
+      "isolation": {
+        "memoryBytes": 2147483648,
+        "nanoCpus": 2000000000,
+        "pidsLimit": 128
+      },
+      "result": {
+        "kind": "offline-test-kit-installation",
+        "role": "collector",
+        "releaseId": "e021-1796903161458",
+        "environment": {
+          "os": "PRETTY_NAME=\"Debian GNU/Linux 13 (trixie)\"\nNAME=\"Debian GNU/Linux\"\nVERSION_ID=\"13\"\nVERSION=\"13 (trixie)\"\nVERSION_CODENAME=trixie\nDEBIAN_VERSION_FULL=13.6\nID=debian\nHOME_URL=\"https://www.debian.org/\"\nSUPPORT_URL=\"https://www.debian.org/support\"\nBUG_REPORT_URL=\"https://bugs.debian.org/\"\n",
+          "arch": "x64",
+          "node": "v24.19.0",
+          "execution": "amd64 QEMU on arm64 VM",
+          "systemdPID1": false,
+          "network": "none; controlled loopback only"
+        },
+        "tests": [
+          {
+            "name": "outer-archive-signature-valid-before-extraction",
+            "status": "passed",
+            "durationMs": 11883
+          },
+          {
+            "name": "packaged-node-is-linux-amd64-pinned-version",
+            "status": "passed",
+            "durationMs": 454
+          },
+          {
+            "name": "fresh-private-install-and-host-preflight",
+            "status": "passed",
+            "durationMs": 21915
+          },
+          {
+            "name": "reinstallation-refused-without-changing-state",
+            "status": "passed",
+            "durationMs": 14441
+          },
+          {
+            "name": "diagnose-does-not-invent-health-or-initialization",
+            "status": "passed",
+            "durationMs": 7461
+          },
+          {
+            "name": "signed-incompatible-candidate-refused-without-state-change",
+            "status": "passed",
+            "durationMs": 14024
+          },
+          {
+            "name": "tampered-package-refused-before-install",
+            "status": "passed",
+            "durationMs": 6803
+          },
+          {
+            "name": "collector-init-copies-private-inputs-and-keeps-business-unchanged",
+            "status": "passed",
+            "durationMs": 7662
+          },
+          {
+            "name": "real-host-sample-durable-queue-on-unreachable-receiver",
+            "status": "passed",
+            "durationMs": 16068
+          },
+          {
+            "name": "unit-generation-is-nonroot-and-does-not-install-system-service",
+            "status": "passed",
+            "durationMs": 7438
+          },
+          {
+            "name": "collector-daemon-starts-with-same-durable-queue",
+            "status": "passed",
+            "durationMs": 16148
+          },
+          {
+            "name": "live-backup-and-version-switch-refused",
+            "status": "passed",
+            "durationMs": 21608
+          },
+          {
+            "name": "sigterm-stops-installed-service-cleanly",
+            "status": "passed",
+            "durationMs": 46
+          },
+          {
+            "name": "stopped-backup-and-new-prefix-restore",
+            "status": "passed",
+            "durationMs": 36767
+          },
+          {
+            "name": "compatible-switch-preserves-current-database",
+            "status": "passed",
+            "durationMs": 21828
+          },
+          {
+            "name": "rollback-keeps-post-switch-state-and-does-not-restore-backup",
+            "status": "passed",
+            "durationMs": 30850
+          },
+          {
+            "name": "restored-queue-drains-over-real-tls-with-matching-receipts",
+            "status": "passed",
+            "durationMs": 13953
+          },
+          {
+            "name": "retire-prevents-restart-and-retains-data",
+            "status": "passed",
+            "durationMs": 22552
+          }
+        ],
+        "passed": true,
+        "endedAt": "2026-12-10T11:51:59.848Z"
+      },
+      "exitCode": 0,
+      "rootInstallRefused": true,
+      "budgetProbe": {
+        "exitCode": 0,
+        "oomKilled": false,
+        "memoryBytes": 134217728,
+        "nanoCpus": 100000000,
+        "pidsLimit": 32,
+        "scope": "Single failed-network cycle only; not systemd/native VPS/long-term capacity"
+      },
+      "containerRemoved": true,
+      "volumeRemoved": true
+    }
+  },
+  "testBaseImages": {
+    "12": {
+      "repository": "docker.io/library/node",
+      "manifestDigest": "sha256:e5a8dee7bc1e6a215d224a7ef8206f7e77271bc3cabd5febf2beafac0674f174",
+      "tag": "mily-test-debian:12-amd64",
+      "configDigest": "sha256:622f209f6c16ba5af4d9a337cae6577d096f17174b904cfc6a5b0c81a2679c24",
+      "archiveSha256": "sha256:5f239c8d9c05a98b216c3f1e3c6cac3be7dcdf8d70975f0bde3a4fdadb266c11"
+    },
+    "13": {
+      "repository": "docker.io/library/node",
+      "manifestDigest": "sha256:db4f733c26868756bae92ac764d7e99bf31809ce7db886ed525960fe7d544601",
+      "tag": "mily-test-debian:13-amd64",
+      "configDigest": "sha256:fb98817e20a68b2abd52cf4409618aa4c0519cd1cec4d7e1318be7e3f2c869ea",
+      "archiveSha256": "sha256:5ecb204ad018aefe411627323ad6b565e1e93db12d8cd83748641544f580e312"
+    }
+  },
+  "testOSPackages": {
+    "bookworm": [
+      {
+        "Package": "ca-certificates",
+        "Version": "20230311+deb12u1",
+        "Filename": "pool/main/c/ca-certificates/ca-certificates_20230311+deb12u1_all.deb",
+        "SHA256": "0d5f444f594e48c1e16a41d8fc628a09b24c658916a1274025c2330f2a802bed"
+      },
+      {
+        "Package": "libssl3",
+        "Version": "3.0.20-1~deb12u2",
+        "Filename": "pool/main/o/openssl/libssl3_3.0.20-1~deb12u2_amd64.deb",
+        "SHA256": "89be24b41bff568ee6e7caf5680a3d808e80315ed92e407056ce0fa7a5bda025"
+      },
+      {
+        "Package": "openssl",
+        "Version": "3.0.20-1~deb12u2",
+        "Filename": "pool/main/o/openssl/openssl_3.0.20-1~deb12u2_amd64.deb",
+        "SHA256": "4d218561dc838de081de97f54584c4a29e77e26c7ed9fe3440d776d8e6071bf9"
+      }
+    ],
+    "trixie": [
+      {
+        "Package": "ca-certificates",
+        "Version": "20250419+deb13u1",
+        "Filename": "pool/main/c/ca-certificates/ca-certificates_20250419+deb13u1_all.deb",
+        "SHA256": "c10585ac22c7f617a73d394eea29ba71d0356f350ae973b19043d1b017f80f54"
+      },
+      {
+        "Package": "libssl3t64",
+        "Version": "3.5.9-1~deb13u1",
+        "Filename": "pool/main/o/openssl/libssl3t64_3.5.9-1~deb13u1_amd64.deb",
+        "SHA256": "ffefb9af363e0e4592251b2533eb06453c8e470f7772e40263c4b2129251a6d5"
+      },
+      {
+        "Package": "openssl",
+        "Version": "3.5.9-1~deb13u1",
+        "Filename": "pool/main/o/openssl/openssl_3.5.9-1~deb13u1_amd64.deb",
+        "SHA256": "faf53a993766c81f94f35b6a31202f0dcd936e1529791790a393aa59f41c0993"
+      },
+      {
+        "Package": "openssl-provider-legacy",
+        "Version": "3.5.9-1~deb13u1",
+        "Filename": "pool/main/o/openssl/openssl-provider-legacy_3.5.9-1~deb13u1_amd64.deb",
+        "SHA256": "67c70904c8d494b4631e136a6bdb692cbb44515757d63c55e7bd1d2016f9f09f"
+      }
+    ]
+  },
+  "stageAudit": {
+    "tasks": {
+      "in_progress": 8,
+      "not_started": 14
+    },
+    "acceptanceNotRun": 14,
+    "supplementalNotRun": 8,
+    "alphaGates": {
+      "G-A1": "not_passed",
+      "G-A2": "not_passed",
+      "G-A3": "not_passed",
+      "G-A4": "not_passed",
+      "G-A5": "not_passed",
+      "G-A6": "not_passed"
+    }
+  },
+  "limits": [
+    "amd64 executed under QEMU in arm64 VM; native VPS not tested",
+    "No systemd PID1 installation/autostart/reboot acceptance",
+    "Collector budget covers one host-only failed-network cycle, not applications or 24-hour impact",
+    "Platform 768 MiB unit cap is configured but not capacity-validated",
+    "Production vite-ai task producer, MySQL instance probe, storage retention/rotation/audit, incidents/notifications/independent watchdog incomplete",
+    "Compatible candidate is the same code reidentified; no old released version migration",
+    "Dependency inventory is build scope, not an audited runtime SBOM; signing identity is a local test key"
+  ],
+  "cleanup": {
+    "containersAndVolumesRemoved": true,
+    "vmStopped": true,
+    "vmStoppedAt": "2026-12-10T20:00:23+08:00",
+    "supersededTaskImagesRemoved": 8,
+    "finalImagesRetained": 2,
+    "recreatableCachesRemoved": true
+  }
+}

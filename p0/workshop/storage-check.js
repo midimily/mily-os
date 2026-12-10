@@ -1,0 +1,78 @@
+// Test-only service on its own loopback socket. Never part of the Workshop's public router.
+const equal = (actual, expected) => { if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error(`Storage assertion failed: ${JSON.stringify(actual)}`); };
+const refused = async fn => { try { await fn(); } catch { return; } throw new Error('Expected refusal'); };
+export default {
+  async fetch(request, env) {
+    const path = new URL(request.url).pathname;
+    if (path === '/read') return Response.json({kv:await env.KV.get('persist'),r2:await (await env.R2.get('persist')).text()});
+    if (path !== '/check' || request.method !== 'POST') return new Response('Not found',{status:404});
+    const passed = [];
+    await env.KV.put('binary',new Uint8Array([0,255,10]));
+    equal([...new Uint8Array(await env.KV.get('binary','arrayBuffer'))],[0,255,10]);
+    await env.KV.put('json','{"ok":true}',{metadata:{test:true}});
+    equal(await env.KV.getWithMetadata('json','json'),{value:{ok:true},metadata:{test:true}});
+    equal(await env.OTHER.get('binary'),null);
+    equal(await env.KV.get('missing'),null);
+    passed.push('kv-binary-metadata-and-namespace-isolation');
+    for (const name of ['prefix/a','prefix/b','prefix/c','prefix%/outside']) await env.KV.put(name,name);
+    const first = await env.KV.list({prefix:'prefix/',limit:1});
+    equal(first.keys.map(k=>k.name),['prefix/a']);
+    await env.KV.delete('prefix/a');
+    const rest = await env.KV.list({prefix:'prefix/',cursor:first.cursor});
+    equal(rest.keys.map(k=>k.name),['prefix/b','prefix/c']);
+    await refused(()=>env.OTHER.list({prefix:'prefix/',cursor:first.cursor}));
+    await refused(()=>env.KV.list({prefix:'different/',cursor:first.cursor}));
+    await refused(()=>env.KV.list({cursor:'invalid'}));
+    passed.push('literal-prefix-cursor-and-cross-scope-refusal');
+    await env.KV.put('ttl','live',{expirationTtl:60});
+    equal(await env.KV.get('ttl'),'live');
+    await refused(()=>env.KV.put('bad-ttl','value',{expirationTtl:1}));
+    const raw = env.RAW.getByName('kv:contract-a');
+    try { await raw.put('already-expired',new TextEncoder().encode('expired').buffer,'{"metadata":null}',Date.now()-1); }
+    finally { raw[Symbol.dispose]?.(); }
+    equal(await env.KV.get('already-expired'),null);
+    equal((await env.KV.list({prefix:'already-expired'})).keys,[]);
+    passed.push('ttl-expired-read-and-list');
+    const data = new Uint8Array([0,1,128,255]);
+    const stream = new ReadableStream({start(c){c.enqueue(data);c.close();}});
+    const object = await env.R2.put('versions/a',stream,{httpMetadata:{contentType:'application/octet-stream'},customMetadata:{source:'synthetic'}});
+    const checksum=await crypto.subtle.digest('SHA-256',data);
+    await env.R2.put('checksum',data,{sha256:checksum,httpMetadata:{contentType:'application/octet-stream'}});
+    const checked=await env.R2.head('checksum');
+    equal([...new Uint8Array(checked.checksums.sha256)],[...new Uint8Array(checksum)]);
+    const headers=new Headers();checked.writeHttpMetadata(headers);
+    equal(headers.get('Content-Type'),'application/octet-stream');
+    await env.R2.delete('checksum');
+    const loaded = await env.R2.get('versions/a');
+    equal([...new Uint8Array(await loaded.arrayBuffer())],[...data]);
+    equal(loaded.bodyUsed,true);
+    await refused(()=>loaded.text());
+    equal((await env.R2.head('versions/a')).httpMetadata.contentType,'application/octet-stream');
+    equal(object.size,4);
+    await refused(()=>env.R2.put('versions/a','replacement',{sha256:'00'}));
+    equal([...new Uint8Array(await (await env.R2.get('versions/a')).arrayBuffer())],[...data]);
+    passed.push('r2-stream-binary-metadata-checksum-and-consumption');
+    await env.R2.put('versions/b','b');
+    const list = await env.R2.list({prefix:'versions/',limit:1});
+    equal(list.truncated,true);
+    await env.R2.delete(list.objects.map(o=>o.key));
+    equal((await env.R2.list({prefix:'versions/',cursor:list.cursor})).objects.map(o=>o.key),['versions/b']);
+    await env.R2.delete(['versions/b','missing']);
+    equal((await env.R2.list({prefix:'versions/'})).objects,[]);
+    await refused(()=>env.R2.get('missing',{range:{offset:0,length:1}}));
+    await refused(()=>env.R2.put('bad','data',{onlyIf:{etagMatches:'x'}}));
+    passed.push('r2-pagination-batch-delete-and-unsupported-refusal');
+    const failing = new ReadableStream({start(c){c.enqueue(new Uint8Array([1]));c.error(new Error('synthetic stream failure'));}});
+    await refused(()=>env.R2.put('partial',failing));
+    equal(await env.R2.get('partial'),null);
+    await env.R2.put('limit',new Uint8Array(1024*1024));
+    equal((await env.R2.head('limit')).size,1024*1024);
+    await refused(()=>env.R2.put('limit',new Uint8Array(1024*1024+1)));
+    equal((await env.R2.head('limit')).size,1024*1024);
+    await env.R2.delete('limit');
+    await env.KV.put('persist','kv-committed');
+    await env.R2.put('persist','r2-committed');
+    passed.push('failed-stream-no-partial-write');
+    return Response.json({passed});
+  },
+};

@@ -1,0 +1,6 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>米立 AI · 监控</title><link rel="stylesheet" href="/style.css"></head><body><main>
+<p class="eyebrow">米立 AI / alpha 开发验证</p><h1>业务监控</h1><p>查看获授权业务的监控状态和证据。</p>
+<section><p id="status" role="status">正在确认会话…</p><form id="login-form" hidden><label>账号 <input id="username" autocomplete="username" required maxlength="128"></label><label>密码 <input id="password" type="password" autocomplete="current-password" required maxlength="1024"></label><button type="submit">登录</button></form><p id="identity"></p><button id="refresh" type="button">刷新</button> <button id="logout" hidden type="button">退出当前会话</button> <button id="logout-all" hidden type="button">退出全部设备</button> <button id="retry" hidden type="button">重试确认全部退出</button> <button id="leave" hidden type="button">返回当前会话</button></section>
+<section id="businesses" hidden><h2>授权业务</h2><ul id="list"></ul></section>
+<section id="monitoring" hidden><h2>监控快照</h2><p id="snapshot-status" role="status"></p><p id="summary"></p><ul id="checks"></ul></section>
+<p class="muted">当前为开发验证环境。主机资源与应用／任务覆盖分别展示，未覆盖项不代表正常。</p></main><script type="module" src="/app.js"></script></body></html>
