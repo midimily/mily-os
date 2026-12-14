@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-10",
-  "note": "E021 交付 Debian 12/13 amd64 离线安装测试双包；最终 QEMU 安装 B20/A18、归档/签名/root 拒绝、A128MiB 单循环通过，原 Linux arm64 全链路30通过。具备非 root 管理、单元生成、备份恢复、兼容切换和停用。无真实 VPS/systemd自启、生产摘要/通知/存储保留或低配长期验收。P0进行中，P1–P6、AC/V和alpha六门槛未通过。",
+  "updatedAt": "2026-12-14",
+  "note": "E025 已完成预编译升级签包、独立域名 HTTPS、证书同步与 systemd 常驻单元。首次上传并验签后因缺 TLS 证书中止，随后用户确认已在 VPS B 跑通。E026 整理 Mac 工作区，后续在 Mac 开发自测、B 验证平台、A 验证采集。E026 清理后基础 214/214，证书专项 14/14，QEMU 900 MiB 登录／授权／合成采集／升级回退通过，单测 E025 启动 512 MiB 时发生 OOM。原生容量、自启与公网访问待验证。用户回传 Debian 12 amd64 VPS B 的 E024 第 4 步安装成功，release e024-a3973327e68936685c942f8c，签名包校验与安装资源准入通过，退出码 0。第 7.1 步运行单元 active，8448 本机 HTTPS 返回 200，3011 已监听。约 102 秒时服务内存 166.2 MiB、Swap 0、OOM 0。身份就绪、登录、停止恢复和容量仍待验证。E024 交付时基础检查 200/200，运维包装内 Python 19/19。P0 进行中，P1–P6、AC/V 和 alpha 六门槛未通过。",
   "phases": [
     {
       "id": "P0",
@@ -17,7 +17,17 @@
           "evidence": [
             "docs/acceptance/P0_2026-12-09.md",
             "docs/acceptance/P0_WORKSHOP_2026-12-09.md",
-            "docs/acceptance/P0_VPS_TEST_KITS_2026-12-10.md"
+            "docs/acceptance/P0_VPS_TEST_KITS_2026-12-10.md",
+            "docs/acceptance/P0_HYBRID_BUILD_2026-12-11.md",
+            "docs/acceptance/P0_SOURCE_CWD_2026-12-11.md",
+            "docs/acceptance/P0_SMALL_VPS_2026-12-11.md",
+            "docs/acceptance/p0-small-vps-2026-12-11.json",
+            "docs/acceptance/P0_NATIVE_VPS_BUILD_2026-12-11.md",
+            "docs/acceptance/p0-native-vps-build-2026-12-11.json",
+            "docs/acceptance/P0_PREBUILT_2026-12-11.md",
+            "docs/acceptance/p0-prebuilt-2026-12-11.json",
+            "docs/acceptance/P0_E024_INSTALL_2026-12-14.md",
+            "docs/acceptance/P0_E025_2026-12-14.md"
           ]
         },
         {
@@ -38,7 +48,14 @@
             "docs/acceptance/P0_ALPHA_LIFECYCLE_2026-12-10.md",
             "docs/acceptance/P0_HOST_COLLECTION_2026-12-10.md",
             "docs/acceptance/P0_APPLICATION_COLLECTION_2026-12-10.md",
-            "docs/acceptance/P0_VPS_TEST_KITS_2026-12-10.md"
+            "docs/acceptance/P0_VPS_TEST_KITS_2026-12-10.md",
+            "docs/acceptance/P0_HYBRID_BUILD_2026-12-11.md",
+            "docs/acceptance/P0_SMALL_VPS_2026-12-11.md",
+            "docs/acceptance/p0-small-vps-2026-12-11.json",
+            "docs/acceptance/P0_PREBUILT_2026-12-11.md",
+            "docs/acceptance/p0-prebuilt-2026-12-11.json",
+            "docs/acceptance/P0_E024_INSTALL_2026-12-14.md",
+            "docs/acceptance/P0_E025_2026-12-14.md"
           ]
         },
         {
@@ -120,7 +137,9 @@
             "docs/acceptance/P0_ALPHA_LIFECYCLE_2026-12-10.md",
             "docs/acceptance/P0_HOST_COLLECTION_2026-12-10.md",
             "docs/acceptance/P0_APPLICATION_COLLECTION_2026-12-10.md",
-            "docs/acceptance/P0_VPS_TEST_KITS_2026-12-10.md"
+            "docs/acceptance/P0_VPS_TEST_KITS_2026-12-10.md",
+            "docs/acceptance/P0_HYBRID_BUILD_2026-12-11.md",
+            "docs/acceptance/P0_E025_2026-12-14.md"
           ]
         }
       ]

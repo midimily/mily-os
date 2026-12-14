@@ -1,8 +1,22 @@
 import {installCollector,revokeCollector,configureApplication} from './installation.mjs';
 import {resolve} from 'node:path';
 import {lstatSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
 import {read,regular} from './release.mjs';
-import {initialize,serve,snapshot,switchRelease,restore} from './lifecycle.mjs';
+import {initialize as initializeInstance,serve,snapshot,switchRelease,restore} from './lifecycle.mjs';
+
+// The signed CLI also exposes initialization to the E022 manager, which retains
+// its installation lock while this call stops the provisioner on every exit.
+export async function initialize(release,instance,configuration,enrollment,tlsKey,tlsCert,{timeoutMs=60000}={}){
+ if(!Number.isSafeInteger(timeoutMs)||timeoutMs<1||timeoutMs>60000)throw Error('Initialization timeout must be between 1 and 60000 ms');
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(new Error('Platform initialization timed out')),timeoutMs);
+ const terminate=()=>controller.abort(new Error('Platform initialization interrupted'));
+ process.once('SIGTERM',terminate);process.once('SIGINT',terminate);
+ try{return await initializeInstance(release,instance,configuration,enrollment,tlsKey,tlsCert,{signal:controller.signal})}
+ finally{clearTimeout(timer);process.removeListener('SIGTERM',terminate);process.removeListener('SIGINT',terminate)}
+}
+
+if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
 const [operation,...args]=process.argv.slice(2);
 try{
  let result;
@@ -17,3 +31,4 @@ try{
  else throw new Error('Usage: init release instance config enrollment tls-key tls-cert | serve instance | snapshot instance destination | switch instance release backup | restore snapshot destination release');
  if(result)console.log(JSON.stringify(result));
 }catch(error){console.error(error.message);process.exitCode=1}
+}

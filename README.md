@@ -6,9 +6,17 @@
 
 ## 当前状态
 
-**P0 已推进至 E021：在 E020 主机／应用采集基础上制作 Debian 12／13 amd64 离线安装测试双包，新增签名校验、非 root 安装、systemd 文件生成、诊断、备份恢复、兼容切换和停用保留。本机 QEMU 下 Debian 12／13 amd64 安装测试分别 20/20、18/18 通过。真实 VPS、应用摘要生产者、生产存储、事件／通知与低配长期验收仍未完成，P0–P6 正式阶段未通过。**
+**2026-12-14，用户反馈 E025 已在 VPS B 跑通。** 按[Mac Studio 开发自测与双 VPS 生产验证流程](docs/progress/MAC_VPS_WORKFLOW.md)推进。B 运行监控平台，直接提供 HTTPS 8447，身份内核只监听回环。A 用于验证 vite-ai.com 的只读采集和上报。Mac 已通过登录、迁移和回退测试。生产登录、长期容量、自启恢复和 A → B 联调仍需现场证据。见[运行状态检查](docs/releases/VPS_E025_RUNBOOK.md#4-检查状态及首次登录)和[E025 记录](docs/acceptance/P0_E025_2026-12-14.md)。
 
-完整首个试用目标仍为 `0.1.0-alpha.1`；当前交付 `0.1.0-alpha.1-test.e021` 仅供安装测试。B 平台包包含内部登录、接收与授权视图，A 包包含只读采集和有界上报。alpha 默认关闭 AI／动态 Code Mode，完整 v1.0 目标保留。
+**2026-12-14，用户回传 E024 已在 Debian 12 amd64 VPS B 上启动，8448 本机 HTTPS 返回 200。** [现场记录](docs/acceptance/P0_E024_INSTALL_2026-12-14.md)显示运行约 102 秒时服务占用 166.2 MiB，服务 Swap 和 OOM 计数均为零。旧版排查可按 [8448 手册第 7.2 节](docs/releases/VPS_PREBUILT_8448.md)验证 Mac 隧道访问与登录，长期容量待实测。A 采集包沿用 E021，应用摘要生产者、生产存储、事件和通知仍待完成，P0–P6 正式状态不变。
+
+完整首个试用目标仍为 `0.1.0-alpha.1`；E022 源码路线生成 B 的 `0.1.0-alpha.1-test.e022`，既有双包为 `0.1.0-alpha.1-test.e021`，均仅供安装测试。B 平台包包含内部登录、接收与授权视图，A 包包含只读采集和有界上报。alpha 默认关闭 AI／动态 Code Mode，完整 v1.0 目标保留。
+
+2026-12-11 部署方向更新：用户已决定停止在 VPS 源码编译，已实现[预编译运行包](docs/releases/PREBUILT_PLATFORM_DEPLOYMENT.md)与[E024 详细操作手册](docs/releases/VPS_PREBUILT_RUNBOOK.md)。新版本在实际限额内按需使用内存，采用独立目录及最长 1 小时的放宽版现场试运行；旧 E022 门槛与归档不改写，原生容量仍待验证。
+
+- [E023 入门 VPS 实验记录](docs/acceptance/P0_SMALL_VPS_2026-12-11.md)：用户已回传原生 512 MiB 受限构建成功，峰值约 350.6 MiB；后续运行准入已拒绝（可用 571 MiB，距门槛差 197 MiB），历史 QEMU 失败分别保留。
+
+- [E022 VPS 源码构建与详细初始化手册](docs/releases/VPS_SOURCE_RUNBOOK.md)、[VPS 脚本](deploy/source/README.md)与[E022 验收记录](docs/acceptance/P0_HYBRID_BUILD_2026-12-11.md)保留为历史构建路径；本机签名归档已准备，尚未发布 GitHub Release。
 
 - [VPS 测试安装操作手册](docs/releases/VPS_TEST_RUNBOOK.md)、[构建说明](docs/p0/TEST_KIT_BUILD.md)与[E021 验收](docs/acceptance/P0_VPS_TEST_KITS_2026-12-10.md)
 
@@ -44,7 +52,7 @@
 - [cloudflare-os 源码复用与差距清单](docs/architecture/CLOUDFLARE_OS_REUSE_MAP.md)
 - [第一阶段开发及微搭AI配合计划草案](docs/plans/PHASE1_DEVELOPMENT_PLAN_DRAFT.md)
 - 目标仓库：<https://github.com/midimily/mily-os>
-- 架构必须参考的本机源码：`/Users/macstudio/Documents/MidiMily/cloudflare-os`
+- 架构参考源码位于本机同级只读目录 `../cloudflare-os`
 - 本次参考基线：`2b51c1983aec2d6cf31822b8d540130f38c9aaf3`
 
 ## 推进顺序

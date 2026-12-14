@@ -1,0 +1,1185 @@
+{
+  "format": 1,
+  "kind": "p0-prebuilt-platform-e024-acceptance",
+  "date": "2026-12-11",
+  "timezone": "Asia/Hong_Kong",
+  "status": "artifact-delivered/native-field-trial-awaiting-operator",
+  "version": "0.1.0-alpha.1-test.e024",
+  "targetVersion": "0.1.0-alpha.1",
+  "release": {
+    "releaseId": "e024-a3973327e68936685c942f8c",
+    "archive": "mily-os-platform_0.1.0-alpha.1-test.e024_linux_amd64.tar.gz",
+    "archiveSha256": "41b86a3125e809b93e86893db82d6f371a8c56bbc0b4dc48a56c78a489ca3aa9",
+    "publicKeyFingerprintSha256DER": "37b38a64f4b6767cfc8730b487ee3963b07b2a8c2effc0dda7cab27834910160",
+    "resourceProfile": "e024-small-vps-trial",
+    "directory": "artifacts/e024-prebuilt",
+    "archiveBytes": 95756903,
+    "alphaBuildId": "alpha-dev-1796994738596",
+    "status": "signed-delivered-awaiting-native-operator-trial"
+  },
+  "productionReady": false,
+  "capacityValidated": false,
+  "nativeVPSValidated": false,
+  "stageExitApproved": false,
+  "environment": {
+    "application": "Debian 12 amd64 userspace under QEMU in dedicated arm64 Colima VM",
+    "vmConfiguredMemoryGiB": 8,
+    "temporaryVMConfiguredSwapMiB": 1024,
+    "native954MiBHost": false,
+    "systemdPID1InsideApplicationContainer": false,
+    "network": "offline except controlled loopback",
+    "uid": 1000,
+    "rootFilesystem": "read-only",
+    "capabilities": "none",
+    "memoryIncludes": "QEMU runtime, application processes, controller and charged cache; not native application minimum",
+    "limits": {
+      "memoryHighMiB": 384,
+      "memoryMaxMiB": 448,
+      "memorySwapMaxMiB": 256,
+      "cpuQuotaPercent": 50,
+      "tasksMax": 128
+    },
+    "steadyObservationTargetSeconds": 60,
+    "steadyObservationIsNotTenMinuteCapacity": true,
+    "scope": "Historical strict-profile application experiments, not the new relaxed-profile acceptance"
+  },
+  "prepareHistory": [
+    {
+      "stage": "first-copy",
+      "passed": false,
+      "reason": "/lab/source creation Permission denied; fixture ownership preparation corrected",
+      "rawLog": ".local/e024-prepare-r1/prepare.log"
+    },
+    {
+      "stage": "first-prepare-execution",
+      "passed": false,
+      "exitCode": 139,
+      "oomKilled": false,
+      "reason": "Segmentation fault under QEMU; root cause not established",
+      "rawLog": ".local/e024-prepare-r1/prepare-retry.log",
+      "rawState": ".local/e024-prepare-r1/failed-container-state.json"
+    },
+    {
+      "stage": "prepare-repeat",
+      "passed": true,
+      "exitCode": 0,
+      "oomKilled": false,
+      "releaseId": "e024-b8c57ccffe501bac339d8d50",
+      "rawLog": ".local/e024-prepare-r1/prepare-r2.log",
+      "rawState": ".local/e024-prepare-r1/container-state.json"
+    },
+    {
+      "stage": "final-r3-rebuild",
+      "passed": true,
+      "exitCode": 0,
+      "oomKilled": false,
+      "releaseId": "e024-af0852516879cda7ff357194",
+      "rawLog": ".local/e024-prepare-r3/prepare.log",
+      "rawState": ".local/e024-prepare-r3/container-state.json"
+    },
+    {
+      "stage": "process-thp-r4-rebuild",
+      "passed": true,
+      "exitCode": 0,
+      "oomKilled": false,
+      "releaseId": "e024-cc3cf782cce81616b9d2fc3b",
+      "rawLog": ".local/e024-prepare-r4/prepare.log",
+      "rawState": ".local/e024-prepare-r4/container-state.json"
+    }
+  ],
+  "failedApplicationRun": {
+    "releaseId": "e024-b8c57ccffe501bac339d8d50",
+    "passed": false,
+    "image": "sha256:072739e67b333d068aca0670cec04d451c8adeb6df7b6548754d66fe3660cd38",
+    "stages": [
+      {
+        "stage": "install",
+        "passed": true,
+        "exitCode": 0,
+        "oomKilled": false,
+        "controls": {
+          "memory.high": "402653184",
+          "memory.max": "469762048",
+          "memory.swap.max": "268435456",
+          "cpu.max": "50000 100000",
+          "pids.max": "128"
+        },
+        "tests": [
+          {
+            "name": "prebuilt-package-signature-verifies-before-install",
+            "status": "passed",
+            "durationMs": 5972
+          },
+          {
+            "name": "signed-nonroot-install-and-uninitialized-diagnosis",
+            "status": "passed",
+            "durationMs": 77065
+          }
+        ],
+        "memoryPeakBytes": 404750336,
+        "memoryEvents": {
+          "low": 0,
+          "high": 434,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "swapBytesAtStageEnd": 0,
+        "swapValueIsPeak": false,
+        "sampleCount": 0
+      },
+      {
+        "stage": "initialize",
+        "passed": true,
+        "exitCode": 0,
+        "oomKilled": false,
+        "controls": {
+          "memory.high": "402653184",
+          "memory.max": "469762048",
+          "memory.swap.max": "268435456",
+          "cpu.max": "50000 100000",
+          "pids.max": "128"
+        },
+        "tests": [
+          {
+            "name": "unchanged-password-derivation-and-private-enrollment",
+            "status": "passed",
+            "durationMs": 5395
+          },
+          {
+            "name": "real-account-initialization-with-loopback-tls",
+            "status": "passed",
+            "durationMs": 84768
+          },
+          {
+            "name": "nonroot-unit-generation-without-systemd-install",
+            "status": "passed",
+            "durationMs": 34396
+          }
+        ],
+        "memoryPeakBytes": 404746240,
+        "memoryEvents": {
+          "low": 0,
+          "high": 823,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "swapBytesAtStageEnd": 4968448,
+        "swapValueIsPeak": false,
+        "sampleCount": 0
+      },
+      {
+        "stage": "serve",
+        "passed": false,
+        "exitCode": 1,
+        "oomKilled": false,
+        "controls": {
+          "memory.high": "402653184",
+          "memory.max": "469762048",
+          "memory.swap.max": "268435456",
+          "cpu.max": "50000 100000",
+          "pids.max": "128"
+        },
+        "tests": [
+          {
+            "name": "ready-identity-login-and-business-scope",
+            "status": "failed",
+            "durationMs": 49363,
+            "error": "Identity must be ready, not degraded"
+          }
+        ],
+        "memoryPeakBytes": 405192704,
+        "memoryEvents": {
+          "low": 0,
+          "high": 382,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "swapBytesAtStageEnd": 33615872,
+        "swapValueIsPeak": false,
+        "sampleCount": 0
+      }
+    ],
+    "error": "serve failed; preserve evidence, do not claim native capacity failure",
+    "cleanupErrors": [],
+    "rawResult": ".local/e024-runtime-PqXJf2/result.json"
+  },
+  "startupFix": {
+    "changed": "Start identity process before HTTPS process; preserve finite startup deadlines, safe failure reasons, monitoring degradation and child cleanup",
+    "passwordTLSAndResourceLimitsUnchanged": true,
+    "realForkBoundaryTests": 8,
+    "notNativePerformanceProof": true
+  },
+  "finalApplicationRun": {
+    "status": "not-run-for-relaxed-profile/operator-field-trial-awaiting",
+    "passed": null,
+    "reason": "User prioritizes packaged field testing and explicitly allows temporary relaxation; historical QEMU failures retained",
+    "nativeVPSValidated": false,
+    "capacityValidated": false,
+    "releaseId": "e024-a3973327e68936685c942f8c",
+    "completeQEMURerunRequiredBeforeDelivery": false
+  },
+  "systemdControllerFixture": {
+    "environment": "Ubuntu 24.04 aarch64 dedicated Colima VM",
+    "passed": true,
+    "tests": [
+      {
+        "name": "production-machine-guard-refuses-this-nontarget-VM",
+        "passed": true
+      },
+      {
+        "name": "missing-unit-state-is-complete-and-not-active",
+        "passed": true
+      },
+      {
+        "name": "real-run-args-apply-all-five-cgroup-limits",
+        "passed": true
+      },
+      {
+        "name": "active-owned-unit-cannot-be-overwritten",
+        "passed": true
+      },
+      {
+        "name": "stop-dispatch-stops-only-owned-transient-unit",
+        "passed": true
+      },
+      {
+        "name": "foreign-marker-unit-is-neither-replaced-nor-stopped",
+        "passed": true
+      }
+    ],
+    "applicationExecuted": false,
+    "nativeVPS": false,
+    "debian12Validated": false,
+    "systemdPID1": true,
+    "capacityValidated": false,
+    "stopDispatchGuardSubstitution": "Only check_machine is replaced for stop-action tests after verifying that the actual guard refuses this VM.",
+    "cleanupErrors": [],
+    "rawResult": ".local/e024-systemd-nji0px8l/result.json",
+    "helperSha256": "4f355cd83682f1530b2ee690def4a39b4d4ce5fc0d25e053bc865a968526f182",
+    "observedProcess": {
+      "executable": "/usr/bin/sleep",
+      "uids": [
+        996,
+        996,
+        996,
+        996
+      ],
+      "THP_enabled": 0
+    },
+    "fixtureIdentityCreated": false,
+    "scope": "Historical strict-profile helper; not the new relaxed-profile runtime validation"
+  },
+  "unverified": [
+    "Debian 12 amd64 native VPS full operator-helper/application flow",
+    "Native 954 MiB host startup and capacity",
+    "Full ten-minute or 24-hour capacity and latency",
+    "Boot enablement/unattended production operation",
+    "Real vite-ai production collection",
+    "GitHub release/download chain",
+    "Complete alpha release gates"
+  ],
+  "rawEvidencePolicy": "Raw logs stay in ignored .local; committed evidence omits accounts, passwords, tokens, keys and session material",
+  "secondApplicationRun": {
+    "releaseId": "e024-0f857d84c90f8d3f107d0b72",
+    "passed": false,
+    "image": "sha256:e373c50f6837a00a5fabc7566ce4169bd6e7598342648df9da579ac96b89e46b",
+    "stages": [
+      {
+        "stage": "install",
+        "passed": true,
+        "exitCode": 0,
+        "oomKilled": false,
+        "controls": {
+          "memory.high": "402653184",
+          "memory.max": "469762048",
+          "memory.swap.max": "268435456",
+          "cpu.max": "50000 100000",
+          "pids.max": "128"
+        },
+        "tests": [
+          {
+            "name": "prebuilt-package-signature-verifies-before-install",
+            "status": "passed",
+            "durationMs": 5898
+          },
+          {
+            "name": "signed-nonroot-install-and-uninitialized-diagnosis",
+            "status": "passed",
+            "durationMs": 78898
+          }
+        ],
+        "memoryPeakBytes": 404733952,
+        "memoryEvents": {
+          "low": 0,
+          "high": 447,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "swapBytesAtStageEnd": 0,
+        "swapValueIsPeak": false,
+        "sampleCount": 0
+      },
+      {
+        "stage": "initialize",
+        "passed": true,
+        "exitCode": 0,
+        "oomKilled": false,
+        "controls": {
+          "memory.high": "402653184",
+          "memory.max": "469762048",
+          "memory.swap.max": "268435456",
+          "cpu.max": "50000 100000",
+          "pids.max": "128"
+        },
+        "tests": [
+          {
+            "name": "unchanged-password-derivation-and-private-enrollment",
+            "status": "passed",
+            "durationMs": 5226
+          },
+          {
+            "name": "real-account-initialization-with-loopback-tls",
+            "status": "passed",
+            "durationMs": 81983
+          },
+          {
+            "name": "nonroot-unit-generation-without-systemd-install",
+            "status": "passed",
+            "durationMs": 33772
+          }
+        ],
+        "memoryPeakBytes": 404746240,
+        "memoryEvents": {
+          "low": 0,
+          "high": 817,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "swapBytesAtStageEnd": 5029888,
+        "swapValueIsPeak": false,
+        "sampleCount": 0
+      },
+      {
+        "stage": "serve",
+        "passed": false,
+        "exitCode": 1,
+        "oomKilled": false,
+        "controls": {
+          "memory.high": "402653184",
+          "memory.max": "469762048",
+          "memory.swap.max": "268435456",
+          "cpu.max": "50000 100000",
+          "pids.max": "128"
+        },
+        "tests": [
+          {
+            "name": "ready-identity-login-and-business-scope",
+            "status": "failed",
+            "durationMs": 67341,
+            "error": "The read operation timed out"
+          }
+        ],
+        "memoryPeakBytes": 433217536,
+        "memoryEvents": {
+          "low": 0,
+          "high": 3320,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "swapBytesAtStageEnd": 19542016,
+        "swapValueIsPeak": false,
+        "sampleCount": 1
+      }
+    ],
+    "observedReadiness": {
+      "identityAvailable": true,
+      "identityFailure": null,
+      "buildId": "alpha-dev-1796992249883"
+    },
+    "failure": "The read operation timed out",
+    "steadyObservationCompleted": false,
+    "cleanupErrors": [],
+    "rawResult": ".local/e024-runtime-vuz3nV/result.json",
+    "rawServeLog": ".local/e024-runtime-vuz3nV/memory-serve.log"
+  },
+  "deliveryChecks": {
+    "bashSnippetSyntax": {
+      "passed": true,
+      "snippets": 15,
+      "source": "operator report from root agent"
+    },
+    "staging": "Root-owned temporary staging under /var/tmp; service user copies verified package to its private input directory"
+  },
+  "environmentBlockedRun": {
+    "releaseId": "e024-af0852516879cda7ff357194",
+    "passed": false,
+    "applicationExecuted": false,
+    "stages": [],
+    "failureStage": "test-image-preparation",
+    "error": "Image chmod step exited nonzero; concurrent dedicated VM SSH and Docker metadata reads reported Input/output error",
+    "errorClassification": "test-environment failure; not application or memory failure",
+    "cleanupErrors": [],
+    "rawResult": ".local/e024-runtime-Cs01fV/result.json",
+    "operatorReportedMacAvailableDiskGiBBefore": 2.6,
+    "operatorReportedMacAvailableDiskGiBAfterDuplicateCleanup": 4.0,
+    "duplicateCleanup": {
+      "count": 5,
+      "scope": "regenerable package directories from this E024 task only",
+      "signedArchivesAndFailureLogsPreserved": true,
+      "record": ".local/e024-duplicate-cleanup.json"
+    },
+    "environmentRecovery": "Operator reports dedicated VM recovered; cleanup limited to this round prepare containers, failed builder, prepare volume and tags; old unrelated container retained",
+    "operatorReportedTrimReclaimedGiB": 2.3,
+    "operatorReportedMacAvailableDiskGiBAfterTrim": 7.3
+  },
+  "fourthApplicationRun": {
+    "releaseId": "e024-af0852516879cda7ff357194",
+    "passed": false,
+    "controller": "native VM Python outside application cgroup, network namespace only",
+    "controllerInWorkloadCgroup": false,
+    "image": "sha256:585d1db2f1e2e7c1f32a1be831e3f0a49522f94c7d1c1715f4dbcf0ec2ed0364",
+    "stages": [
+      {
+        "stage": "install",
+        "passed": true,
+        "controllerExitCode": 0,
+        "oomKilled": false,
+        "controls": {
+          "memory.high": "402653184",
+          "memory.max": "469762048",
+          "memory.swap.max": "268435456",
+          "cpu.max": "50000 100000",
+          "pids.max": "128"
+        },
+        "tests": [
+          {
+            "name": "prebuilt-package-signature-verifies-before-install",
+            "status": "passed",
+            "durationMs": 5565
+          },
+          {
+            "name": "signed-nonroot-install-and-uninitialized-diagnosis",
+            "status": "passed",
+            "durationMs": 76007
+          }
+        ],
+        "functionalAssertionsPassed": true,
+        "resourceStagePassed": true,
+        "memoryPeakBytes": 404676608,
+        "memoryEvents": {
+          "low": 0,
+          "high": 365,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "swapEvents": {
+          "high": 0,
+          "max": 0,
+          "fail": 0
+        },
+        "swapBytesAtStageEnd": 0,
+        "swapValueIsPeak": false,
+        "thpSwapoutFallback": 0
+      },
+      {
+        "stage": "initialize",
+        "passed": false,
+        "controllerExitCode": 1,
+        "oomKilled": false,
+        "controls": {
+          "memory.high": "402653184",
+          "memory.max": "469762048",
+          "memory.swap.max": "268435456",
+          "cpu.max": "50000 100000",
+          "pids.max": "128"
+        },
+        "tests": [
+          {
+            "name": "unchanged-password-derivation-and-private-enrollment",
+            "status": "passed",
+            "durationMs": 5571
+          },
+          {
+            "name": "real-account-initialization-and-repeat-refusal-preserve-state",
+            "status": "passed",
+            "durationMs": 119008
+          },
+          {
+            "name": "nonroot-unit-generation-without-systemd-install",
+            "status": "passed",
+            "durationMs": 35083
+          }
+        ],
+        "functionalAssertionsPassed": true,
+        "resourceStagePassed": false,
+        "memoryPeakBytes": 404721664,
+        "memoryEvents": {
+          "low": 0,
+          "high": 460,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "swapEvents": {
+          "high": 0,
+          "max": 0,
+          "fail": 39
+        },
+        "swapBytesAtStageEnd": 4694016,
+        "swapValueIsPeak": false,
+        "thpSwapoutFallback": 39
+      }
+    ],
+    "serveExecuted": false,
+    "reason": "Initialization functional assertions passed, but memory.swap.events.fail=39 refused the resource stage",
+    "swapFailureRootCauseEstablished": false,
+    "cleanupErrors": [],
+    "rawResult": ".local/e024-runtime-74jdnS/result.json"
+  },
+  "failedBasicCheck": {
+    "rawLog": ".local/e024-check-r4.log",
+    "passed": false,
+    "testsExecuted": 150,
+    "passedTests": 149,
+    "failedTests": 1,
+    "testFilesExecuted": 20,
+    "reason": "Node wrapper still expected 13 embedded Python tests after suite expanded to 17; wrapper count corrected then full checks rerun"
+  },
+  "processTHPRevision": {
+    "status": "retained-in-delivered-field-profile; historical strict-profile systemd fixture passed",
+    "scope": "Only workload process via Linux prctl PR_SET_THP_DISABLE=41 then PR_GET_THP_DISABLE=42 and exec; descendants inherit",
+    "wholeHostTHPModified": false,
+    "memoryOrCPUOrSwapLimitsRelaxed": false,
+    "swapFailZeroGateRetained": true,
+    "controllerConsumesSignedHelperSnippet": true,
+    "runtimeTHPEnabledZeroObservationRequired": true,
+    "pythonWrapperRemainsResident": false,
+    "finalCandidateReleaseId": "e024-a3973327e68936685c942f8c",
+    "strictRevisionSourceManifestSha256": "8cb1e2a616f4dc642fa3a0248ef5d0d139ec4e29d05df9f1c252078a81b28ba6"
+  },
+  "filesystemRecovery": {
+    "environment": "Dedicated Colima test VM only",
+    "initialReadOnlyFsckExitCode": 4,
+    "snapshotBeforeMutation": ".local/e024-vm-datadisk-before-fsck.raw",
+    "snapshotMethod": "APFS clonefile with VM stopped",
+    "offlineRepairExitCode": 1,
+    "readOnlyRecheckExitCode": 0,
+    "restoreErrors": [],
+    "rawRecord": ".local/e024-filesystem-repair.json",
+    "doesNotChangeApplicationFailureHistory": true
+  },
+  "previousDeliveryVerification": {
+    "format": 1,
+    "kind": "independent-e024-delivery-verification",
+    "date": "2026-12-11",
+    "timezone": "Asia/Hong_Kong",
+    "input": ".local/e024-signed-r3",
+    "releaseId": "e024-af0852516879cda7ff357194",
+    "version": "0.1.0-alpha.1-test.e024",
+    "passed": true,
+    "uploadFiles": [
+      "SHA256SUMS",
+      "SHA256SUMS.sig",
+      "VPS_PREBUILT_RUNBOOK.md",
+      "mily-os-platform_0.1.0-alpha.1-test.e024_linux_amd64.tar.gz",
+      "mily-os-platform_0.1.0-alpha.1-test.e024_linux_amd64.tar.gz.sig",
+      "release-index.json",
+      "test-signing-public.pem",
+      "vps.py"
+    ],
+    "uploadFileCount": 8,
+    "signedChecksumEntries": [
+      {
+        "name": "test-signing-public.pem",
+        "sha256": "04fc20fed619dbba1faf28a7208ca6b99237250fe749e69fd57763f37acebcd6"
+      },
+      {
+        "name": "release-index.json",
+        "sha256": "6ce4421301c5c1d3be9c8ead9d6af4f10b6f32657e96e19f89c020b7ba129cc7"
+      },
+      {
+        "name": "mily-os-platform_0.1.0-alpha.1-test.e024_linux_amd64.tar.gz.sig",
+        "sha256": "a3bf3819d08a3793b523ae3902336f1298064b2a9a1b7970c1ec32f4704b5d13"
+      },
+      {
+        "name": "VPS_PREBUILT_RUNBOOK.md",
+        "sha256": "aa4fb1c6c0012951d081a80e9e29433d3565315b1f0af6c240a30221cbd55ea9"
+      },
+      {
+        "name": "mily-os-platform_0.1.0-alpha.1-test.e024_linux_amd64.tar.gz",
+        "sha256": "c17a230dfb1d703c070008c5b57ad803e35cb45336487aa225271d264aaa6504"
+      },
+      {
+        "name": "vps.py",
+        "sha256": "f116e58ec761edcd61dd65005025e56d9f9bcdc92298722d781e290312d054dd"
+      }
+    ],
+    "outerSignedChecksumCount": 6,
+    "selfExcluded": [
+      "SHA256SUMS",
+      "SHA256SUMS.sig"
+    ],
+    "outerSignatureVerified": true,
+    "archive": {
+      "name": "mily-os-platform_0.1.0-alpha.1-test.e024_linux_amd64.tar.gz",
+      "bytes": 95739098,
+      "sha256": "c17a230dfb1d703c070008c5b57ad803e35cb45336487aa225271d264aaa6504",
+      "signatureVerified": true,
+      "archiveFiles": 653,
+      "archiveMatchesSignedDirectory": true,
+      "onlyRegularFilesAndDirectories": true,
+      "noBuildSDKOrBuilderTools": true,
+      "noPrivateKeysOrEnrollmentOrInstanceDatabases": true,
+      "scope": "file inventory plus private-key PEM marker scan; public SDK manifest/signature metadata is retained"
+    },
+    "publicKeyFingerprintSha256DER": "37b38a64f4b6767cfc8730b487ee3963b07b2a8c2effc0dda7cab27834910160",
+    "innerKitVerified": true,
+    "sidecarsMatchPackageAndCurrentSource": true,
+    "applicationRuntimeValidation": "Not evaluated by this delivery check; active runtime test results were not read",
+    "nativeVPSValidated": false,
+    "capacityValidated": false,
+    "rawRecord": ".local/e024-delivery-verification.json"
+  },
+  "deliveryVerification": {
+    "format": 1,
+    "kind": "independent-e024-delivery-verification",
+    "date": "2026-12-11",
+    "timezone": "Asia/Hong_Kong",
+    "input": "artifacts/e024-prebuilt",
+    "releaseId": "e024-a3973327e68936685c942f8c",
+    "version": "0.1.0-alpha.1-test.e024",
+    "passed": true,
+    "uploadFiles": [
+      "SHA256SUMS",
+      "SHA256SUMS.sig",
+      "VPS_PREBUILT_RUNBOOK.md",
+      "mily-os-platform_0.1.0-alpha.1-test.e024_linux_amd64.tar.gz",
+      "mily-os-platform_0.1.0-alpha.1-test.e024_linux_amd64.tar.gz.sig",
+      "release-index.json",
+      "test-signing-public.pem",
+      "vps.py"
+    ],
+    "uploadFileCount": 8,
+    "signedChecksumEntries": [
+      {
+        "name": "test-signing-public.pem",
+        "sha256": "04fc20fed619dbba1faf28a7208ca6b99237250fe749e69fd57763f37acebcd6"
+      },
+      {
+        "name": "release-index.json",
+        "sha256": "1e8abd2864f3ecf1168b637a13a10d1bf3a522c0f207bc0b2f54eb82af1827a4"
+      },
+      {
+        "name": "mily-os-platform_0.1.0-alpha.1-test.e024_linux_amd64.tar.gz.sig",
+        "sha256": "3f7ad1e2267133d9f4d92a2daa7a328ba91b096c751c4987674bd2a55245489e"
+      },
+      {
+        "name": "VPS_PREBUILT_RUNBOOK.md",
+        "sha256": "4124108b01fadbe864fa89e20f593a43c541ddd3206718aec8d35c8ca945f4b9"
+      },
+      {
+        "name": "mily-os-platform_0.1.0-alpha.1-test.e024_linux_amd64.tar.gz",
+        "sha256": "41b86a3125e809b93e86893db82d6f371a8c56bbc0b4dc48a56c78a489ca3aa9"
+      },
+      {
+        "name": "vps.py",
+        "sha256": "be07ab1e0a37fb34c839171453c9405d17cfe2d72c1ee417f1de58e8c21df552"
+      }
+    ],
+    "outerSignedChecksumCount": 6,
+    "selfExcluded": [
+      "SHA256SUMS",
+      "SHA256SUMS.sig"
+    ],
+    "outerSignatureVerified": true,
+    "archive": {
+      "name": "mily-os-platform_0.1.0-alpha.1-test.e024_linux_amd64.tar.gz",
+      "bytes": 95756903,
+      "sha256": "41b86a3125e809b93e86893db82d6f371a8c56bbc0b4dc48a56c78a489ca3aa9",
+      "signatureVerified": true,
+      "archiveFiles": 653,
+      "archiveMatchesSignedDirectory": true,
+      "onlyRegularFilesAndDirectories": true,
+      "noBuildSDKOrBuilderTools": true,
+      "noPrivateKeysOrEnrollmentOrInstanceDatabases": true,
+      "noPythonCache": true,
+      "helperResourceConstantsMatch": true,
+      "scope": "file inventory plus private-key PEM marker scan; public SDK manifest/signature metadata is retained"
+    },
+    "publicKeyFingerprintSha256DER": "37b38a64f4b6767cfc8730b487ee3963b07b2a8c2effc0dda7cab27834910160",
+    "innerKitVerified": true,
+    "sidecarsMatchPackageAndCurrentSource": true,
+    "sidecars": {
+      "vps.py": {
+        "source": "deploy/prebuilt/vps.py",
+        "sha256": "be07ab1e0a37fb34c839171453c9405d17cfe2d72c1ee417f1de58e8c21df552"
+      },
+      "VPS_PREBUILT_RUNBOOK.md": {
+        "source": "docs/releases/VPS_PREBUILT_RUNBOOK.md",
+        "sha256": "4124108b01fadbe864fa89e20f593a43c541ddd3206718aec8d35c8ca945f4b9"
+      }
+    },
+    "resourcePolicy": {
+      "format": 1,
+      "profile": "e024-small-vps-trial",
+      "status": "experimental-runtime-trial",
+      "capacityValidated": false,
+      "minimumHostTotalMiB": 900,
+      "minimumHostAvailableMiB": 256,
+      "minimumHostSwapFreeMiB": 256,
+      "minimumCgroupAvailableEstimateMiB": 128,
+      "memoryHighMiB": 512,
+      "memoryMaxMiB": 512,
+      "memorySwapMaxMiB": 512,
+      "cpuQuotaPercent": 100,
+      "tasksMax": 256,
+      "runtimeMaxSec": 3600,
+      "note": "User-authorized temporary relaxation for a one-hour native VPS field trial; native operation and capacity remain unverified. Startup headroom is not a reservation or a measured native minimum. No automatic restart or boot enablement."
+    },
+    "compiledReuseVerified": {
+      "sourceReleaseId": "e024-cc3cf782cce81616b9d2fc3b",
+      "appBuildId": "alpha-dev-1796994738596",
+      "reusedFiles": 632,
+      "oldSignedBytesMatch": true,
+      "applicationRebuilt": false,
+      "collectorConfigRebuilt": false,
+      "allRecordedSourcesMatchCurrent": true
+    },
+    "applicationRuntimeValidation": "Not evaluated by this delivery check; no application or Linux test was executed",
+    "nativeVPSValidated": false,
+    "capacityValidated": false,
+    "rawRecord": ".local/e024-delivery-verification-native.json"
+  },
+  "sealRefusal": {
+    "reason": "Generated __pycache__/vps.cpython-314.pyc appeared in current source inventory",
+    "signedWithUnexpectedFile": false,
+    "resolution": "Remove generated cache, seal the same unmodified candidate again",
+    "candidateModified": false
+  },
+  "previousSystemdControllerFixture": {
+    "environment": "Ubuntu 24.04 aarch64 dedicated Colima VM",
+    "passed": true,
+    "tests": [
+      {
+        "name": "production-machine-guard-refuses-this-nontarget-VM",
+        "passed": true
+      },
+      {
+        "name": "missing-unit-state-is-complete-and-not-active",
+        "passed": true
+      },
+      {
+        "name": "real-run-args-apply-all-five-cgroup-limits",
+        "passed": true
+      },
+      {
+        "name": "active-owned-unit-cannot-be-overwritten",
+        "passed": true
+      },
+      {
+        "name": "stop-dispatch-stops-only-owned-transient-unit",
+        "passed": true
+      },
+      {
+        "name": "foreign-marker-unit-is-neither-replaced-nor-stopped",
+        "passed": true
+      }
+    ],
+    "applicationExecuted": false,
+    "nativeVPS": false,
+    "debian12Validated": false,
+    "systemdPID1": true,
+    "capacityValidated": false,
+    "stopDispatchGuardSubstitution": "Only check_machine is replaced for stop-action tests after verifying that the actual guard refuses this VM.",
+    "cleanupErrors": [],
+    "rawResult": ".local/e024-systemd-1796991026801/result.json"
+  },
+  "fifthApplicationAttempt": {
+    "releaseId": "e024-cc3cf782cce81616b9d2fc3b",
+    "passed": false,
+    "applicationExecuted": false,
+    "packageSignatureCheckExecuted": false,
+    "failureStage": "process policy launcher before package command",
+    "image": "sha256:e2cefe50236665fd18c2132a1ee1e9fe9154ddb2f1a56edabc93c935ead939c6",
+    "controllerExitCode": 1,
+    "memoryPeakBytes": 30101504,
+    "memoryEvents": {
+      "low": 0,
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "oomKilled": false,
+    "cleanupErrors": [],
+    "rawResult": ".local/e024-runtime-ECpVGr/result.json",
+    "qemuPrctlProbe": {
+      "environment": "Debian 12 amd64 Python under QEMU in dedicated VM; non-root, network none, read-only, cap-drop ALL, no-new-privileges",
+      "uid": 1000,
+      "platform": "linux",
+      "set": -1,
+      "setErrno": 22,
+      "get": -1,
+      "getErrno": 22,
+      "THP_enabled": 1,
+      "applicationExecuted": false,
+      "nativeSystemdReference": ".local/e024-systemd-nji0px8l/result.json"
+    }
+  },
+  "nativePolicyLauncherProbe": {
+    "kind": "native-in-container-wrapper-to-amd64-qemu",
+    "exitCode": 0,
+    "passed": true,
+    "stdout": "{\"architecture\":\"x64\",\"uid\":1000,\"selfTHP\":\"0\",\"childTHP\":\"0\",\"childExit\":0}\n",
+    "stderr": "",
+    "nativeMounts": [
+      [
+        "/usr/bin/python3.12",
+        "/usr/bin/python3.12"
+      ],
+      [
+        "/usr/lib/python3.12",
+        "/usr/lib/python3.12"
+      ],
+      [
+        "/usr/lib/aarch64-linux-gnu",
+        "/usr/lib/aarch64-linux-gnu"
+      ],
+      [
+        "/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1",
+        "/lib/ld-linux-aarch64.so.1"
+      ]
+    ],
+    "previousProbe": "Child diagnostic regex escaping yielded unknown; this probe passes child source as a JSON string literal",
+    "rawRecord": ".local/e024-native-wrapper-probe-r2.json"
+  },
+  "sixthApplicationRun": {
+    "releaseId": "e024-cc3cf782cce81616b9d2fc3b",
+    "passed": false,
+    "image": "sha256:e2cefe50236665fd18c2132a1ee1e9fe9154ddb2f1a56edabc93c935ead939c6",
+    "applicationExecuted": true,
+    "stages": [
+      {
+        "stage": "install",
+        "passed": true,
+        "controllerExitCode": 0,
+        "tests": [
+          {
+            "name": "prebuilt-package-signature-verifies-before-install",
+            "status": "passed",
+            "durationMs": 5897
+          },
+          {
+            "name": "signed-nonroot-install-and-uninitialized-diagnosis",
+            "status": "passed",
+            "durationMs": 77413
+          }
+        ],
+        "functionalAssertionsPassed": true,
+        "resourceStagePassed": true,
+        "memoryPeakBytes": 403169280,
+        "memoryEvents": {
+          "low": 0,
+          "high": 425,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "swapEvents": {
+          "high": 0,
+          "max": 0,
+          "fail": 0
+        },
+        "swapBytesAtStageEnd": 0,
+        "swapValueIsPeak": false,
+        "thpFaultAlloc": 2,
+        "thpSwapoutFallback": 0
+      },
+      {
+        "stage": "initialize",
+        "passed": false,
+        "controllerExitCode": 1,
+        "tests": [
+          {
+            "name": "unchanged-password-derivation-and-private-enrollment",
+            "status": "passed",
+            "durationMs": 5614
+          },
+          {
+            "name": "real-account-initialization-and-repeat-refusal-preserve-state",
+            "status": "passed",
+            "durationMs": 117291
+          },
+          {
+            "name": "nonroot-unit-generation-without-systemd-install",
+            "status": "passed",
+            "durationMs": 35421
+          }
+        ],
+        "functionalAssertionsPassed": true,
+        "resourceStagePassed": false,
+        "memoryPeakBytes": 403116032,
+        "memoryEvents": {
+          "low": 0,
+          "high": 854,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "swapEvents": {
+          "high": 0,
+          "max": 0,
+          "fail": 1
+        },
+        "swapBytesAtStageEnd": 4628480,
+        "swapValueIsPeak": false,
+        "thpFaultAlloc": 2,
+        "thpSwapoutFallback": 1
+      }
+    ],
+    "serveExecuted": false,
+    "cleanupErrors": [],
+    "rawResult": ".local/e024-runtime-kiSKud/result.json",
+    "failureRootCauseEstablished": false,
+    "fixtureFinding": "QEMU sh/sleep baseline had not been started through process THP policy; finding does not retroactively pass this run"
+  },
+  "userDirection": {
+    "temporaryRelaxationAuthorized": true,
+    "priority": "Generate signed package for user-operated real VPS trial; do not block delivery on additional complete QEMU trials",
+    "agentPerformedProductionDeployment": false
+  },
+  "previousBasicChecks": {
+    "command": "pnpm check",
+    "environment": "local macOS development host",
+    "passed": true,
+    "tests": 197,
+    "passedTests": 197,
+    "failedTests": 0,
+    "nodeTestFiles": 26,
+    "embeddedPythonBoundaryTests": 17,
+    "embeddedPythonTestsAreNotAddedAgain": true,
+    "realForkStartupBoundaryTests": 8,
+    "typecheck": true,
+    "build": true,
+    "foundation": {
+      "requirements": 41,
+      "tasks": 22,
+      "acceptanceCases": 14,
+      "supplementalCases": 8
+    },
+    "rawLog": ".local/e024-check-r5.log"
+  },
+  "basicChecks": {
+    "command": "pnpm check",
+    "environment": "local macOS development host",
+    "passed": true,
+    "tests": 200,
+    "passedTests": 200,
+    "failedTests": 0,
+    "nodeTestFiles": 26,
+    "embeddedPythonBoundaryTests": 19,
+    "embeddedPythonTestsAreNotAddedAgain": true,
+    "prebuiltPackageBoundaryTests": 7,
+    "realForkStartupBoundaryTests": 8,
+    "typecheck": true,
+    "build": true,
+    "foundation": {
+      "requirements": 41,
+      "tasks": 22,
+      "acceptanceCases": 14,
+      "supplementalCases": 8
+    },
+    "rawLog": ".local/e024-check-native.log",
+    "completeApplicationRuntimeValidated": false
+  },
+  "authorizedFieldProfile": {
+    "profile": "e024-small-vps-trial",
+    "version": "0.1.0-alpha.1-test.e024",
+    "changedPolicyRequiresNewHashAndReleaseId": true,
+    "minimumHostTotalMiB": 900,
+    "minimumHostAvailableMiB": 256,
+    "minimumHostSwapFreeMiB": 256,
+    "memoryHighMiB": 512,
+    "memoryMaxMiB": 512,
+    "memorySwapMaxMiB": 512,
+    "cpuQuotaPercent": 100,
+    "tasksMax": 256,
+    "runtimeMaxSec": 3600,
+    "swapFailPolicy": "diagnostic-only; record observed/count/delta, refuse missing or decreasing counters",
+    "stillStopsOn": [
+      "OOM",
+      "host available memory below 96 MiB for three samples",
+      "memory/IO full PSI avg10 at least 20 for three samples",
+      "Swap traffic at least 64 MiB/s for three samples",
+      "missing or invalid resource evidence"
+    ],
+    "thpProcessPolicyRetained": true,
+    "automaticRestart": false,
+    "bootEnablement": false,
+    "loopbackOnly": true,
+    "capacityValidated": false,
+    "completeLocalApplicationRuntimeValidated": false,
+    "nativeVPSValidated": false,
+    "minimumCgroupAvailableEstimateMiB": 128
+  },
+  "seventhApplicationRun": {
+    "releaseId": "e024-cc3cf782cce81616b9d2fc3b",
+    "passed": false,
+    "image": "sha256:e2cefe50236665fd18c2132a1ee1e9fe9154ddb2f1a56edabc93c935ead939c6",
+    "stages": [
+      {
+        "stage": "install",
+        "passed": true,
+        "controllerExitCode": 0,
+        "tests": [
+          {
+            "name": "prebuilt-package-signature-verifies-before-install",
+            "status": "passed",
+            "durationMs": 5939
+          },
+          {
+            "name": "signed-nonroot-install-and-uninitialized-diagnosis",
+            "status": "passed",
+            "durationMs": 76304
+          }
+        ],
+        "memoryPeakBytes": 403226624,
+        "memoryEvents": {
+          "low": 0,
+          "high": 418,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "swapEvents": {
+          "high": 0,
+          "max": 0,
+          "fail": 0
+        },
+        "swapBytesAtStageEnd": 0,
+        "swapValueIsPeak": false
+      },
+      {
+        "stage": "initialize",
+        "passed": true,
+        "controllerExitCode": 0,
+        "tests": [
+          {
+            "name": "unchanged-password-derivation-and-private-enrollment",
+            "status": "passed",
+            "durationMs": 5395
+          },
+          {
+            "name": "real-account-initialization-and-repeat-refusal-preserve-state",
+            "status": "passed",
+            "durationMs": 118124
+          },
+          {
+            "name": "nonroot-unit-generation-without-systemd-install",
+            "status": "passed",
+            "durationMs": 34986
+          }
+        ],
+        "memoryPeakBytes": 403251200,
+        "memoryEvents": {
+          "low": 0,
+          "high": 879,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "swapEvents": {
+          "high": 0,
+          "max": 0,
+          "fail": 0
+        },
+        "swapBytesAtStageEnd": 3538944,
+        "swapValueIsPeak": false
+      },
+      {
+        "stage": "serve",
+        "passed": false,
+        "controllerExitCode": 1,
+        "tests": [
+          {
+            "name": "ready-identity-login-and-business-scope",
+            "status": "failed",
+            "error": "Invalid namespace PID marker",
+            "durationMs": 62
+          }
+        ],
+        "memoryPeakBytes": 7573504,
+        "memoryEvents": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "swapEvents": {
+          "high": 0,
+          "max": 0,
+          "fail": 0
+        },
+        "swapBytesAtStageEnd": 0,
+        "swapValueIsPeak": false
+      }
+    ],
+    "failure": "Invalid namespace PID marker in serve fixture; no completed application serve verification",
+    "cleanupErrors": [],
+    "rawResult": ".local/e024-runtime-8DXniY/result.json",
+    "historicalStrictProfile": true
+  },
+  "finalBuild": {
+    "applicationRebuilt": false,
+    "collectorConfigRebuilt": false,
+    "applicationSourceUnchanged": true,
+    "host": {
+      "platform": "darwin",
+      "arch": "arm64",
+      "node": "v22.22.3"
+    },
+    "reuse": {
+      "releaseId": "e024-cc3cf782cce81616b9d2fc3b",
+      "checksumManifestSha256": "6b4f2898c697ad1da7282e77e4c097cf02b0a962fc39a4166393fc6e0cbf0347",
+      "checksumSignatureSha256": "f4a9cc4d1506d31a0e5c67154d0b1aff567da6f4c5c2cf6c8a74316695a61971",
+      "publisherFingerprintSha256DER": "37b38a64f4b6767cfc8730b487ee3963b07b2a8c2effc0dda7cab27834910160",
+      "appBuildId": "alpha-dev-1796994738596",
+      "priorProvenanceSha256": "9b17c97e329833ac0a9cb68e68e5e5fce50d92317b4f3ed856f3f17098380041"
+    },
+    "reusedFilesAuthenticatedIndividually": true,
+    "fixedSDKAuthenticated": true,
+    "sourceManifest": "Final provenance.source.sourceHashes plus prior signed provenance; no new complete Linux build implied"
+  },
+  "environmentCleanup": {
+    "runningContainers": 0,
+    "temporarySwapRemoved": true,
+    "remainingSwap": "Filename\t\t\t\tType\t\tSize\t\tUsed\t\tPriority\n",
+    "preservedContainers": "hardcore_bouman Exited (1) 26 hours ago\n",
+    "rawRecord": ".local/e024-environment-cleanup.json",
+    "vmStopped": true,
+    "vmStoppedAtLocal": "2026-12-11 21:36 Asia/Hong_Kong",
+    "vmStopEvidence": "Operator-confirmed dedicated Colima stop success"
+  }
+}

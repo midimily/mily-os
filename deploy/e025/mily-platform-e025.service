@@ -1,0 +1,44 @@
+[Unit]
+Description=Mily OS E025 domain HTTPS monitor
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=3
+
+[Service]
+Type=exec
+User=mily-platform
+Group=mily-platform
+WorkingDirectory=/srv/mily-platform-e025/instance
+ExecStart=/usr/bin/python3 -I -B /opt/mily-os/e025/launch.py
+Restart=on-failure
+RestartSec=15
+TimeoutStopSec=25
+KillMode=mixed
+OOMPolicy=stop
+MemoryAccounting=yes
+MemoryHigh=512M
+MemoryMax=512M
+MemorySwapMax=512M
+CPUQuota=100%
+TasksMax=256
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+InaccessiblePaths=-/srv/mily-platform-e024
+ReadWritePaths=/srv/mily-platform-e025/instance
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

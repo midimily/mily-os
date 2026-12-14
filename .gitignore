@@ -10,3 +10,5 @@ coverage/
 artifacts/
 *.log
 *.tsbuildinfo
+__pycache__/
+*.pyc

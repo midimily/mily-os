@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "id": "e022-sdk-1",
+  "arch": "amd64",
+  "debian": "12",
+  "repository": "midimily/mily-os",
+  "tag": "platform-sdk-e022-1",
+  "asset": "mily-platform-sdk_e022-1_linux_amd64.tar.gz",
+  "sha256": "5ad2f94b3835d337b603eea563436e8034b8afc14043667cf60d1884609b897b",
+  "manifestSha256": "0b0ee21fc39575752b61da91d99a73a8a1ba2a93e11ca1b6b803efe99af01419",
+  "publicKeyFingerprintSha256DER": "37b38a64f4b6767cfc8730b487ee3963b07b2a8c2effc0dda7cab27834910160"
+}

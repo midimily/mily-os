@@ -1,0 +1,19 @@
+[Unit]
+Description=Validate and synchronize renewed TLS material for Mily OS E025
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B /opt/mily-os/e025/certificates.py sync
+TimeoutStartSec=90
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/etc/mily-os/e025-tls
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX

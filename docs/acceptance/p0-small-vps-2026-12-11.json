@@ -1,0 +1,1061 @@
+{
+  "format": 1,
+  "engineeringSlice": "E023",
+  "date": "2026-12-11",
+  "timezone": "Asia/Hong_Kong",
+  "applicationVersion": "0.1.0-alpha.1-test.e022",
+  "purpose": "experimental build diagnosis, not runtime release approval",
+  "productionReady": false,
+  "capacityValidated": false,
+  "nativeVPSConnected": false,
+  "sourceCommitted": false,
+  "publishedToGitHub": false,
+  "userReportedHost": {
+    "os": "debian12",
+    "arch": "amd64",
+    "cpu": 1,
+    "memoryTotalMiB": 954,
+    "memoryAvailableMiB": 562,
+    "previousMemoryAvailableMiB": 574,
+    "swapTotalMiB": 2399,
+    "swapUsedMiB": 171,
+    "swapFreeMiB": 2228,
+    "previousFreeDiskMiB": 14598,
+    "systemdPID1": true,
+    "source": "user supplied command output; not remotely verified"
+  },
+  "source": {
+    "baseRevision": "ca1ef1c9d143856680ae839902bb506c055bf32f",
+    "kind": "working-tree-snapshot",
+    "dirty": true,
+    "testedSourceManifestSha256": "0f80204c967624fb99f5b6a21d163c6c7196e3972f544ab4ac8fef2d3eafb665",
+    "testedArchiveSha256": "ea39bdd565616c962dafbecf82bdd02456cc5084b50d14a67dc0b66c21631976"
+  },
+  "sdk": {
+    "format": 1,
+    "id": "e022-sdk-1",
+    "arch": "amd64",
+    "debian": "12",
+    "repository": "midimily/mily-os",
+    "tag": "platform-sdk-e022-1",
+    "asset": "mily-platform-sdk_e022-1_linux_amd64.tar.gz",
+    "sha256": "5ad2f94b3835d337b603eea563436e8034b8afc14043667cf60d1884609b897b",
+    "manifestSha256": "0b0ee21fc39575752b61da91d99a73a8a1ba2a93e11ca1b6b803efe99af01419",
+    "publicKeyFingerprintSha256DER": "37b38a64f4b6767cfc8730b487ee3963b07b2a8c2effc0dda7cab27834910160"
+  },
+  "resourcePolicy": {
+    "format": 2,
+    "profile": "e022-small-vps",
+    "status": "experimental-admission",
+    "capacityValidated": false,
+    "phases": {
+      "build": {
+        "status": "experimental-admission",
+        "capacityValidated": false,
+        "minimumHostTotalMiB": 900,
+        "minimumHostAvailableMiB": 512,
+        "minimumCgroupLimitMiB": 512,
+        "minimumCgroupAvailableEstimateMiB": 320
+      },
+      "runtime": {
+        "status": "experimental-admission",
+        "capacityValidated": false,
+        "minimumHostTotalMiB": 900,
+        "minimumHostAvailableMiB": 768,
+        "minimumCgroupLimitMiB": 768,
+        "minimumCgroupAvailableEstimateMiB": 512,
+        "serviceMemoryMaxMiB": 768
+      }
+    },
+    "note": "Admission checks only; reclaimable cache is an estimate, visible cgroup ancestors may omit limits outside the namespace, and native VPS capacity remains unverified."
+  },
+  "conclusion": {
+    "currentHostBuildAdmission": "host snapshot meets limits; live cgroup check and successful build still required",
+    "currentHostRuntimeAdmission": false,
+    "runtimeHostAvailableShortfallMiB": 206,
+    "absoluteNativeMinimumRAM": "not established",
+    "segfaultRootCause": "not established; not counted as OOM"
+  },
+  "localChecks": {
+    "environment": "macOS arm64 Node22.22.3 pnpm10.30.1",
+    "passedTests": 172,
+    "failedTests": 0,
+    "upstreamCheck": "fixed SHA and 15 files clean",
+    "strictReadinessExitCode": 2,
+    "linuxInitializationFailureCasesPassed": 6
+  },
+  "experimentEnvironment": {
+    "os": "Debian12 amd64 user space",
+    "execution": "QEMU on arm64 Colima VM",
+    "native": false,
+    "systemdPID1": false,
+    "memorySuite": {
+      "cpu": 1,
+      "network": "none",
+      "readOnlyRoot": true,
+      "nonRoot": true,
+      "extraSwapMiB": 0,
+      "pidsLimit": 256
+    },
+    "fullRegression": {
+      "cpu": 2,
+      "memoryMiB": 2048,
+      "extraSwapMiB": 0
+    }
+  },
+  "experiments": [
+    {
+      "experiment": "initial-preflight-controller-residency",
+      "rawEvidenceDirectory": "e023-memory-mNqAuK",
+      "rawResultSha256": "be5c99022f5a7dd94d0ff9283fb86a0da38d0fad69c4afe7831a50cb027aca4e",
+      "kind": "platform-memory-stages",
+      "passed": false,
+      "buildOrInitialBudgetMiB": 512,
+      "runtimeBudgetMiB": 512,
+      "cpu": 1,
+      "swapMiB": 0,
+      "stages": [
+        {
+          "name": "build",
+          "passed": false,
+          "exitCode": 1,
+          "nestedBuildExitCode": null,
+          "oomKilled": false,
+          "memoryMaxBytes": 536870912,
+          "memoryPeakBytes": 536870912,
+          "memorySwapMaxBytes": 0,
+          "memoryEvents": {
+            "low": 0,
+            "high": 0,
+            "max": 2745,
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0
+          },
+          "metricsErrors": {},
+          "passedChecks": 0,
+          "checks": [],
+          "requiredBudgetMiB": 512
+        }
+      ]
+    },
+    {
+      "experiment": "typecheck-oom",
+      "rawEvidenceDirectory": "e023-memory-cJHgxI",
+      "rawResultSha256": "c3e11678284e169396c84e7edcde0e1ed6da89f52dbfdb619089fd9461d2ce4f",
+      "kind": "platform-memory-stages",
+      "passed": false,
+      "buildOrInitialBudgetMiB": 512,
+      "runtimeBudgetMiB": 512,
+      "cpu": 1,
+      "swapMiB": 0,
+      "stages": [
+        {
+          "name": "build",
+          "passed": false,
+          "exitCode": 1,
+          "nestedBuildExitCode": 1,
+          "oomKilled": true,
+          "memoryMaxBytes": 536870912,
+          "memoryPeakBytes": 536875008,
+          "memorySwapMaxBytes": 0,
+          "memoryEvents": {
+            "low": 0,
+            "high": 0,
+            "max": 264361,
+            "oom": 1,
+            "oom_kill": 1,
+            "oom_group_kill": 0
+          },
+          "metricsErrors": {},
+          "passedChecks": 0,
+          "checks": [],
+          "requiredBudgetMiB": 512
+        }
+      ]
+    },
+    {
+      "experiment": "test-oom-640",
+      "rawEvidenceDirectory": "e023-memory-Q6bOh4",
+      "rawResultSha256": "01f71323c6b93e1944fc806850e0e4a84e579731ddc2dde1a6b4be0f68e2968a",
+      "kind": "platform-memory-stages",
+      "passed": false,
+      "buildOrInitialBudgetMiB": 640,
+      "runtimeBudgetMiB": 640,
+      "cpu": 1,
+      "swapMiB": 0,
+      "stages": [
+        {
+          "name": "build",
+          "passed": false,
+          "exitCode": 1,
+          "nestedBuildExitCode": 1,
+          "oomKilled": true,
+          "memoryMaxBytes": 671088640,
+          "memoryPeakBytes": 671088640,
+          "memorySwapMaxBytes": 0,
+          "memoryEvents": {
+            "low": 0,
+            "high": 0,
+            "max": 1352,
+            "oom": 1,
+            "oom_kill": 1,
+            "oom_group_kill": 0
+          },
+          "metricsErrors": {},
+          "passedChecks": 0,
+          "checks": [],
+          "requiredBudgetMiB": 640
+        }
+      ]
+    },
+    {
+      "experiment": "158-build-pass-install-admission-refused",
+      "rawEvidenceDirectory": "e023-memory-sNd4I0",
+      "rawResultSha256": "4cee6ff679bc62a6845d270dd4f31c75a92d012e464367de86ae69774a89ed13",
+      "kind": "platform-memory-stages",
+      "passed": false,
+      "buildOrInitialBudgetMiB": 512,
+      "runtimeBudgetMiB": 512,
+      "cpu": 1,
+      "swapMiB": 0,
+      "stages": [
+        {
+          "name": "build",
+          "passed": true,
+          "exitCode": 0,
+          "nestedBuildExitCode": 0,
+          "oomKilled": false,
+          "memoryMaxBytes": 536870912,
+          "memoryPeakBytes": 536870912,
+          "memorySwapMaxBytes": 0,
+          "memoryEvents": {
+            "low": 0,
+            "high": 0,
+            "max": 7922,
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0
+          },
+          "metricsErrors": {},
+          "passedChecks": 0,
+          "checks": [],
+          "requiredBudgetMiB": 512
+        },
+        {
+          "name": "install",
+          "passed": false,
+          "exitCode": 1,
+          "nestedBuildExitCode": null,
+          "oomKilled": false,
+          "memoryMaxBytes": 536870912,
+          "memoryPeakBytes": 536870912,
+          "memorySwapMaxBytes": 0,
+          "memoryEvents": {
+            "low": 0,
+            "high": 0,
+            "max": 978,
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0
+          },
+          "metricsErrors": {},
+          "passedChecks": 1,
+          "checks": [
+            {
+              "name": "local-key-seals-real-source-built-candidate",
+              "status": "passed",
+              "durationMs": 31280
+            },
+            {
+              "name": "signed-nonroot-install-and-uninitialized-diagnosis",
+              "status": "failed",
+              "durationMs": 18710
+            }
+          ],
+          "requiredBudgetMiB": 512
+        }
+      ]
+    },
+    {
+      "experiment": "158-repeat-oom",
+      "rawEvidenceDirectory": "e023-memory-mMwLfe",
+      "rawResultSha256": "57a714021fadb3813b3acadee31c02d32a1654d2d1187bb5af69cd87e1c6921a",
+      "kind": "platform-memory-stages",
+      "passed": false,
+      "buildOrInitialBudgetMiB": 512,
+      "runtimeBudgetMiB": 512,
+      "cpu": 1,
+      "swapMiB": 0,
+      "stages": [
+        {
+          "name": "build",
+          "passed": false,
+          "exitCode": 1,
+          "nestedBuildExitCode": 1,
+          "oomKilled": true,
+          "memoryMaxBytes": 536870912,
+          "memoryPeakBytes": 536870912,
+          "memorySwapMaxBytes": 0,
+          "memoryEvents": {
+            "low": 0,
+            "high": 0,
+            "max": 5907,
+            "oom": 1,
+            "oom_kill": 1,
+            "oom_group_kill": 0
+          },
+          "metricsErrors": {},
+          "passedChecks": 0,
+          "checks": [],
+          "requiredBudgetMiB": 512
+        }
+      ]
+    },
+    {
+      "experiment": "160-build-pass-install-admission-refused",
+      "rawEvidenceDirectory": "e023-memory-FgmtfU",
+      "rawResultSha256": "c0ea8856e0550c2b5b54136527287caed2e8f72b3fea6100551fd6c912f65aa6",
+      "kind": "platform-memory-stages",
+      "passed": false,
+      "buildOrInitialBudgetMiB": 512,
+      "runtimeBudgetMiB": 512,
+      "cpu": 1,
+      "swapMiB": 0,
+      "stages": [
+        {
+          "name": "build",
+          "passed": true,
+          "exitCode": 0,
+          "nestedBuildExitCode": 0,
+          "oomKilled": false,
+          "memoryMaxBytes": 536870912,
+          "memoryPeakBytes": 536875008,
+          "memorySwapMaxBytes": 0,
+          "memoryEvents": {
+            "low": 0,
+            "high": 0,
+            "max": 6295,
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0
+          },
+          "metricsErrors": {},
+          "passedChecks": 0,
+          "checks": [],
+          "requiredBudgetMiB": 512
+        },
+        {
+          "name": "install",
+          "passed": false,
+          "exitCode": 1,
+          "nestedBuildExitCode": null,
+          "oomKilled": false,
+          "memoryMaxBytes": 536870912,
+          "memoryPeakBytes": 464773120,
+          "memorySwapMaxBytes": 0,
+          "memoryEvents": {
+            "low": 0,
+            "high": 0,
+            "max": 0,
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0
+          },
+          "metricsErrors": {},
+          "passedChecks": 1,
+          "checks": [
+            {
+              "name": "local-key-seals-real-source-built-candidate",
+              "status": "passed",
+              "durationMs": 32792
+            },
+            {
+              "name": "signed-nonroot-install-and-uninitialized-diagnosis",
+              "status": "failed",
+              "durationMs": 19026
+            }
+          ],
+          "requiredBudgetMiB": 512
+        }
+      ]
+    },
+    {
+      "experiment": "160-repeat-segfault-no-oom",
+      "rawEvidenceDirectory": "e023-memory-I3RILF",
+      "rawResultSha256": "7075258120e34703d6501657eb34706315b62522d2bc38d60029316f6000c650",
+      "kind": "platform-memory-build-repeat",
+      "passed": false,
+      "buildOrInitialBudgetMiB": 512,
+      "runtimeBudgetMiB": 512,
+      "cpu": 1,
+      "swapMiB": 0,
+      "stages": [
+        {
+          "name": "build",
+          "passed": false,
+          "exitCode": 1,
+          "nestedBuildExitCode": 139,
+          "oomKilled": false,
+          "memoryMaxBytes": 536870912,
+          "memoryPeakBytes": 536875008,
+          "memorySwapMaxBytes": 0,
+          "memoryEvents": {
+            "low": 0,
+            "high": 0,
+            "max": 2011,
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0
+          },
+          "metricsErrors": {},
+          "passedChecks": 0,
+          "checks": [],
+          "requiredBudgetMiB": 512
+        }
+      ]
+    },
+    {
+      "experiment": "derived-candidate-init-oom-512",
+      "rawEvidenceDirectory": "e023-memory-uyAN0Y",
+      "rawResultSha256": "ed71bb091b67c265daf74b6b68c869015d68268d40796c02061c6f7efd027caf",
+      "kind": "platform-memory-runtime-only",
+      "passed": false,
+      "buildOrInitialBudgetMiB": 512,
+      "runtimeBudgetMiB": 512,
+      "cpu": 1,
+      "swapMiB": 0,
+      "stages": [
+        {
+          "name": "install",
+          "passed": true,
+          "exitCode": 0,
+          "nestedBuildExitCode": null,
+          "oomKilled": false,
+          "memoryMaxBytes": 536870912,
+          "memoryPeakBytes": 536875008,
+          "memorySwapMaxBytes": 0,
+          "memoryEvents": {
+            "low": 0,
+            "high": 0,
+            "max": 2099,
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0
+          },
+          "metricsErrors": {},
+          "passedChecks": 2,
+          "checks": [
+            {
+              "name": "local-key-seals-real-source-built-candidate",
+              "status": "passed",
+              "durationMs": 31633
+            },
+            {
+              "name": "signed-nonroot-install-and-uninitialized-diagnosis",
+              "status": "passed",
+              "durationMs": 36109
+            }
+          ],
+          "requiredBudgetMiB": 512
+        },
+        {
+          "name": "initialize",
+          "passed": false,
+          "exitCode": 1,
+          "nestedBuildExitCode": null,
+          "oomKilled": true,
+          "memoryMaxBytes": 536870912,
+          "memoryPeakBytes": 536870912,
+          "memorySwapMaxBytes": 0,
+          "memoryEvents": {
+            "low": 0,
+            "high": 0,
+            "max": 57,
+            "oom": 1,
+            "oom_kill": 1,
+            "oom_group_kill": 0
+          },
+          "metricsErrors": {},
+          "passedChecks": 1,
+          "checks": [
+            {
+              "name": "unchanged-password-derivation-and-private-enrollment",
+              "status": "passed",
+              "durationMs": 2504
+            },
+            {
+              "name": "real-account-initialization-with-loopback-tls",
+              "status": "failed",
+              "durationMs": 20686
+            }
+          ],
+          "requiredBudgetMiB": 512
+        }
+      ]
+    },
+    {
+      "experiment": "derived-candidate-init-oom-640",
+      "rawEvidenceDirectory": "e023-memory-h3ZiaK",
+      "rawResultSha256": "5c479aa772487def111da994f9bcee1123160dfc8167a83c5188abeb20b543a4",
+      "kind": "platform-memory-runtime-only",
+      "passed": false,
+      "buildOrInitialBudgetMiB": 640,
+      "runtimeBudgetMiB": 640,
+      "cpu": 1,
+      "swapMiB": 0,
+      "stages": [
+        {
+          "name": "install",
+          "passed": true,
+          "exitCode": 0,
+          "nestedBuildExitCode": null,
+          "oomKilled": false,
+          "memoryMaxBytes": 671088640,
+          "memoryPeakBytes": 671092736,
+          "memorySwapMaxBytes": 0,
+          "memoryEvents": {
+            "low": 0,
+            "high": 0,
+            "max": 757,
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0
+          },
+          "metricsErrors": {},
+          "passedChecks": 2,
+          "checks": [
+            {
+              "name": "local-key-seals-real-source-built-candidate",
+              "status": "passed",
+              "durationMs": 31124
+            },
+            {
+              "name": "signed-nonroot-install-and-uninitialized-diagnosis",
+              "status": "passed",
+              "durationMs": 35677
+            }
+          ],
+          "requiredBudgetMiB": 640
+        },
+        {
+          "name": "initialize",
+          "passed": false,
+          "exitCode": 1,
+          "nestedBuildExitCode": null,
+          "oomKilled": true,
+          "memoryMaxBytes": 671088640,
+          "memoryPeakBytes": 671088640,
+          "memorySwapMaxBytes": 0,
+          "memoryEvents": {
+            "low": 0,
+            "high": 0,
+            "max": 336,
+            "oom": 2,
+            "oom_kill": 2,
+            "oom_group_kill": 0
+          },
+          "metricsErrors": {},
+          "passedChecks": 1,
+          "checks": [
+            {
+              "name": "unchanged-password-derivation-and-private-enrollment",
+              "status": "passed",
+              "durationMs": 2481
+            },
+            {
+              "name": "real-account-initialization-with-loopback-tls",
+              "status": "failed",
+              "durationMs": 22717
+            }
+          ],
+          "requiredBudgetMiB": 640
+        }
+      ]
+    },
+    {
+      "experiment": "derived-candidate-runtime-pass-900",
+      "rawEvidenceDirectory": "e023-memory-B1EhK8",
+      "rawResultSha256": "80385a4e2acacdd26596a365c4cf8223c53ed83d4ca3e279848f473ab53441b4",
+      "kind": "platform-memory-runtime-only",
+      "passed": true,
+      "buildOrInitialBudgetMiB": 900,
+      "runtimeBudgetMiB": 900,
+      "cpu": 1,
+      "swapMiB": 0,
+      "stages": [
+        {
+          "name": "install",
+          "passed": true,
+          "exitCode": 0,
+          "nestedBuildExitCode": null,
+          "oomKilled": false,
+          "memoryMaxBytes": 943718400,
+          "memoryPeakBytes": 767762432,
+          "memorySwapMaxBytes": 0,
+          "memoryEvents": {
+            "low": 0,
+            "high": 0,
+            "max": 0,
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0
+          },
+          "metricsErrors": {},
+          "passedChecks": 2,
+          "checks": [
+            {
+              "name": "local-key-seals-real-source-built-candidate",
+              "status": "passed",
+              "durationMs": 31117
+            },
+            {
+              "name": "signed-nonroot-install-and-uninitialized-diagnosis",
+              "status": "passed",
+              "durationMs": 36007
+            }
+          ],
+          "requiredBudgetMiB": 900
+        },
+        {
+          "name": "initialize",
+          "passed": true,
+          "exitCode": 0,
+          "nestedBuildExitCode": null,
+          "oomKilled": false,
+          "memoryMaxBytes": 943718400,
+          "memoryPeakBytes": 710967296,
+          "memorySwapMaxBytes": 0,
+          "memoryEvents": {
+            "low": 0,
+            "high": 0,
+            "max": 0,
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0
+          },
+          "metricsErrors": {},
+          "passedChecks": 3,
+          "checks": [
+            {
+              "name": "unchanged-password-derivation-and-private-enrollment",
+              "status": "passed",
+              "durationMs": 2519
+            },
+            {
+              "name": "real-account-initialization-with-loopback-tls",
+              "status": "passed",
+              "durationMs": 38953
+            },
+            {
+              "name": "nonroot-unit-generation-without-systemd-install",
+              "status": "passed",
+              "durationMs": 16244
+            }
+          ],
+          "requiredBudgetMiB": 900
+        },
+        {
+          "name": "serve",
+          "passed": true,
+          "exitCode": 0,
+          "nestedBuildExitCode": null,
+          "oomKilled": false,
+          "memoryMaxBytes": 943718400,
+          "memoryPeakBytes": 736178176,
+          "memorySwapMaxBytes": 0,
+          "memoryEvents": {
+            "low": 0,
+            "high": 0,
+            "max": 0,
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0
+          },
+          "metricsErrors": {},
+          "passedChecks": 4,
+          "checks": [
+            {
+              "name": "ready-identity-login-and-business-scope",
+              "status": "passed",
+              "durationMs": 23697
+            },
+            {
+              "name": "sixty-second-sampled-service-and-session-stability",
+              "status": "passed",
+              "durationMs": 61036
+            },
+            {
+              "name": "graceful-stop-reaps-service-descendants",
+              "status": "passed",
+              "durationMs": 384
+            },
+            {
+              "name": "same-instance-restart-preserves-existing-session-and-scope",
+              "status": "passed",
+              "durationMs": 22929
+            }
+          ],
+          "requiredBudgetMiB": 900
+        }
+      ]
+    },
+    {
+      "experiment": "test8-build-segfault-no-oom",
+      "rawEvidenceDirectory": "e023-memory-7PqzEL",
+      "rawResultSha256": "c5505fc5b1b01c843c42564ddfada5d986bee0a2416857fdf973ca3f12851c02",
+      "kind": "platform-memory-stages",
+      "passed": false,
+      "buildOrInitialBudgetMiB": 512,
+      "runtimeBudgetMiB": 768,
+      "cpu": 1,
+      "swapMiB": 0,
+      "stages": [
+        {
+          "name": "build",
+          "passed": false,
+          "exitCode": 1,
+          "nestedBuildExitCode": 139,
+          "oomKilled": false,
+          "memoryMaxBytes": 536870912,
+          "memoryPeakBytes": 536875008,
+          "memorySwapMaxBytes": 0,
+          "memoryEvents": {
+            "low": 0,
+            "high": 0,
+            "max": 3226,
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0
+          },
+          "metricsErrors": {},
+          "passedChecks": 0,
+          "checks": [],
+          "requiredBudgetMiB": 512
+        }
+      ]
+    },
+    {
+      "experiment": "test8-repeat-segfault-no-oom",
+      "rawEvidenceDirectory": "e023-memory-ECmRFi",
+      "rawResultSha256": "05a90b10015122507ef3bc93186278d5ea3bfa3601802d68d6c0627e5c581208",
+      "kind": "platform-memory-stages",
+      "passed": false,
+      "buildOrInitialBudgetMiB": 512,
+      "runtimeBudgetMiB": 768,
+      "cpu": 1,
+      "swapMiB": 0,
+      "stages": [
+        {
+          "name": "build",
+          "passed": false,
+          "exitCode": 1,
+          "nestedBuildExitCode": 139,
+          "oomKilled": false,
+          "memoryMaxBytes": 536870912,
+          "memoryPeakBytes": 536875008,
+          "memorySwapMaxBytes": 0,
+          "memoryEvents": {
+            "low": 0,
+            "high": 0,
+            "max": 3157,
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0
+          },
+          "metricsErrors": {},
+          "passedChecks": 0,
+          "checks": [],
+          "requiredBudgetMiB": 512
+        }
+      ]
+    },
+    {
+      "experiment": "test8-from-2g-build-runtime-only-768",
+      "rawEvidenceDirectory": "e023-memory-GT8gDb",
+      "rawResultSha256": "6d9a8aa36de82051df3aa0d832b62a37ea926fd84b0a5850e960198537fd24b4",
+      "kind": "platform-memory-runtime-only",
+      "passed": true,
+      "buildOrInitialBudgetMiB": 768,
+      "runtimeBudgetMiB": 768,
+      "cpu": 1,
+      "swapMiB": 0,
+      "stages": [
+        {
+          "name": "install",
+          "passed": true,
+          "exitCode": 0,
+          "nestedBuildExitCode": null,
+          "oomKilled": false,
+          "memoryMaxBytes": 805306368,
+          "memoryPeakBytes": 768065536,
+          "memorySwapMaxBytes": 0,
+          "memoryEvents": {
+            "low": 0,
+            "high": 0,
+            "max": 0,
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0
+          },
+          "metricsErrors": {},
+          "passedChecks": 2,
+          "checks": [
+            {
+              "name": "local-key-seals-real-source-built-candidate",
+              "status": "passed",
+              "durationMs": 31456
+            },
+            {
+              "name": "signed-nonroot-install-and-uninitialized-diagnosis",
+              "status": "passed",
+              "durationMs": 36266
+            }
+          ],
+          "requiredBudgetMiB": 768
+        },
+        {
+          "name": "initialize",
+          "passed": true,
+          "exitCode": 0,
+          "nestedBuildExitCode": null,
+          "oomKilled": false,
+          "memoryMaxBytes": 805306368,
+          "memoryPeakBytes": 627572736,
+          "memorySwapMaxBytes": 0,
+          "memoryEvents": {
+            "low": 0,
+            "high": 0,
+            "max": 0,
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0
+          },
+          "metricsErrors": {},
+          "passedChecks": 3,
+          "checks": [
+            {
+              "name": "unchanged-password-derivation-and-private-enrollment",
+              "status": "passed",
+              "durationMs": 2584
+            },
+            {
+              "name": "real-account-initialization-with-loopback-tls",
+              "status": "passed",
+              "durationMs": 42655
+            },
+            {
+              "name": "nonroot-unit-generation-without-systemd-install",
+              "status": "passed",
+              "durationMs": 16566
+            }
+          ],
+          "requiredBudgetMiB": 768
+        },
+        {
+          "name": "serve",
+          "passed": true,
+          "exitCode": 0,
+          "nestedBuildExitCode": null,
+          "oomKilled": false,
+          "memoryMaxBytes": 805306368,
+          "memoryPeakBytes": 735346688,
+          "memorySwapMaxBytes": 0,
+          "memoryEvents": {
+            "low": 0,
+            "high": 0,
+            "max": 0,
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0
+          },
+          "metricsErrors": {},
+          "passedChecks": 4,
+          "checks": [
+            {
+              "name": "ready-identity-login-and-business-scope",
+              "status": "passed",
+              "durationMs": 24015
+            },
+            {
+              "name": "sixty-second-sampled-service-and-session-stability",
+              "status": "passed",
+              "durationMs": 60967
+            },
+            {
+              "name": "graceful-stop-reaps-service-descendants",
+              "status": "passed",
+              "durationMs": 378
+            },
+            {
+              "name": "same-instance-restart-preserves-existing-session-and-scope",
+              "status": "passed",
+              "durationMs": 22884
+            }
+          ],
+          "requiredBudgetMiB": 768
+        }
+      ]
+    }
+  ],
+  "fullRegressions": [
+    {
+      "rawEvidenceDirectory": "e022-integration-dsABR0",
+      "rawResultSha256": "29ba611956818256d70980e650d3726b169fb4b6e737dc4d47228f2840ae2f48",
+      "passed": false,
+      "state": {
+        "exitCode": 1,
+        "oomKilled": false,
+        "memoryBytes": 2147483648
+      },
+      "image": "sha256:21ca818f183bdae1dc6f30b302b1578f89912c1daf367513fbe1805b4f2bc773",
+      "hybridChecksPassed": 1,
+      "installationPassed": null,
+      "installationChecksPassed": 0,
+      "installationChecks": [],
+      "foundationPassedTests": 172
+    },
+    {
+      "rawEvidenceDirectory": "e022-integration-ubbTcs",
+      "rawResultSha256": "90f0ddfc73a0f35f547127bb1d4e46a8d9b1948db6bed9e0af23bd2da543d159",
+      "passed": true,
+      "state": {
+        "exitCode": 0,
+        "oomKilled": false,
+        "memoryBytes": 2147483648
+      },
+      "image": "sha256:21ca818f183bdae1dc6f30b302b1578f89912c1daf367513fbe1805b4f2bc773",
+      "hybridChecksPassed": 7,
+      "installationPassed": true,
+      "installationChecksPassed": 20,
+      "installationChecks": [
+        {
+          "name": "outer-archive-signature-valid-before-extraction",
+          "status": "passed",
+          "durationMs": 17471
+        },
+        {
+          "name": "packaged-node-is-linux-amd64-pinned-version",
+          "status": "passed",
+          "durationMs": 517
+        },
+        {
+          "name": "fresh-private-install-and-host-preflight",
+          "status": "passed",
+          "durationMs": 30325
+        },
+        {
+          "name": "reinstallation-refused-without-changing-state",
+          "status": "passed",
+          "durationMs": 22622
+        },
+        {
+          "name": "diagnose-does-not-invent-health-or-initialization",
+          "status": "passed",
+          "durationMs": 11946
+        },
+        {
+          "name": "signed-incompatible-candidate-refused-without-state-change",
+          "status": "passed",
+          "durationMs": 35379
+        },
+        {
+          "name": "tampered-package-refused-before-install",
+          "status": "passed",
+          "durationMs": 3754
+        },
+        {
+          "name": "password-enrollment-refuses-noninteractive-secret-input",
+          "status": "passed",
+          "durationMs": 15839
+        },
+        {
+          "name": "real-workerd-account-initialization-with-site-tls",
+          "status": "passed",
+          "durationMs": 41529
+        },
+        {
+          "name": "installation-credential-private-and-not-printed",
+          "status": "passed",
+          "durationMs": 16620
+        },
+        {
+          "name": "unit-generation-is-nonroot-and-does-not-install-system-service",
+          "status": "passed",
+          "durationMs": 15465
+        },
+        {
+          "name": "packaged-supervisor-start-login-and-unimplemented-route-refusal",
+          "status": "passed",
+          "durationMs": 21483
+        },
+        {
+          "name": "live-backup-and-version-switch-refused",
+          "status": "passed",
+          "durationMs": 46999
+        },
+        {
+          "name": "sigterm-stops-installed-service-cleanly",
+          "status": "passed",
+          "durationMs": 239
+        },
+        {
+          "name": "unexpected-monitored-server-exit-still-fails-supervisor",
+          "status": "passed",
+          "durationMs": 20553
+        },
+        {
+          "name": "stopped-backup-and-new-prefix-restore",
+          "status": "passed",
+          "durationMs": 68489
+        },
+        {
+          "name": "compatible-switch-preserves-current-database",
+          "status": "passed",
+          "durationMs": 48427
+        },
+        {
+          "name": "rollback-keeps-post-switch-state-and-does-not-restore-backup",
+          "status": "passed",
+          "durationMs": 68075
+        },
+        {
+          "name": "restored-instance-starts-and-retains-login-and-scope",
+          "status": "passed",
+          "durationMs": 20295
+        },
+        {
+          "name": "retire-prevents-restart-and-retains-data",
+          "status": "passed",
+          "durationMs": 45638
+        }
+      ],
+      "foundationPassedTests": 172
+    }
+  ],
+  "latestRuntimeCandidate": {
+    "releaseId": "e022-602b0431873bf367a98ef796",
+    "origin": "test8 application built in 2 GiB full regression, no application overlay",
+    "sourceManifestSha256": "0f80204c967624fb99f5b6a21d163c6c7196e3972f544ab4ac8fef2d3eafb665"
+  },
+  "limitations": [
+    "900 MiB runtime pass is a derived historical application, not the latest source revision",
+    "512 MiB latest source repeat failed with SIGSEGV and zero OOM counters",
+    "768 MiB runtime-only candidate came from the 2 GiB build; the full 512 MiB build workflow did not reach runtime",
+    "native VPS build, systemd/autostart, real business and 24-hour capacity unverified",
+    "jitless diagnostic rejected by TypeScript WebAssembly requirement and not adopted",
+    "local fixture noexec failure fixed; VM-unavailable preparation failures are not application capacity results"
+  ],
+  "implementationHashes": {
+    "scripts/check.mjs": "94c521de8a19c283d09dd7735905511ccdfe97bc204be09bc7d093fb80d905d9",
+    "scripts/lib/check-runner.mjs": "eb4b5e4dad8beb15962b2abf29004c4effeab6b14b5c419887e380e4c19f3eec",
+    "scripts/release/source/build-platform.mjs": "7452c89c169c28b2d40912087a418a446e3167f4b591da788c19faef5891594c",
+    "deploy/test-kit/resources.mjs": "a05bb6068fcf97c5821d4342b9eb7620c16d5ad8635cbd49ab8aa61b9fd44d12",
+    "deploy/test-kit/resources.json": "4faeb9c5d5d4c324cea2dd3f7d4eeea7498466ab36b28eac666b7a2db5ec9b2c",
+    "deploy/test-kit/policy.mjs": "dd7508b3f3d2bc76d3d15fe5ecaf84a3289d2900ea59de90336622d159afb1ae",
+    "deploy/test-kit/manage.mjs": "53080bdb1597bf09f28f1392eb690a077dd51d56a376ccce3824cbba5679a3c9",
+    "p0/alpha/cli.mjs": "5024370b716eda0876d9444d52923642f879c6438d9a997f94d010cb7e16f70a",
+    "p0/alpha/lifecycle.mjs": "eeb8f129179c416be8bba95e7a3ae2e2086d34c02f0749eaad494128913d68fd",
+    "deploy/source/retry-memory-build.sh": "b4b9353fcfb4141e0fe483df9dc36859581a18de10c598f7f425f67b44139122"
+  }
+}

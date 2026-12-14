@@ -11,8 +11,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.build.json --noEmit",
-    "test": "pnpm build && node --test tests/*.test.mjs",
-    "check": "pnpm typecheck && pnpm test && node scripts/check-foundation.mjs",
+    "test": "node scripts/check.mjs --test-only",
+    "check": "node scripts/check.mjs",
     "upstream:check": "node scripts/check-upstream.mjs",
     "p0:prepare": "node scripts/p0/prepare.mjs",
     "p0:upstream": "node scripts/p0/upstream-build.mjs",
@@ -42,7 +42,11 @@
     "p0:alpha": "node scripts/p0/alpha-check.mjs",
     "p0:application:systemd": "node scripts/p0/application-systemd-check.mjs",
     "release:test:build": "node scripts/release/build-test-kits.mjs",
-    "release:test:check": "node scripts/release/check-test-kits.mjs"
+    "release:test:check": "node scripts/release/check-test-kits.mjs",
+    "release:sdk:build": "node scripts/release/source/build-sdk.mjs",
+    "release:source:export": "node scripts/release/source/export-source.mjs",
+    "release:prebuilt": "node scripts/release/prebuilt/build.mjs",
+    "release:prebuilt:check": "node scripts/release/prebuilt/check-runtime.mjs"
   },
   "devDependencies": {
     "ajv": "8.17.1",

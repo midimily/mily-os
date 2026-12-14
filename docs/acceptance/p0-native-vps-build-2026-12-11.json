@@ -1,0 +1,117 @@
+{
+  "format": 1,
+  "engineeringSlice": "E023-native-build-feedback",
+  "date": "2026-12-11",
+  "timezone": "Asia/Hong_Kong",
+  "evidenceSource": "operator supplied terminal excerpt in conversation",
+  "assistantConnectedToVPS": false,
+  "rawDiagnosticFilesReceived": false,
+  "applicationVersion": "0.1.0-alpha.1-test.e022",
+  "environment": {
+    "os": "debian12",
+    "arch": "amd64",
+    "cpuCount": 1,
+    "memoryTotalMiB": 954,
+    "basis": "previous user reports",
+    "availableMemoryAfterBuildMiB": 571,
+    "freeCommandAvailableAfterBuildMiB": 572,
+    "preBuildLastReportedAvailableMemoryMiB": 562
+  },
+  "expectedDelivery": {
+    "revision": "e022-memory-fix-1",
+    "sourceArchiveSha256": "d3c8742972774ef0c4f2f8bba30888a841d7ba8a0d796891d5822ef5a37558d6",
+    "sourceManifestSha256": "40a3eb44649f701b788e400d313a758373c1e8f5b7ad9364cdaa60f08c957e63",
+    "sourceManifestRecheckedOnVPS": false,
+    "sdkId": "e022-sdk-1"
+  },
+  "operatorReportedBuild": {
+    "completed": true,
+    "candidate": "/var/lib/mily-build/output-e022/mily-os-platform",
+    "releaseId": "e022-3a688afc388403567d0935dd",
+    "appBuildId": "alpha-dev-1796985120555",
+    "appFiles": 24,
+    "signed": false,
+    "diagnosticDirectory": "/var/lib/mily-build/e022-memory-retry.HPhStT",
+    "scopeExitCode": 0,
+    "logExitCode": 0,
+    "buildExitCode": 0,
+    "exitCodeEvidence": "recovery script success summary",
+    "oomCountersUnchanged": true,
+    "oomCounterDelta": 0,
+    "oomKillCounterDelta": 0,
+    "absoluteOomCounters": null,
+    "scopeMemoryPeakBytes": 367665152,
+    "scopeMemoryPeakMiB": 350.6328125,
+    "scriptEnforcedMemoryLimitBytes": 536870912,
+    "scriptEnforcedSwapLimitBytes": 0,
+    "headroomBelowScopeLimitBytes": 169205760,
+    "headroomBelowScopeLimitMiB": 161.3671875,
+    "lastTestFile": {
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "totalTestsObserved": null,
+    "foundationSummary": {
+      "requirements": 41,
+      "tasks": 22,
+      "acceptanceCases": 14,
+      "supplementalCases": 8,
+      "passed": true
+    }
+  },
+  "conclusion": {
+    "nativeSourceBuild": "one successful operator-reported run",
+    "runtimeAdmission": "operator-reported refusal: 571 MiB available below 768 MiB requirement",
+    "runtimeMinimumHostAvailableMiB": 768,
+    "nativeInstallation": "not verified",
+    "nativeInitialization": "not verified",
+    "nativeServiceRuntime": "not verified",
+    "capacityValidated": false,
+    "productionReady": false,
+    "phaseStatusChanged": false,
+    "deploymentDisposition": "retain candidate; defer installation/start until resource conditions change and runtime preflight passes",
+    "nextEngineeringTestTarget": "2 GiB host physical RAM as a next test configuration, not a verified native minimum or capacity promise"
+  },
+  "limitations": [
+    "Terminal excerpt received; complete raw logs, provenance and memory counters not yet independently checked",
+    "Six tests shown belong to the last test file; the total native test count is not inferred",
+    "Scope memory peak is neither whole-host peak nor runtime service demand",
+    "Unchanged OOM counters establish a reported delta, not absolute zero",
+    "Native success does not establish the cause of earlier QEMU SIGSEGV failures",
+    "Existing signed delivery archives remain immutable; this feedback is a later record"
+  ],
+  "operatorReportedRuntimePreflight": {
+    "evidenceSource": "operator supplied free output and runtime admission JSON",
+    "phase": "runtime",
+    "admitted": false,
+    "hostMemoryMiB": 954,
+    "availableMemoryMiB": 571,
+    "cgroupLimitMiB": null,
+    "cgroupAvailableEstimateMiB": null,
+    "cgroupNullMeaning": "no finite limit observed in the visible hierarchy; not infinite physical memory",
+    "capacityValidated": false,
+    "failures": [
+      "host MemAvailable below 768 MiB"
+    ],
+    "minimumHostAvailableMiB": 768,
+    "displayedShortfallMiB": 197,
+    "freeCommandMiB": {
+      "total": 954,
+      "used": 382,
+      "free": 78,
+      "shared": 8,
+      "buffCache": 659,
+      "available": 572
+    },
+    "swapCommandMiB": {
+      "total": 2399,
+      "used": 208,
+      "free": 2191
+    },
+    "isRuntimeOOM": false,
+    "nativeMinimumPhysicalMemoryEstablished": false,
+    "platformServiceStarted": false
+  }
+}

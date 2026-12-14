@@ -28,6 +28,12 @@ E020 已增加[固定主服务、网关／Product ready 和关键任务摘要采
 
 E021 已制作 Debian 12／13 amd64 离线安装测试包及 [VPS 操作手册](../releases/VPS_TEST_RUNBOOK.md)，签名校验、非 root 管理工具与隔离安装验证已完成（QEMU amd64，B 20/20、A 18/18）；不改变正式阶段及 alpha 六项门槛。
 
+2026-12-11 E022 增加 B 的预构建 SDK、应用源码构建与 [VPS 初始化手册](../releases/VPS_SOURCE_RUNBOOK.md)。实际运行和局限见 [E022 验收](../acceptance/P0_HYBRID_BUILD_2026-12-11.md)；SDK 本机交付不等于 GitHub 发布或真实 VPS 验收，正式阶段不升级。
+
+E023 对用户报告的 954 MiB B 主机展开[内存适配实验](../acceptance/P0_SMALL_VPS_2026-12-11.md)：用户已回传原生 512 MiB 受限构建成功，峰值约 350.6 MiB、OOM 计数未增加；历史 QEMU 段错误保留。构建后只读 runtime 检查已拒绝，可用 571 MiB 低于 768 MiB 门槛；准入不等于容量验收。
+
+2026-12-14 更新。后续按[Mac Studio 开发自测与双 VPS 生产验证](../progress/MAC_VPS_WORKFLOW.md)执行。B 运行预编译平台，用户反馈 [E025](../acceptance/P0_E025_2026-12-14.md) 已跑通。A 用于验证只读采集。保留 [E024 运行包](../releases/PREBUILT_PLATFORM_DEPLOYMENT.md)和旧版源码构建证据。两台 VPS 均无需源码编译，原生长期容量与生产闭环待验证。
+
 本轮结果见[工程基础验证记录](VERIFICATION_2026-12-08.md)。
 
 本轮依据用户“完成第一步技术架构基础，做P0到P6推进前准备”的请求，建立本地代码基础和检查入口。当前可运行的是契约验证、健康状态判断、任务／文档检查和合成数据演示；没有HTTP服务、认证服务、采集器、数据库迁移、通知发送或生产部署。
@@ -45,7 +51,7 @@ E021 已制作 Debian 12／13 amd64 离线安装测试包及 [VPS 操作手册](
 | 环境信息模板 | [inputs.example.json](../../config/inputs.example.json) | 将未提供信息显式保留为null，不编造VPS或生产配置 |
 | 工程决策 | [基础决策记录](../architecture/FOUNDATION_DECISIONS.md) | 记录本地工具链与上游集成边界 |
 | 验收记录规范 | [证据模板](../acceptance/EVIDENCE_TEMPLATE.md) | 统一版本、环境、步骤、结果及局限 |
-| CI检查配置 | [.github/workflows/foundation.yml](../../.github/workflows/foundation.yml) | 推送／PR执行相同基础检查；不部署、不调用模型，远端尚未运行 |
+| CI检查配置 | [.github/workflows/foundation.yml](../../.github/workflows/foundation.yml) | 推送／PR执行相同基础检查；不部署、不调用模型，结果以对应提交的 Actions 记录为准 |
 
 参考源码仍位于同级 `cloudflare-os`，未导入本仓库；当前文件没有复制上游实现。P0应先在独立工作副本复现上游构建，记录版本和绑定，然后再导入固定基线并保留历史／许可。不能用本项目的小型构建成功替代上游完整构建。
 
@@ -62,6 +68,8 @@ pnpm demo
 ```
 
 - `pnpm check`：TS检查、编译、Node测试、需求／任务／文档链接／包边界检查。无需网络、Docker、模型或外部数据库服务；新增身份桥测试使用临时 SQLite 文件。
+
+E022 增加部署归档失败边界检查后，`pnpm check` 另需宿主 Python 3；仍不下载依赖或启动 Docker。VPS 工具准备见 [源码初始化手册](../releases/VPS_SOURCE_RUNBOOK.md)。
 - `pnpm upstream:check`：只读核对参考仓库HEAD、干净状态和15个文件hash。默认 `../cloudflare-os`；其他位置可设置 `MILY_UPSTREAM_PATH`。不自动clone、fetch、checkout或改参考仓库。
 - `pnpm readiness`：列出各阶段状态及缺少的环境输入，只输出字段名，不回显用户填写值。
 - `pnpm readiness --strict`：P0证据或其必需输入未齐时返回退出码2；它与基础检查分别运行，预期当前为2。退出码1表示任务清单或命令错误。

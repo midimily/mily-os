@@ -5,7 +5,8 @@ import {execFileSync} from 'node:child_process';
 import {createServer} from 'node:net';
 import {DatabaseSync} from 'node:sqlite';
 import {randomUUID} from 'node:crypto';
-import {demand,json,directory,path,privateFile,regular,inventory,sha,verifyKit,preflight,sameCompatibility,unitText} from './policy.mjs';
+import {demand,json,directory,path,privateFile,regular,inventory,sha,verifyKit,preflight,sameCompatibility,unitText,isTrialKit} from './policy.mjs';
+import {assertTrialSite} from './trial-resources.mjs';
 const home=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const out=v=>console.log(JSON.stringify(v));
 function write(p,data){writeFileSync(p,typeof data==='string'?data:JSON.stringify(data,null,2)+'\n',{flag:'wx',mode:0o600})}
@@ -52,23 +53,31 @@ async function main(){
  }
  if(action==='run'||action==='once'){
   demand(rest.length===0&&!existsSync(resolve(prefix,'retired.json')),'Retired or invalid run');demand(action!=='once'||m.role==='collector','once is collector only');preflight(m,prefix);
-  let script,params;if(m.role==='platform'){regular(resolve(instance,'state.json'));script=resolve(kit,'app/cli.mjs');params=['serve',instance]}else{privateFile(configFile);script=resolve(kit,'app/collector.mjs');params=[action==='once'?'once':'run',configFile]}
+  let script,params;if(m.role==='platform'){regular(resolve(instance,'state.json'));if(isTrialKit(m))assertTrialSite(json(regular(resolve(instance,'config.json'))));script=resolve(kit,'app/cli.mjs');params=['serve',instance]}else{privateFile(configFile);script=resolve(kit,'app/collector.mjs');params=[action==='once'?'once':'run',configFile]}
   // The platform CLI already supervises its children; neither role needs a second Node manager.
   demand(typeof process.execve==='function','Pinned runtime process replacement is unavailable');
   process.execve(resolve(kit,'bin/node'),[resolve(kit,'bin/node'),script,...params],{PATH:'/usr/bin:/bin',LANG:'C.UTF-8'});
   throw new Error('Process replacement unexpectedly returned');
  }
  if(action==='enrollment'){
+  if(isTrialKit(m))preflight(m,prefix);
   assertPlatform(m);demand(rest.length===4,'enrollment username business environment new-file');const [username,business,environment,dest]=rest;demand(/^[a-z][a-z0-9_]{0,127}$/.test(username)&&[business,environment].every(s=>/^[a-z][a-z0-9-]{0,63}$/.test(s)),'Invalid account or scope');path(dest);demand(!existsSync(dest),'Enrollment destination exists');let pw=await password('New internal password (12+ characters): '),again=await password('Repeat password: ');demand(pw.length>=12&&pw===again,'Password length or confirmation mismatch');const {hashPassword}=await import(pathToFileURL(resolve(kit,'app/password.mjs')));const digest=Buffer.from(await hashPassword(username,pw)).toString('hex');pw=again='';write(dest,{accounts:[{username,passwordHash:digest}],businesses:[{id:business,environment,name:business}],grants:[{subject:username,businessId:business,environment}]});out({enrollmentWritten:true});return;
  }
  if(action==='unit'){
-  demand(rest.length===1,'unit new-file');path(rest[0]);demand(existsSync(m.role==='platform'?resolve(instance,'state.json'):configFile),'Initialize before generating a unit');write(rest[0],unitText(prefix,m.role,process.getuid(),process.getgid()));out({unitWritten:true,installedIntoSystemd:false});return;
+  demand(rest.length===1,'unit new-file');path(rest[0]);demand(existsSync(m.role==='platform'?resolve(instance,'state.json'):configFile),'Initialize before generating a unit');write(rest[0],unitText(prefix,m.role,process.getuid(),process.getgid(),isTrialKit(m)?{resourceProfile:m.resourceProfile}:m.role==='platform'&&m.version==='0.1.0-alpha.1-test.e022'?{resourceProfile:'e022-small-vps'}:{}));out({unitWritten:true,installedIntoSystemd:false});return;
  }
  // Local operator mutations are serialized. Running services hold their own activity/queue leases.
  const unlock=lock(resolve(prefix,'control.sqlite'));try{
   if(action==='init-platform'){
    assertPlatform(m);demand(rest.length===4,'init-platform site.json enrollment.json tls-key.pem tls-cert.pem');preflight(m,prefix);
-   const [site,enroll,key,cert]=rest.map(path),s=json(regular(site));demand(Object.keys(s).sort().join()==='kernelPort,listenHost,origin,port','Invalid site config');const c={...s,node:resolve(kit,'bin/node'),workerd:resolve(kit,'bin/workerd')};demand(['127.0.0.1','0.0.0.0'].includes(c.listenHost)&&[c.port,c.kernelPort].every(n=>Number.isInteger(n)&&n>=1024&&n<=65535)&&c.port!==c.kernelPort,'Invalid ports');privateFile(enroll);privateFile(key);await freePorts(c);const runtimeConfig=resolve(prefix,'config/platform-runtime.json');write(runtimeConfig,c);runCommand(kit,['init',resolve(kit,'app'),instance,runtimeConfig,enroll,key,cert]);out({initialized:true});
+   const [site,enroll,key,cert]=rest.map(path),s=json(regular(site));demand(Object.keys(s).sort().join()==='kernelPort,listenHost,origin,port','Invalid site config');const c={...s,node:resolve(kit,'bin/node'),workerd:resolve(kit,'bin/workerd')};demand(['127.0.0.1','0.0.0.0'].includes(c.listenHost)&&[c.port,c.kernelPort].every(n=>Number.isInteger(n)&&n>=1024&&n<=65535)&&c.port!==c.kernelPort,'Invalid ports');if(isTrialKit(m))assertTrialSite(c);privateFile(enroll);privateFile(key);await freePorts(c);const runtimeConfig=resolve(prefix,'config/platform-runtime.json');write(runtimeConfig,c);
+   if(m.version==='0.1.0-alpha.1-test.e022'||isTrialKit(m)){
+    // current() has verified this complete kit. Keep control.sqlite locked until
+    // initialization and child cleanup finish, without retaining another Node CLI.
+    const {initialize}=await import(pathToFileURL(resolve(kit,'app/cli.mjs')));
+    await initialize(resolve(kit,'app'),instance,c,json(privateFile(enroll)),key,cert);
+   }else runCommand(kit,['init',resolve(kit,'app'),instance,runtimeConfig,enroll,key,cert]);
+   out({initialized:true});
   }else if(action==='init-collector'){
    assertCollector(m);demand(rest.length===1,'init-collector source-config.json');preflight(m,prefix);demand(!existsSync(configFile),'Collector is already configured');const c=json(regular(path(rest[0])));privateFile(path(c.credentialFile));const token=readFileSync(c.credentialFile,'utf8').trim();demand(/^mi_[A-Za-z0-9_-]{43}$/.test(token),'Invalid installation credential');
    const credential=resolve(prefix,'config/installation-token.txt');write(credential,token);let ca=null;if(c.caFile){regular(path(c.caFile));ca=resolve(prefix,'config/ca.pem');write(ca,readFileSync(c.caFile,'utf8'))}const candidate={...c,credentialFile:credential,caFile:ca,stateDirectory:resolve(prefix,'data')};const {clientConfig}=await import('./collector-config.mjs');clientConfig(candidate);write(configFile,candidate);out({initialized:true,connectivity:'not_checked'});

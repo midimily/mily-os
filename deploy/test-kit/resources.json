@@ -1,0 +1,26 @@
+{
+  "format": 2,
+  "profile": "e022-small-vps",
+  "status": "experimental-admission",
+  "capacityValidated": false,
+  "phases": {
+    "build": {
+      "status": "experimental-admission",
+      "capacityValidated": false,
+      "minimumHostTotalMiB": 900,
+      "minimumHostAvailableMiB": 512,
+      "minimumCgroupLimitMiB": 512,
+      "minimumCgroupAvailableEstimateMiB": 320
+    },
+    "runtime": {
+      "status": "experimental-admission",
+      "capacityValidated": false,
+      "minimumHostTotalMiB": 900,
+      "minimumHostAvailableMiB": 768,
+      "minimumCgroupLimitMiB": 768,
+      "minimumCgroupAvailableEstimateMiB": 512,
+      "serviceMemoryMaxMiB": 768
+    }
+  },
+  "note": "Admission checks only; reclaimable cache is an estimate, visible cgroup ancestors may omit limits outside the namespace, and native VPS capacity remains unverified."
+}

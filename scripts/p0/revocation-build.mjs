@@ -106,7 +106,7 @@ try {
   }
   report.passed = true;
   writeFileSync(resolve(root, `.local/p0/${kind}-build.json`), JSON.stringify({ baseline, output, checkout, patchHashes, ...(executor ? {executionHarnessSha256} : {}),
-    ...(access ? { assets: (codemode || alpha) ? readJson('.local/p0/logout-build.json').assets : resolve(checkout, 'packages/workshop-frontend/dist') } : {}) }, null, 2) + '\n');
+    ...(access && !alpha ? { assets: codemode ? readJson('.local/p0/logout-build.json').assets : resolve(checkout, 'packages/workshop-frontend/dist') } : {}) }, null, 2) + '\n');
 } catch (error) { report.error = error.message; process.exitCode = 1; }
 finally { writeFileSync(resolve(output, 'result.json'), JSON.stringify(report, null, 2) + '\n'); }
 console.log(`P0 ${kind} build: ${report.passed ? 'PASS' : 'FAIL'}`);

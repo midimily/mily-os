@@ -1,6 +1,10 @@
 # VPS 部署边界与 alpha 双包准备
 
-当前没有可启动的生产配置，也没有两个 alpha 安装包。交付范围以 [alpha 双包定义](../docs/releases/ALPHA_PACKAGE_SCOPE.md)为准：B 平台包与 A 微搭AI采集适配包分开构建、版本化和验收。用户已确认目标为 Debian 12 入门 VPS B；微搭AI运行在 Debian 13 腾讯云轻量主机。完整 v1.0 能力、剩余条件及低配安排见[后续发布范围](../docs/releases/V1_VPS_CAPABILITIES.md)。精确规格尚未确定，当前 Linux 实验不构成最低容量证明。正式部署设计参见[架构草案](../docs/architecture/PHASE1_ARCHITECTURE_DRAFT.md)。
+2026-12-14，B 的增量升级入口为 [E025 域名直连手册](../docs/releases/VPS_E025_RUNBOOK.md)。[发布脚本](../scripts/release/e025/publish.sh)在 Mac 端验签和上传，[升级程序](e025/deploy.py)在 VPS 核对 TLS、端口、资源和迁移状态。直接 HTTPS 8447，3011 回环。未调整 A 采集包。
+
+2026-12-11 当前路线：用户已决定停止在 VPS 编译，后续采用[开发环境预编译、VPS 直接运行](../docs/releases/PREBUILT_PLATFORM_DEPLOYMENT.md)。B 已报告 Debian 12 amd64、1 CPU／954 MiB、运行检查可用 571 MiB；E024 已实现独立资源配置与[安装／配置／启动／状态手册](../docs/releases/VPS_PREBUILT_RUNBOOK.md)，原生容量仍待现场验证。下文 E022 源码路径保留作历史复现，不再作为下一轮 VPS 主流程。
+
+E021 已提供双安装测试包；E022 新增 `source/` 下的 SDK 验证、源码构建和初始化脚本，历史流程见 [VPS 源码初始化手册](../docs/releases/VPS_SOURCE_RUNBOOK.md)，验证状态见 [E022 记录](../docs/acceptance/P0_HYBRID_BUILD_2026-12-11.md)。完整 alpha 及生产配置仍未验收。交付范围以 [alpha 双包定义](../docs/releases/ALPHA_PACKAGE_SCOPE.md)为准：B 平台包与 A 微搭AI采集适配包分开构建、版本化和验收。用户已确认目标为 Debian 12 入门 VPS B；微搭AI运行在 Debian 13 腾讯云轻量主机。完整 v1.0 能力、剩余条件及低配安排见[后续发布范围](../docs/releases/V1_VPS_CAPABILITIES.md)。A 精确资源仍待登记，B 现场规格见上文；当前 Linux 实验不构成最低容量证明。正式部署设计参见[架构草案](../docs/architecture/PHASE1_ARCHITECTURE_DRAFT.md)。
 
 | 服务 | 后续配置目录 | 网络与数据边界 |
 | --- | --- | --- |

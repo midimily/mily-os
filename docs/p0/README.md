@@ -1,6 +1,16 @@
 # P0 编码与隔离验证
 
-最新 E021 为 Debian 12／13 amd64 离线安装测试双包：见 [VPS 操作手册](../releases/VPS_TEST_RUNBOOK.md)。`pnpm release:test:build` 打包，`pnpm release:test:check` 验证；本机 QEMU amd64 B 20/20、A 18/18，原 Linux arm64 回归 30/30，见 [E021 验收](../acceptance/P0_VPS_TEST_KITS_2026-12-10.md)；原生 VPS 与完整 alpha 门槛仍待完成。
+2026-12-14，用户反馈 [E025 域名直连版](../acceptance/P0_E025_2026-12-14.md)已在 VPS B 跑通，首次发布的证书预检失败保留为历史记录。后续按[Mac 开发自测与双 VPS 生产验证流程](../progress/MAC_VPS_WORKFLOW.md)推进，运行中的平台先查[现有服务状态](../releases/VPS_E025_RUNBOOK.md#4-检查状态及首次登录)。
+
+2026-12-14，用户回传 Debian 12 amd64 VPS 的 [E024 安装与第 7.1 步实测](../acceptance/P0_E024_INSTALL_2026-12-14.md)。服务已启动，8448 本机 HTTPS 返回 200，3011 由 workerd 监听。历史排查见 [8448 手册第 7.2 节](../releases/VPS_PREBUILT_8448.md)。身份就绪、登录、停止恢复及长期容量待核对。
+
+预编译基线 E024 已实现[预编译运行包](../releases/PREBUILT_PLATFORM_DEPLOYMENT.md)与[安装／配置／启动／检查手册](../releases/VPS_PREBUILT_RUNBOOK.md)。包携带 Node／workerd，VPS 不需要构建工具；独立低内存配置已编码，原生容量未验收，既有候选和测试结果保留。
+
+E023 已取得用户回传的[原生 VPS 构建成功记录](../acceptance/P0_NATIVE_VPS_BUILD_2026-12-11.md)：954 MiB 宿主在 512 MiB scope 内完整构建候选，峰值约 350.6 MiB、OOM 计数未增加。构建后运行准入已拒绝（可用 571 MiB，差 197 MiB），原生安装／启动与长期容量未通过；历史仿真实验保留，正式阶段状态不变。
+
+最新 E022 增加 B 的预构建 SDK＋应用源码路线，见 [VPS 初始化手册](../releases/VPS_SOURCE_RUNBOOK.md)和[E022 验收](../acceptance/P0_HYBRID_BUILD_2026-12-11.md)。SDK 到位后无需上游 checkout 或联网安装依赖；GitHub 附件尚未发布，先使用本机签名归档。原生 VPS 与完整 alpha 门槛仍待完成。
+
+E021 为 Debian 12／13 amd64 离线安装测试双包：见 [VPS 操作手册](../releases/VPS_TEST_RUNBOOK.md)。`pnpm release:test:build` 打包，`pnpm release:test:check` 验证；历史 QEMU amd64 B 20/20、A 18/18，原 Linux arm64 回归 30/30，见 [E021 验收](../acceptance/P0_VPS_TEST_KITS_2026-12-10.md)。
 
 E020 历史开发切片：[服务／ready／任务摘要采集](APPLICATION_COLLECTION.md)与[验收](../acceptance/P0_APPLICATION_COLLECTION_2026-12-10.md)。此前 E019：[alpha 启动与兼容回退](ALPHA_LIFECYCLE.md)、[Linux 主机采集与上报](HOST_COLLECTION.md)、[验收](../acceptance/P0_HOST_COLLECTION_2026-12-10.md)。`pnpm p0:alpha:kernel` 构建身份专用内核，`pnpm p0:alpha:build` 生成开发制品，`pnpm p0:alpha --docker`／`--browser` 验证；尚非可安装发布包。下文既有命令与证据保留原阶段范围。
 

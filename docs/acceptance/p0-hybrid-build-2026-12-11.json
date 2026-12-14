@@ -1,0 +1,255 @@
+{
+  "round": "E022",
+  "date": "2026-12-11",
+  "timezone": "Asia/Hong_Kong",
+  "scope": "platform hybrid source-build test candidate; not full alpha release",
+  "artifactVersion": "0.1.0-alpha.1-test.e022",
+  "targetVersion": "0.1.0-alpha.1",
+  "baseline": "2b51c1983aec2d6cf31822b8d540130f38c9aaf3",
+  "sdk": {
+    "format": 1,
+    "id": "e022-sdk-1",
+    "arch": "amd64",
+    "debian": "12",
+    "repository": "midimily/mily-os",
+    "tag": "platform-sdk-e022-1",
+    "asset": "mily-platform-sdk_e022-1_linux_amd64.tar.gz",
+    "sha256": "5ad2f94b3835d337b603eea563436e8034b8afc14043667cf60d1884609b897b",
+    "manifestSha256": "0b0ee21fc39575752b61da91d99a73a8a1ba2a93e11ca1b6b803efe99af01419",
+    "publicKeyFingerprintSha256DER": "37b38a64f4b6767cfc8730b487ee3963b07b2a8c2effc0dda7cab27834910160"
+  },
+  "testedSource": {
+    "baseRevision": "ca1ef1c9d143856680ae839902bb506c055bf32f",
+    "dirty": true,
+    "archiveSha256": "4f2db65fb7a196e5a95828bd420404eb2b8dd85106d88d06bd8abe5e51756805",
+    "manifestSha256": "878f52c693cf715c68ddcc753f973a687385c372853a8678e63b10ef8d66d450",
+    "finalDelivery": "Includes later documentation, evidence and test-helper changes; final digest in ignored delivery release-index.json"
+  },
+  "image": "sha256:2ae8d6766c5ce058fe55cb8ce70d7baf63ecbcf2c5098e9e2f2562cefb2d5d99",
+  "containerState": {
+    "exitCode": 0,
+    "oomKilled": false,
+    "memoryBytes": 2147483648
+  },
+  "isolation": {
+    "cpu": 2,
+    "memoryBytes": 2147483648,
+    "pids": 256,
+    "network": "none",
+    "user": "1000:1000",
+    "readOnlyRoot": true,
+    "hostMount": false,
+    "dockerSocketMount": false
+  },
+  "integration": {
+    "kind": "hybrid-source-build",
+    "environment": {
+      "platform": "linux",
+      "arch": "x64",
+      "os": "PRETTY_NAME=\"Debian GNU/Linux 12 (bookworm)\"\nNAME=\"Debian GNU/Linux\"\nVERSION_ID=\"12\"\nVERSION=\"12 (bookworm)\"\nVERSION_CODENAME=bookworm\nID=debian\nHOME_URL=\"https://www.debian.org/\"\nSUPPORT_URL=\"https://www.debian.org/support\"\nBUG_REPORT_URL=\"https://bugs.debian.org/\"\n",
+      "network": "none",
+      "systemdPID1": false,
+      "execution": "QEMU amd64 in isolated arm64 VM"
+    },
+    "tests": [
+      {
+        "name": "outer-signature-and-safe-extraction-before-sdk-runtime",
+        "status": "passed",
+        "durationMs": 46392
+      },
+      {
+        "name": "no-upstream-or-history-clean-offline-source-build",
+        "status": "passed",
+        "durationMs": 124921
+      },
+      {
+        "name": "storage-contract-equals-e021-and-runtime-is-pinned",
+        "status": "passed",
+        "durationMs": 128
+      },
+      {
+        "name": "node-browser-password-modules-preserve-upstream-vector",
+        "status": "passed",
+        "durationMs": 3404
+      },
+      {
+        "name": "application-source-change-builds-different-output-with-same-sdk",
+        "status": "passed",
+        "durationMs": 26539
+      },
+      {
+        "name": "unsigned-candidate-refused-then-sealed-with-separate-local-key",
+        "status": "passed",
+        "durationMs": 31320
+      },
+      {
+        "name": "source-built-package-passes-real-installation-login-and-rollback",
+        "status": "passed",
+        "durationMs": 554494
+      }
+    ],
+    "passed": true,
+    "installation": {
+      "kind": "offline-test-kit-installation",
+      "role": "platform",
+      "releaseId": "e022-87aec04fdc25ecf7ab7f485d",
+      "environment": {
+        "os": "PRETTY_NAME=\"Debian GNU/Linux 12 (bookworm)\"\nNAME=\"Debian GNU/Linux\"\nVERSION_ID=\"12\"\nVERSION=\"12 (bookworm)\"\nVERSION_CODENAME=bookworm\nID=debian\nHOME_URL=\"https://www.debian.org/\"\nSUPPORT_URL=\"https://www.debian.org/support\"\nBUG_REPORT_URL=\"https://bugs.debian.org/\"\n",
+        "arch": "x64",
+        "node": "v24.19.0",
+        "execution": "amd64 QEMU on arm64 VM",
+        "systemdPID1": false,
+        "network": "none; controlled loopback only"
+      },
+      "tests": [
+        {
+          "name": "outer-archive-signature-valid-before-extraction",
+          "status": "passed",
+          "durationMs": 13117
+        },
+        {
+          "name": "packaged-node-is-linux-amd64-pinned-version",
+          "status": "passed",
+          "durationMs": 508
+        },
+        {
+          "name": "fresh-private-install-and-host-preflight",
+          "status": "passed",
+          "durationMs": 34685
+        },
+        {
+          "name": "reinstallation-refused-without-changing-state",
+          "status": "passed",
+          "durationMs": 18478
+        },
+        {
+          "name": "diagnose-does-not-invent-health-or-initialization",
+          "status": "passed",
+          "durationMs": 15576
+        },
+        {
+          "name": "signed-incompatible-candidate-refused-without-state-change",
+          "status": "passed",
+          "durationMs": 31459
+        },
+        {
+          "name": "tampered-package-refused-before-install",
+          "status": "passed",
+          "durationMs": 3650
+        },
+        {
+          "name": "password-enrollment-refuses-noninteractive-secret-input",
+          "status": "passed",
+          "durationMs": 15741
+        },
+        {
+          "name": "real-workerd-account-initialization-with-site-tls",
+          "status": "passed",
+          "durationMs": 37500
+        },
+        {
+          "name": "installation-credential-private-and-not-printed",
+          "status": "passed",
+          "durationMs": 16814
+        },
+        {
+          "name": "unit-generation-is-nonroot-and-does-not-install-system-service",
+          "status": "passed",
+          "durationMs": 15913
+        },
+        {
+          "name": "packaged-supervisor-start-login-and-unimplemented-route-refusal",
+          "status": "passed",
+          "durationMs": 21369
+        },
+        {
+          "name": "live-backup-and-version-switch-refused",
+          "status": "passed",
+          "durationMs": 52650
+        },
+        {
+          "name": "sigterm-stops-installed-service-cleanly",
+          "status": "passed",
+          "durationMs": 244
+        },
+        {
+          "name": "unexpected-monitored-server-exit-still-fails-supervisor",
+          "status": "passed",
+          "durationMs": 20727
+        },
+        {
+          "name": "stopped-backup-and-new-prefix-restore",
+          "status": "passed",
+          "durationMs": 68957
+        },
+        {
+          "name": "compatible-switch-preserves-current-database",
+          "status": "passed",
+          "durationMs": 47898
+        },
+        {
+          "name": "rollback-keeps-post-switch-state-and-does-not-restore-backup",
+          "status": "passed",
+          "durationMs": 65326
+        },
+        {
+          "name": "restored-instance-starts-and-retains-login-and-scope",
+          "status": "passed",
+          "durationMs": 21392
+        },
+        {
+          "name": "retire-prevents-restart-and-retains-data",
+          "status": "passed",
+          "durationMs": 47417
+        }
+      ],
+      "passed": true,
+      "endedAt": "2026-12-11T02:52:08.244Z"
+    }
+  },
+  "checks": {
+    "foundation": {
+      "passed": 142,
+      "failed": 0,
+      "skipped": 0,
+      "logSha256": "b402c74f96c1e990e778b2ddd6881596b4837fcab169f883b2476658edda5a69"
+    },
+    "upstream": {
+      "passed": true,
+      "logSha256": "407168c3769c2eb3153ddb9a2e40e04d8ea6cfc72465896ff829ef7ae519279c"
+    },
+    "readinessStrict": {
+      "exitCode": 2,
+      "phasePassed": false,
+      "logSha256": "51979fc7d1a385814c9af2035541f0a9e3f1414c07b81365ebfc18d6f48125af"
+    },
+    "linuxRootBuildRefusal": {
+      "exitCode": 2,
+      "passed": true,
+      "logSha256": "05f14a6e73be8ade77670065af9a0caf7e808f07f46d9417e91526d80342cc6a"
+    }
+  },
+  "logs": {
+    "integration.log": "9c51fe40e7e7f935994235609a6d6f5d94345cc5f1617c48d8f7bbd50c0ffe95",
+    "build.log": "a6d0924779d6f96374128870ed4d4d5a38e7a0a2786c9f592ec50835f9967557",
+    "installation.log": "4421c8321e0b22264d362828c7ea894adf8d68c07574ea8a606761e5e9ee63fa",
+    "service.log": "e1ebcb2042324f259c51b9fe4a5a90b5ed0b75d2c4408633cfd33e5b3f74bafa"
+  },
+  "notValidated": [
+    "native amd64 VPS and systemd PID1 or boot",
+    "interactive terminal initialization wrapper",
+    "1 GiB or long-term capacity",
+    "published GitHub assets and actual online download",
+    "clean CI rebuild of SDK",
+    "production source, storage, events and notifications",
+    "cross-schema/runtime upgrade or automatic rollback"
+  ],
+  "phaseStatusChanged": false,
+  "cleanup": {
+    "testContainerRemoved": true,
+    "testVolumeRemoved": true,
+    "ownFailedBuildContainersRemoved": 2,
+    "dedicatedVMStopped": true,
+    "stopLogSha256": "42660cfa46f9b837db021415cea39619e9a71956741442c143eaf99f4f78f437"
+  }
+}

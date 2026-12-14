@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "profile": "e024-small-vps-trial",
+  "status": "experimental-runtime-trial",
+  "capacityValidated": false,
+  "minimumHostTotalMiB": 900,
+  "minimumHostAvailableMiB": 256,
+  "minimumHostSwapFreeMiB": 256,
+  "minimumCgroupAvailableEstimateMiB": 128,
+  "memoryHighMiB": 512,
+  "memoryMaxMiB": 512,
+  "memorySwapMaxMiB": 512,
+  "cpuQuotaPercent": 100,
+  "tasksMax": 256,
+  "runtimeMaxSec": 3600,
+  "note": "User-authorized temporary relaxation for a one-hour native VPS field trial; native operation and capacity remain unverified. Startup headroom is not a reservation or a measured native minimum. No automatic restart or boot enablement."
+}

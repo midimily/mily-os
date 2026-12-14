@@ -1,0 +1,79 @@
+{
+  "round": "E022-cwd-fix",
+  "date": "2026-12-11",
+  "timezone": "Asia/Hong_Kong",
+  "scope": "Fix inherited inaccessible cwd during platform source build; original SDK unchanged",
+  "sdkId": "e022-sdk-1",
+  "sdkSha256": "5ad2f94b3835d337b603eea563436e8034b8afc14043667cf60d1884609b897b",
+  "testedSourceManifestSha256": "c03c7e528ad8ab4401a9100f4bc3cc16cdb185b3b62a66716e327abefe751856",
+  "fixedBuilderSha256": "d30419f4a81902259a61df86aac58109f91fcc80c983195170ae6e5fe306ad0a",
+  "image": "sha256:91080a584e5e611e28c9c7fc89c2c4571dea7d61006159e9577d3318f7a5cbd8",
+  "environment": "Debian 12 amd64 QEMU in dedicated arm64 VM; not native VPS",
+  "containerState": {
+    "exitCode": 0,
+    "oomKilled": false,
+    "memoryBytes": 2147483648
+  },
+  "isolation": {
+    "cpu": 2,
+    "memoryBytes": 2147483648,
+    "pids": 256,
+    "network": "none",
+    "nonroot": true,
+    "readOnlyRoot": true
+  },
+  "regression": {
+    "kind": "e022-inaccessible-cwd-regression",
+    "tests": [
+      {
+        "name": "executable-sdk-reproduces-eacces-with-inaccessible-caller-cwd",
+        "status": "passed",
+        "durationMs": 910
+      },
+      {
+        "name": "changing-cwd-restores-same-sdk-without-permission-changes",
+        "status": "passed",
+        "durationMs": 917
+      },
+      {
+        "name": "fixed-build-sh-completes-from-inaccessible-inherited-cwd",
+        "status": "passed",
+        "durationMs": 123614
+      }
+    ],
+    "passed": true,
+    "releaseId": "e022-e354964aee72ae59f439e79a"
+  },
+  "checks": {
+    "foundation": {
+      "passed": 142,
+      "failed": 0,
+      "skipped": 0,
+      "logSha256": "e802b831796c9de2877e13a4f98526d1759ace9266968dac91f8dd5a672e353b"
+    },
+    "upstream": {
+      "passed": true,
+      "logSha256": "407168c3769c2eb3153ddb9a2e40e04d8ea6cfc72465896ff829ef7ae519279c"
+    },
+    "readinessStrict": {
+      "exitCode": 2,
+      "logSha256": "51979fc7d1a385814c9af2035541f0a9e3f1414c07b81365ebfc18d6f48125af"
+    }
+  },
+  "logHashes": {
+    "regression.log": "a7355de59d99effd36542d799e25f0c5bde177ce3ee27afb1539c61bc9adc828",
+    "cwd-build.log": "e489721e5aa37143c16bcc2f163d91e1c257d762ba730688a8984056e252fe36",
+    "expected-cwd-error.log": "40f97b978e824aafc9247cac14304f2fb6e668859c5501ebf218dfe604b6ce56"
+  },
+  "limitations": [
+    "User VPS cwd, permissions and mount options not inspected remotely",
+    "No claim that EACCES always means cwd",
+    "Full original 20-case installation suite not rerun; build-only change",
+    "Native VPS successful retry and systemd acceptance pending"
+  ],
+  "cleanup": {
+    "containerAndVolumeRemoved": true,
+    "dedicatedVMStopped": true
+  },
+  "phaseStatusChanged": false
+}

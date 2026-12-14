@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh Mily OS E025 certificate files after ACME renewals
+
+[Timer]
+OnCalendar=*-*-* 00,06,12,18:15:00
+Persistent=true
+RandomizedDelaySec=300
+Unit=mily-platform-e025-tls.service
+
+[Install]
+WantedBy=timers.target

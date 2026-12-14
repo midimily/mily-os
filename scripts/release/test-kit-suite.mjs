@@ -7,8 +7,8 @@ import {request,createServer} from 'node:https';
 import {DatabaseSync} from 'node:sqlite';
 import {setTimeout as delay} from 'node:timers/promises';
 import {createHash} from 'node:crypto';
-const exec=promisify(execFile),role=process.argv[2],input=JSON.parse(readFileSync('/input/test-input.json'));
-const prefix='/lab/installed',restored='/lab/restored',source='/lab/'+input.basename,key='/input/public.pem';
+const exec=promisify(execFile),role=process.argv[2],inputRoot=resolve(process.argv[3]??'/input'),input=JSON.parse(readFileSync(inputRoot+'/test-input.json'));
+const prefix='/lab/installed',restored='/lab/restored',source='/lab/'+input.basename,key=inputRoot+'/public.pem';
 const json=p=>JSON.parse(readFileSync(p)),hash=p=>createHash('sha256').update(readFileSync(p)).digest('hex');
 const write=(p,j)=>writeFileSync(p,typeof j==='string'?j:JSON.stringify(j),{flag:'wx',mode:0o600});
 const cmd=async(file,args=[])=>{try{return(await exec(file,args,{timeout:90000,maxBuffer:1048576})).stdout}catch(e){throw Error(`Command failed: ${file} ${args[0]??''}: ${String(e.stderr||e.message).slice(-1800)}`)}};
@@ -18,13 +18,13 @@ const test=async(name,fn)=>{const t=Date.now();try{await fn();report.tests.push(
 let proc,server;const children=[];
 async function start(p,event){proc=spawn(p+'/milyctl',['run'],{stdio:['ignore','pipe','pipe']});children.push(proc);let output='',errors='';proc.stderr.on('data',b=>{errors+=b;appendFileSync('/lab/service.log',b,{mode:0o600})});await new Promise((yes,no)=>{const timer=setTimeout(()=>no(Error('Start timeout: '+errors.slice(-1000))),45000);proc.once('exit',c=>{clearTimeout(timer);no(Error('Early exit '+c+': '+errors.slice(-1000)))});proc.stdout.on('data',b=>{output+=b;appendFileSync('/lab/service.log',b);for(const line of output.split('\n')){try{if(JSON.parse(line).event===event){clearTimeout(timer);yes()}}catch{}}})});return proc}
 async function stop(){if(!proc||proc.exitCode!==null||proc.signalCode!==null)return;const p=proc;await new Promise((yes,no)=>{const t=setTimeout(()=>{p.kill('SIGKILL');no(Error('Graceful stop timeout'))},15000);p.once('exit',c=>{clearTimeout(t);c===0?yes():no(Error('Stop exit '+c))});p.kill('SIGTERM')});proc=null}
-async function candidate(name){const dest='/lab/'+name;cpSync(source,dest,{recursive:true});for(const f of ['kit.json','SHA256SUMS','SHA256SUMS.sig'])cpSync('/input/'+name+'/'+f,dest+'/'+f);return dest}
+async function candidate(name){const dest='/lab/'+name;cpSync(source,dest,{recursive:true});for(const f of ['kit.json','SHA256SUMS','SHA256SUMS.sig'])cpSync(inputRoot+'/'+name+'/'+f,dest+'/'+f);return dest}
 let cookie,passwordHash,origin='https://127.0.0.1:18443',ca;
 const api=(path,body,c=cookie)=>new Promise((yes,no)=>{const text=body===undefined?null:JSON.stringify(body);const q=request(origin+path,{ca,method:text?'POST':'GET',headers:{'sec-fetch-site':'same-origin','x-mily-request':'monitor',...(text?{origin,'content-type':'application/json','content-length':Buffer.byteLength(text)}:{}),...(c?{cookie:'__Host-mily_monitor='+c}:{})}},r=>{let out='';r.on('data',b=>out+=b);r.on('end',()=>yes({status:r.statusCode,headers:r.headers,body:out}))});q.setTimeout(8000,()=>q.destroy(Error('API timeout')));q.on('error',no);q.end(text)});
 async function login(){const r=await api('/monitor/api/login',{username:'operator',passwordHash},null);assert.equal(r.status,200,r.body);cookie=r.headers['set-cookie'][0].split(';')[0].split('=')[1]}
 try{
  process.umask(0o077);
- await test('outer-archive-signature-valid-before-extraction',async()=>{await cmd('openssl',['pkeyutl','-verify','-pubin','-inkey',key,'-rawin','-in','/input/package.tar.gz','-sigfile','/input/package.tar.gz.sig']);assert.equal(hash('/input/package.tar.gz'),input.archiveSha256);await cmd('tar',['-xzf','/input/package.tar.gz','-C','/lab']);await cmd(source+'/verify.sh',[key])});
+ await test('outer-archive-signature-valid-before-extraction',async()=>{await cmd('openssl',['pkeyutl','-verify','-pubin','-inkey',key,'-rawin','-in',inputRoot+'/package.tar.gz','-sigfile',inputRoot+'/package.tar.gz.sig']);assert.equal(hash(inputRoot+'/package.tar.gz'),input.archiveSha256);await cmd('tar',['-xzf',inputRoot+'/package.tar.gz','-C','/lab']);await cmd(source+'/verify.sh',[key])});
  await test('packaged-node-is-linux-amd64-pinned-version',async()=>{assert.equal((await cmd(source+'/bin/node',['-p','JSON.stringify([process.platform,process.arch,process.version])'])).trim(),'["linux","x64","v24.19.0"]');if(role==='platform')assert.equal((await cmd(source+'/bin/workerd',['--version'])).trim(),'workerd 2026-11-23')});
  await test('fresh-private-install-and-host-preflight',async()=>{assert.equal(JSON.parse((await install(prefix)).trim().split('\n').at(-1)).installed,true);const p=JSON.parse(await ctl(prefix,'preflight'));assert.equal(p.arch,'amd64');assert.equal(p.version,role==='platform'?'12':'13');assert.equal(p.capacityValidated,false);assert.equal(lstatSync(prefix).mode&0o777,0o700);assert.equal(lstatSync(prefix+'/trusted-signing-public.pem').mode&0o777,0o400)});
  await test('reinstallation-refused-without-changing-state',async()=>{const before=hash(prefix+'/active.json');await assert.rejects(install(prefix),/already exists/);assert.equal(hash(prefix+'/active.json'),before)});

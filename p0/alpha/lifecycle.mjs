@@ -24,17 +24,28 @@ function runtimeConfig(instance,release){
   writeFileSync(resolve(instance,name),data,{mode:0o600});
  }
 }
-export function child(instance,release,file,args=[]){
+function startupError(code){const error=new Error({startup_timeout:'Service startup timeout',spawn_error:'Service start failed',process_exit:'Service exited before ready'}[code]);error.code=code;return error}
+const alive=entry=>!!entry?.proc.pid&&entry.proc.exitCode===null&&entry.proc.signalCode===null&&entry.proc.connected;
+export function child(instance,release,file,args=[],{timeoutMs=10000}={}){
+ demand(Number.isSafeInteger(timeoutMs)&&timeoutMs>=1&&timeoutMs<=10000,'Child startup timeout must be between 1 and 10000 ms');
  const c=settings(instance);
  const proc=fork(resolve(release,file),[release,...args],{cwd:instance,execPath:c.node,env:{PATH:process.env.PATH,LANG:'C.UTF-8'},stdio:['ignore','ignore','pipe','ipc']});
  let logBytes=0;proc.stderr.on('data',b=>{logBytes+=b.length;if(logBytes>65536)proc.kill('SIGTERM')});
- const ready=new Promise((yes,no)=>{const timer=setTimeout(()=>{proc.kill('SIGTERM');no(new Error('Service startup timeout'))},10000);proc.once('error',()=>{clearTimeout(timer);no(new Error('Service start failed'))});proc.once('exit',()=>{clearTimeout(timer);no(new Error('Service exited before ready'))});proc.on('message',m=>{if(m?.event==='listen'){clearTimeout(timer);yes(m)}})});
+ let failureReason=null;
+ const ready=new Promise((yes,no)=>{
+  const fail=code=>{failureReason??=code;clearTimeout(timer);no(startupError(failureReason))};
+  const timer=setTimeout(()=>{fail('startup_timeout');proc.kill('SIGTERM')},timeoutMs);
+  proc.once('error',()=>fail('spawn_error'));
+  proc.once('exit',()=>fail('process_exit'));proc.once('disconnect',()=>fail('process_exit'));
+  proc.on('message',m=>{if(m?.event==='listen'&&!failureReason&&proc.exitCode===null&&proc.signalCode===null&&proc.connected){clearTimeout(timer);yes(m)}});
+ });
  // Always consume a rejected readiness promise even when shutdown wins a race.
  ready.catch(()=>{});
- return{proc,ready};
+ return{proc,ready,get failureReason(){return failureReason}};
 }
-export async function stop(entry){if(!entry||entry.proc.exitCode!==null||entry.proc.signalCode!==null)return;await new Promise(done=>{const t=setTimeout(()=>entry.proc.kill('SIGKILL'),3000);entry.proc.once('exit',()=>{clearTimeout(t);done()});entry.proc.kill('SIGTERM')})}
-export async function initialize(release,instance,configuration,enrollment,tlsKey,tlsCert){
+export async function stop(entry){if(!entry||!entry.proc.pid||entry.proc.exitCode!==null||entry.proc.signalCode!==null)return;await new Promise(done=>{const t=setTimeout(()=>entry.proc.kill('SIGKILL'),3000);entry.proc.once('exit',()=>{clearTimeout(t);done()});entry.proc.kill('SIGTERM')})}
+export async function initialize(release,instance,configuration,enrollment,tlsKey,tlsCert,{signal}={}){
+ signal?.throwIfAborted();
  process.umask(0o077);const m=verifyRelease(directory(release)),c=config(configuration);
  demand(enrollment&&Object.keys(enrollment).sort().join()==='accounts,businesses,grants','Invalid enrollment');
  demand(enrollment.accounts?.length>=1&&enrollment.accounts.length<=10,'Internal accounts required');
@@ -56,11 +67,15 @@ export async function initialize(release,instance,configuration,enrollment,tlsKe
   const observations=new MonitoringStore(resolve(instance,'monitoring.sqlite'));observations.close();const receiver=new HostReceiver(resolve(instance,'receiver.sqlite'));receiver.close();
   runtimeConfig(instance,release);
  }finally{unlock()}
+ signal?.throwIfAborted();
  const provisioner=child(instance,release,'kernel.mjs',['bootstrap']);
+ let abortReady;
+ const cancelled=signal?new Promise((yes,no)=>{abortReady=()=>no(signal.reason);signal.addEventListener('abort',abortReady,{once:true})}):null;
  try{
-  await provisioner.ready;
-  for(const account of enrollment.accounts){const body=JSON.stringify(account),r=await fetch(`http://127.0.0.1:${c.kernelPort}/enroll`,{method:'POST',headers:{authorization:`Bearer ${readFileSync(resolve(instance,'alpha-key.txt'),'utf8')}`,'content-type':'application/json','content-length':String(Buffer.byteLength(body))},body,redirect:'error',signal:AbortSignal.timeout(5000)});await r.body?.cancel();demand(r.status===200,'Internal account initialization failed; partial directory retained')}
- }finally{await stop(provisioner)}
+  await (cancelled?Promise.race([provisioner.ready,cancelled]):provisioner.ready);
+  for(const account of enrollment.accounts){signal?.throwIfAborted();const body=JSON.stringify(account),requestTimeout=AbortSignal.timeout(5000),r=await fetch(`http://127.0.0.1:${c.kernelPort}/enroll`,{method:'POST',headers:{authorization:`Bearer ${readFileSync(resolve(instance,'alpha-key.txt'),'utf8')}`,'content-type':'application/json','content-length':String(Buffer.byteLength(body))},body,redirect:'error',signal:signal?AbortSignal.any([signal,requestTimeout]):requestTimeout});await r.body?.cancel();demand(r.status===200,'Internal account initialization failed; partial directory retained')}
+ }finally{if(abortReady)signal.removeEventListener('abort',abortReady);await stop(provisioner)}
+ signal?.throwIfAborted();
  write(resolve(instance,'state.json'),{profile:PROFILE,compatibility:m.compatibility});write(resolve(instance,'current.json'),{current:release,previous:null});
  return{initialized:true,buildId:m.buildId};
 }
@@ -91,20 +106,33 @@ export function restore(source,destination,release){
 }
 export async function serve(instance,onReady=()=>{}){
  process.umask(0o077);directory(instance);demand(process.getuid?.()!==0&&(lstatSync(instance).mode&0o077)===0,'Serve as the private instance owner, never root');const unlockManager=lock(instance,'manager',true);let unlockActivity,kernel,server;
+ let stopping=false,announced=false,finish;
+ const shutdown=new Promise(done=>{finish=()=>{stopping=true;done()}});
+ const signals=['SIGTERM','SIGINT','disconnect'];for(const name of signals)process.once(name,finish);
  try{
   const exclusive=lock(instance,'activity',true);
   let release,c;try{release=read(resolve(instance,'current.json')).current;const m=verifyRelease(release);checkState(instance,m);c=settings(instance);runtimes(c,m);runtimeConfig(instance,release)}finally{exclusive()}
   unlockActivity=lock(instance,'activity',false);
-  kernel=child(instance,release,'kernel.mjs');server=child(instance,release,'server.mjs');
-  const [kernelReady]=await Promise.all([kernel.ready.catch(()=>null),server.ready]);
-  onReady({event:'ready',origin:c.origin,buildId:read(resolve(release,'release.json')).buildId,identityAvailable:!!kernelReady,kernelPid:kernelReady?.pid??null});
-  await new Promise(resolve=>{
-   let stopping=false;const finish=()=>{stopping=true;resolve()};
-   for(const s of ['SIGTERM','SIGINT','disconnect'])process.once(s,finish);
-   // Expected child exits during shutdown are not service failures.
-   // A kernel failure leaves the monitor alive for existing sessions.
-   kernel.proc.once('exit',()=>{if(!stopping)process.stdout.write(JSON.stringify({event:'identity_unavailable'})+'\n')});
-   server.proc.once('exit',()=>{if(!stopping)process.exitCode=1;finish()});
-  });
- }finally{await stop(server);await stop(kernel);unlockActivity?.();unlockManager()}
+  // Start the identity kernel before the HTTPS worker so their cold starts do
+  // not compete under a small CPU/memory budget. Each deadline stays bounded.
+  kernel=child(instance,release,'kernel.mjs');
+  kernel.proc.once('exit',()=>{if(announced&&!stopping)process.stdout.write(JSON.stringify({event:'identity_unavailable',identityFailure:kernel.failureReason??'process_exit'})+'\n')});
+  let identityFailure=null;
+  const kernelReady=await Promise.race([kernel.ready.catch(error=>{identityFailure=error.code;return null}),shutdown.then(()=>null)]);
+  if(stopping)return;
+  // A failed kernel must release its resources before the degraded monitor
+  // starts. Existing monitoring sessions remain readable without new logins.
+  if(!kernelReady)await stop(kernel);
+  if(stopping)return;
+  server=child(instance,release,'server.mjs');
+  server.proc.once('exit',()=>{if(announced&&!stopping){process.exitCode=1;finish()}});
+  await Promise.race([server.ready,shutdown]);
+  if(stopping)return;
+  if(!alive(server)||server.failureReason)throw startupError(server.failureReason??'process_exit');
+  const identityAvailable=!!kernelReady&&alive(kernel)&&!kernel.failureReason;
+  if(!identityAvailable)identityFailure??=kernel.failureReason??'process_exit';
+  announced=true;
+  onReady({event:'ready',origin:c.origin,buildId:read(resolve(release,'release.json')).buildId,identityAvailable,identityFailure:identityAvailable?null:identityFailure,kernelPid:identityAvailable?kernelReady.pid??null:null});
+  await shutdown;
+ }finally{for(const name of signals)process.removeListener(name,finish);await stop(server);await stop(kernel);unlockActivity?.();unlockManager()}
 }
