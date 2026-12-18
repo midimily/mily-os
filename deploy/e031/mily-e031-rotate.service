@@ -1,0 +1,28 @@
+[Unit]
+Description=Mily E031 rotate vite-ai/production telemetry
+After=mily-platform-e025.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=@ROOT@
+ExecStartPre=+/usr/bin/touch /run/mily-platform-e025.lock
+ExecStart=/usr/bin/flock -n -E 75 -F /run/mily-platform-e025.lock /usr/bin/setpriv --reuid=mily-platform --regid=mily-platform --clear-groups --no-new-privs /usr/bin/env -i PATH=/usr/bin:/bin LANG=C.UTF-8 /usr/bin/python3 -I -B ./rotate.py rotate
+TimeoutStartSec=90
+Nice=15
+IOSchedulingClass=idle
+CPUWeight=10
+IOWeight=10
+CPUQuota=10%
+MemoryMax=64M
+MemorySwapMax=0
+TasksMax=8
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectControlGroups=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ReadWritePaths=/srv/mily-platform-e025/instance /srv/mily-platform-e025/e031-vite-ai-production -/run/mily-platform-e025.lock

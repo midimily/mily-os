@@ -1,0 +1,37 @@
+[Unit]
+Description=Mily E031 passive telemetry for vite-ai/production
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=exec
+WorkingDirectory=@ROOT@
+ExecStartPre=+/usr/bin/touch /run/mily-e029-a.lock
+ExecStart=/usr/bin/flock -n -E 75 -F /run/mily-e029-a.lock /usr/bin/setpriv --reuid=mily-collector --regid=mily-collector --clear-groups --no-new-privs /usr/bin/env -i PATH=/usr/bin:/bin LANG=C.UTF-8 /bin/bash ./launch.sh run
+Restart=on-failure
+RestartSec=300
+RestartPreventExitStatus=78
+TimeoutStopSec=10
+KillMode=control-group
+Nice=15
+IOSchedulingClass=idle
+CPUWeight=10
+IOWeight=10
+CPUQuota=10%
+MemoryAccounting=yes
+MemoryHigh=96M
+MemoryMax=128M
+MemorySwapMax=0
+TasksMax=32
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectControlGroups=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ReadWritePaths=/srv/mily-collector-e029/private/current/data -/run/mily-e029-a.lock
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,42 @@
+{
+  "schema_version": 2,
+  "plan_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "stream_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "sequence": 1,
+  "events": [
+    {
+      "definition_id": "approval_delivery",
+      "definition_version": "1.0.0",
+      "resource_key": "approval-notice",
+      "sample": {
+        "schema_version": 1,
+        "task_key": "approval-notice",
+        "observed_at": 1797469200000,
+        "last_heartbeat_at": 1797469185000,
+        "last_success_at": null,
+        "backlog": 0,
+        "oldest_pending_age_seconds": 0
+      }
+    },
+    {
+      "definition_id": "notice_send",
+      "definition_version": "1.0.0",
+      "resource_key": "approval-notice",
+      "sample": {
+        "schema_version": 1,
+        "definition_id": "notice_send",
+        "definition_version": "1.0.0",
+        "resource_key": "approval-notice",
+        "observed_at": 1797469200000,
+        "window_start": 1797468300000,
+        "window_end": 1797469200000,
+        "dimensions": {},
+        "counts": {
+          "sent": 17,
+          "failed": 2,
+          "unknown": 1
+        }
+      }
+    }
+  ]
+}

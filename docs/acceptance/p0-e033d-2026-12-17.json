@@ -1,0 +1,111 @@
+{
+  "version": "E033-D",
+  "localDate": "2026-12-17",
+  "timezone": "Asia/Hong_Kong",
+  "production": false,
+  "sourceSha256": {
+    "p0/analysis/cost.mjs": "ad7a9bb4f6945214a4c6d0eafc4c6d21be5afa56577cdf08ded54f561861c21b",
+    "p0/analysis/platform.mjs": "64f4fd025f68810d22111e1d2f45497b50792e5b2dbda568cf3c453d8143e744",
+    "p0/platform/notifications.mjs": "04803502caab014c8b33facb9758cbfae16283bb1eaccd67861e3b80c0a58b0d",
+    "package.json": "8bba5b7b42e8324b5fa0a4c65d960e2d947f377a4139e44a23564c82b2378991",
+    "scripts/platform-budget.mjs": "dd561e138ad56723918fac8900193a895652e0a4849c12cedd5da10b5ad8e219",
+    "scripts/release/e033c/full.py": "efde65c589d5a91b86f25ede294f9c21eb901b72bc58409f73f30de311427cfc",
+    "scripts/release/e033c/test_full.py": "55c05c357644e4bb4790c58dc7c7c3dd47d730b5134098b57624af3a2e407489",
+    "tests/e033c-platform.test.mjs": "d41db1eadda1e2553d1252d101d993e89a40407252d316e043162679ee374fb2",
+    "tests/e033d-budget.test.mjs": "6c6c72b303587cf173e010db87fa144f4c185f14441f153e1cb526fb9827dae2"
+  },
+  "budget": {
+    "period": "UTC month",
+    "warningSettledUsd": 60,
+    "capIncludingReservationsUsd": 100,
+    "usage": "synthetic",
+    "externalDeliveries": 0,
+    "realModelRequests": 0
+  },
+  "firstAttempt": {
+    "mode": "day",
+    "state": "exited",
+    "exit": 1,
+    "samples": 40,
+    "expected": 1441,
+    "trend": {
+      "state": "observed",
+      "durationSec": 2317.82,
+      "windowSamples": 15,
+      "currentMedianMiB": 677.31,
+      "currentWindowDeltaMiB": 25.63,
+      "sampledMaxMiB": 708.48,
+      "swapMaxMiB": 0.0,
+      "cpuOneCoreMeanPct": 0.689,
+      "cpuOneCoreMaxPct": 1.258,
+      "maxTasks": 31,
+      "eventDeltas": {
+        "memoryHigh": 0,
+        "memoryMax": 0,
+        "oom": 0,
+        "oomKill": 0
+      },
+      "roundP95Ms": 135
+    },
+    "oomKilled": false,
+    "complete": false,
+    "capacityValidated": false
+  },
+  "retrySnapshot": {
+    "mode": "day",
+    "state": "running",
+    "exit": null,
+    "samples": 12,
+    "expected": 1441,
+    "clockRechecks": 0,
+    "trend": {
+      "state": "observed",
+      "durationSec": 660.85,
+      "windowSamples": 6,
+      "currentMedianMiB": 661.05,
+      "currentWindowDeltaMiB": 8.58,
+      "sampledMaxMiB": 664.1,
+      "swapMaxMiB": 0.0,
+      "cpuOneCoreMeanPct": 0.65,
+      "cpuOneCoreMaxPct": 0.865,
+      "maxTasks": 31,
+      "eventDeltas": {
+        "memoryHigh": 0,
+        "memoryMax": 0,
+        "oom": 0,
+        "oomKill": 0
+      },
+      "roundP95Ms": 161
+    },
+    "oomKilled": false,
+    "complete": false,
+    "capacityValidated": false,
+    "lastSampleLocal": "16:09"
+  },
+  "testResults": {
+    "all": {
+      "tests": 352,
+      "pass": 352,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "series": {
+      "tests": 70,
+      "pass": 70,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "tcp": {
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  }
+}

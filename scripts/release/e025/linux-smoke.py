@@ -65,9 +65,13 @@ def host():
     der = sp.check_output(['openssl', 'pkey', '-pubin', '-in', key, '-outform', 'DER'])
     check(sha256(der).hexdigest() == SIGNER, 'Unexpected signer')
     files = [*inputs(old, key, True), *inputs(release, key, False), (here, 'suite.py')]
+    run_lab(root,files,args.profile)
+
+
+def run_lab(root, files, profile, *, background=None, phase_input=None):
     docker = ['docker', '--config', root / '.local/p0/docker', '--host',
               'unix://' + str(Path.home() / '.colima/mily-os-p0/docker.sock')]
-    name = 'mily-e025-smoke-' + secrets.token_hex(8)
+    name = ('mily-e033c-' if background else 'mily-e025-smoke-') + secrets.token_hex(8)
     volume = name + '-data'
     run = [*docker, 'run', '--rm', '--name', name, '--pull=never', '--platform=linux/amd64',
            '--network=none', '--read-only', '--cap-drop=ALL', '--security-opt=no-new-privileges',
@@ -93,6 +97,7 @@ if libc.prctl(41, 1, 0, 0, 0) or libc.prctl(42, 0, 0, 0, 0) != 1:
 with tarfile.open(fileobj=sys.stdin.buffer, mode='r|') as source:
     source.extractall(filter='data')
 """
+    detached = False
     sp.run([*docker, 'volume', 'create', volume], check=True, stdout=sp.DEVNULL)
     try:
         sp.run([*limited(512), '--user=0:0', '--cap-add=CHOWN', '--entrypoint=/bin/chown', IMAGE, '1000:1000',
@@ -112,29 +117,45 @@ with tarfile.open(fileobj=sys.stdin.buffer, mode='r|') as source:
             finally:
                 if proc.poll() is None:
                     proc.kill()
+        if background:
+            # Keep completed logs until the operator exports them. Only the
+            # disposable lab volume is shared across staging and measurement.
+            command = limited(900)
+            command.remove('--rm')
+            sp.run([*command, '-d', '--label=mily.e033c=' + background,
+                    '--log-opt=max-size=8m', '--log-opt=max-file=1', *cmd,
+                    policy + "runpy.run_path('/lab/suite.py', run_name='__main__')",
+                    background], check=True, stdout=sp.DEVNULL)
+            detached = True
+            return name
         for phase in ('old', 'new', 'rollback'):
-            mib = 512 if args.profile == '512' or (args.profile == 'e025-512' and phase == 'new') else 900
+            mib = 512 if profile == '512' or (profile == 'e025-512' and phase == 'new') else 900
             print(json.dumps({'phase': phase, 'qemuMemoryLimitMiB': mib}), flush=True)
+            # Allow a local rehearsal to issue a credential only after the preceding
+            # phase committed. Keep sensitive input off argv and out of the lab logs.
+            payload = phase_input(phase) if phase_input else None
+            pipe = {'input':payload} if payload else {'stdin':sp.DEVNULL}
             result = sp.run([*limited(mib), *cmd, policy + "runpy.run_path('/lab/suite.py', run_name='__main__')",
-                             phase, str(mib)], stdin=sp.DEVNULL, timeout=270)
+                             phase, str(mib)], timeout=270, **pipe)
             check(result.returncode == 0, 'Linux smoke failed during ' + phase)
-        print(json.dumps({'passed': True, 'profile': args.profile, 'capacityValidated': False}))
+        print(json.dumps({'passed': True, 'profile': profile, 'capacityValidated': False}))
     finally:
         # Restrict cleanup to the uniquely named local resources we created.
-        sp.run([*docker, 'rm', '-f', name], stdout=sp.DEVNULL, stderr=sp.DEVNULL, timeout=30)
-        sp.run([*docker, 'volume', 'rm', volume], check=True, stdout=sp.DEVNULL, timeout=30)
+        if not detached:
+            sp.run([*docker, 'rm', '-f', name], stdout=sp.DEVNULL, stderr=sp.DEVNULL, timeout=30)
+            sp.run([*docker, 'volume', 'rm', volume], check=True, stdout=sp.DEVNULL, timeout=30)
 
 
-def certificate(dir, name, kind):
+def certificate(dir, name, kind, days=1):
     dir.mkdir()
     key, cert = dir / 'tls-key.pem', dir / 'tls-cert.pem'
-    sp.run(['openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', '-keyout',
+    sp.run(['openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', str(days), '-keyout',
             key, '-out', cert, '-subj', '/CN=' + name, '-addext', 'subjectAltName=' + kind + ':' + name,
             '-addext', 'basicConstraints=critical,CA:FALSE'], check=True, timeout=45, stderr=sp.DEVNULL)
     return key, cert
 
 
-def exercise(instance, ca, account, token, cookies):
+def exercise(instance, ca, account, token, cookies, on_session=None):
     cfg = json.loads((instance / 'config.json').read_text())
     app = Path(json.loads((instance / 'current.json').read_text())['current'])
     public = cfg['port'] == 8447
@@ -142,7 +163,7 @@ def exercise(instance, ca, account, token, cookies):
     check(cfg['listenHost'] == ('0.0.0.0' if public else LOOP), 'Unexpected bind setting')
     ctx = ssl.create_default_context(cafile=str(ca))
 
-    def api(path, body=None, cookie=None, collector=False, extra=None):
+    def api(path, body=None, cookie=None, collector=False, extra=None, method=None):
         conn = http.client.HTTPSConnection(host, cfg['port'], context=ctx, timeout=15)
         headers = {'Authorization': 'Bearer ' + token} if collector else {
             'sec-fetch-site': 'same-origin', 'x-mily-request': 'monitor', 'origin': cfg['origin']}
@@ -151,7 +172,7 @@ def exercise(instance, ca, account, token, cookies):
         if body:
             headers['content-type'] = 'application/json'
         try:
-            conn.request('POST' if body else 'GET', path, json.dumps(body) if body else None,
+            conn.request(method or ('POST' if body else 'GET'), path, json.dumps(body) if body else None,
                          headers={**headers, **(extra or {})})
             response = conn.getresponse()
             data = response.read(1024*1024)
@@ -183,6 +204,8 @@ def exercise(instance, ca, account, token, cookies):
         status, value, _ = api('/monitor/api/login', account)
         check(status == 200 and value, 'Login failed')
         cookie = value.split(';', 1)[0]
+        if on_session is not None:
+            return on_session(api, cookie, ready)
         path = '/monitor/api/businesses/synthetic/test/host'
         check(api('/monitor/api/businesses/other/test/host', cookie=cookie)[0] == 404, 'Scope violation')
 

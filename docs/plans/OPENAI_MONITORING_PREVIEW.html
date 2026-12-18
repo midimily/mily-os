@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>米立AI · 监控解读与费用试算（离线原型）</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#132d3c;--muted:#506876;--rule:#dce4e6;--teal:#086a60;--wash:#e8f5f1;--rust:#9f411c;--warm:#fff0e7}
+body{margin:0;background:#f2f6f6;color:var(--ink);font:15px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:1200px;width:92%;margin:auto}
+header{background:var(--ink);color:white}
+.bar,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bar{padding:16px 0;color:#cfe0e5;font-size:13px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.5px;color:white;font-size:18px}
+.brand span{border-left:1px solid #67808c;padding-left:12px;color:#b3d1d5;font:600 14px ui-monospace,monospace}
+h1,h2,h3,p,ul,dl,dd{margin:0}
+h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.5px;line-height:1.35;margin-bottom:7px}
+h2{font-size:19px;line-height:1.4}
+h3{font-size:15px}
+.intro{padding:30px 0 24px}
+small,.muted,footer{color:var(--muted);font-size:13px}
+.scope{color:var(--teal);font-size:14px;font-weight:600}
+.layout{display:grid;grid-template-columns:minmax(0,1.56fr) minmax(350px,1fr);gap:22px;align-items:start}
+.panel{border:1px solid var(--rule);border-radius:18px;padding:clamp(18px,2.3vw,30px);background:white;box-shadow:0 3px 9px #14384b05}
+button,input,select{font:inherit;color:inherit;background:white;border:1px solid #bcced3;border-radius:8px;min-width:0}
+button,select{cursor:pointer}
+button{padding:8px;font-size:14px;line-height:1.45}
+button:hover{border-color:var(--teal);color:var(--teal)}
+button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:white;font-weight:600}
+:focus-visible{outline:3px solid #1092d9;outline-offset:3px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:18px 0}
+.topic{padding-top:5px}
+#question{font-size:clamp(19px,2vw,23px);margin-bottom:14px;line-height:1.5}
+.badge,.ref{color:var(--teal);background:var(--wash);padding:4px 10px;border-radius:6px;font-weight:600;font-size:13px}
+.ref{padding:3px 7px;text-align:center;font:600 13px ui-monospace,monospace}
+.warn{color:var(--rust);background:var(--warm)}
+ul{padding:0;list-style:none}
+li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--rule)}
+li b{font-weight:600;font-size:14px;text-align:right}
+.alert{color:var(--rust)}
+.result{padding:20px;margin:22px 0 12px;background:#f2f7f8;border-radius:12px}
+dt{color:var(--teal);font-size:13px;font-weight:700;margin:11px 0 2px}
+dt:first-child{margin-top:0}
+dd{font-size:15px}
+.numbers{margin:18px 0;background:var(--ink);color:white;padding:20px;border-radius:12px}
+.numbers span{color:#c4dce2;font-size:13px}
+#cost{font-size:clamp(28px,3vw,38px);font-weight:650;letter-spacing:-1px;line-height:1.4;display:block;overflow-wrap:anywhere}
+#details{color:#a7e5da;font-size:13px;margin-top:5px}
+.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-size:13px;color:var(--muted);font-weight:500}
+input,select{width:100%;color:var(--ink);font-size:16px;line-height:1.5;margin-top:5px;padding:7px 9px;height:42px}
+#rates{margin:5px 0 14px;display:block}
+#presets{margin:12px 0 18px}
+#presets button{font-size:13px;padding:7px 2px}
+#limits{border-radius:8px;font-size:14px;padding:12px 14px;display:block;margin-bottom:10px}
+.ok{color:#0b5d55;background:var(--wash)}
+footer{padding:24px 0 36px}
+@media(max-width:880px){.layout{grid-template-columns:1fr}.wrap{max-width:680px}}
+@media(max-width:480px){
+  .intro{padding:20px 0}.bar{padding:12px 0;gap:4px}.layout{gap:16px}
+  .panel{padding:16px}.result{padding:15px}.row{gap:5px}
+  .three{gap:5px}button{font-size:13px;padding:10px 1px}
+  li{font-size:14px;gap:8px}li b{font-size:13px}
+  .inputs{gap:10px}.inputs label{font-size:12px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true"><path d="M2 15h6l4-11 6 18 4-11 3 4h3" stroke="#79e0cb" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg>米立AI<span>mily-os</span></div>
+  <div>离线原型 · 合成数据 · 不调用 API</div>
+</div></header>
+<main class="wrap">
+  <div class="intro row">
+    <div><h1>监控解读与费用试算</h1><p class="muted">切换场景查看证据，再按预计的分析次数试算费用。</p></div>
+    <p class="scope">微搭AI / vite-ai / production 示例</p>
+  </div>
+  <div class="layout">
+    <section class="panel" aria-labelledby="evidence-title">
+      <div class="row"><h2 id="evidence-title">当前状态怎么判断？</h2><span id="mode" class="badge"></span></div>
+      <div class="three" id="scenes" role="group" aria-label="切换合成场景">
+        <button data-scene="ready">就绪失败</button><button data-scene="missing">覆盖缺口</button><button data-scene="stale">样本过期</button>
+      </div>
+      <div class="topic" aria-live="polite">
+        <h3 id="question"></h3>
+        <div class="row"><b id="status" class="badge warn"></b><small id="age"></small></div>
+        <ul id="evidence" aria-label="本地证据"></ul>
+        <dl id="answer" class="result"></dl>
+        <p id="note" class="muted"></p>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="pricing-title">
+      <div class="row"><h2 id="pricing-title">分析费用</h2><small>USD · 30 天</small></div>
+      <div class="numbers" aria-live="polite">
+        <span>限额与赠金抵扣前的估算</span>
+        <output id="cost" for="model input output count"></output>
+        <p id="details"></p>
+      </div>
+      <label>候选模型
+        <select id="model">
+          <option value="luna">GPT-6 Luna · 短分析</option>
+          <option value="sol">GPT-6.2 Sol · 复盘对照</option>
+        </select>
+      </label>
+      <small id="rates"></small>
+      <div class="inputs">
+        <label>单次输入 token<input type="number" id="input" value="4000" min="1" max="10000" step="1" required></label>
+        <label>单次输出 token<input type="number" id="output" value="800" min="1" max="2000" step="1" required></label>
+        <label>每日模型调用次数<input type="number" id="count" value="10" min="0" max="10000" step="1" required></label>
+        <label>试算月预算（美元）<input type="number" id="budget" value="2" min="0" max="10000" step="0.01" required></label>
+      </div>
+      <div class="three" id="presets" role="group" aria-label="选择每天的模型调用次数">
+        <button data-count="10">每天 10 次</button><button data-count="50">每天 50 次</button><button data-count="1440">每分钟一次</button>
+      </div>
+      <div id="limits" role="status"></div>
+      <p class="muted">建议试点仅用 Luna，每天最多 50 次和 $0.10，每次最多输入 4,000、输出 800 个 token。月预算仅供对照，未写入平台。</p>
+    </section>
+  </div>
+  <noscript>请在浏览器中启用本地 JavaScript 查看示例和试算。</noscript>
+</main>
+<footer class="wrap">按 2026-12-16 OpenAI 标准短上下文单价试算。输入含指令与证据，输出含推理。未计缓存、工具及附加费用。本页不读取账户或保存设置，实际赠金和账单请在 API 平台核对。</footer>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const cases = {
+  ready: {
+    mode:'模型解读示例', question:'进程还在运行，为什么服务没准备好？',
+    status:'就绪检查失败', age:'同一次采样 · 22 秒前',
+    evidence:[['S1','主服务进程','运行中'], ['S2','存活检查 live','通过'], ['S3','就绪检查 ready','HTTP 状态异常']],
+    answer:[
+      ['影响范围','S1 和 S2 表明进程能响应存活检查。S3 表明就绪检查未通过。依赖就绪条件的请求可能失败。'],
+      ['可能原因','应用可能仍在初始化，也可能有依赖暂时不可用。仅凭 S3 无法确定数据库故障。'],
+      ['建议先查','对照最近一次就绪成功时间和依赖检查，再核实外部请求成功率。缺少外部证据时，整站可用性仍未知。']
+    ],
+    note:'当前采集器只传回 http_status 分类，无法从中读出具体状态码。此处的分析由人工编写，模型无权执行修复。'
+  },
+  missing: {
+    mode:'本地解释 · 零调用', question:'已经收到上报，为什么只有 8 项有效？',
+    status:'覆盖 8/12 · 整体未知', age:'主机与应用 · 36 秒前',
+    evidence:[['H1','主机资源','5/5 有效'], ['S1','主服务、存活与就绪','3/3 有效'], ['T1','审批提醒任务','0/4 未配置']],
+    answer:[
+      ['已知事实','主机 5 项、应用 7 项中共有 8 项具备新鲜证据。覆盖数包含有明确失败结果的检查。'],
+      ['缺失证据','T1 缺少任务心跳、最近成功时间、积压数和最老待处理时长。无法判断提醒任务是否正常。'],
+      ['建议先查','确认业务是否启用审批提醒，再核对任务摘要来源、采集账号的读取权限和摘要时间。']
+    ],
+    note:'现有字段已足够解释覆盖缺口。刷新页面或查看这条说明均无需模型。'
+  },
+  stale: {
+    mode:'本地解释 · 零调用', question:'刚才能看见的数据，为什么又变成未知？',
+    status:'样本过期 · 当前未知', age:'最近一次采集 · 242 秒前',
+    evidence:[['H1','主机样本','242 秒前'], ['S1','应用样本','242 秒前'], ['P1','样本有效期','180 秒']],
+    answer:[
+      ['已知事实','H1 和 S1 均已超过 P1 规定的有效期 62 秒，旧结果不能代表当前状态。'],
+      ['缺失证据','没有更新的采样和回执，无法区分单次采集结束、上报中断与应用异常。'],
+      ['建议先查','E029 只提供单次采集。先核对是否有后续采样，再比对 A 端队列和 B 端两路接收时间。']
+    ],
+    note:'过期不代表宕机或恢复。仅补发原样本不会延长它的有效期。'
+  }
+};
+function label(tag, value, className = '') {
+  const node = document.createElement(tag);
+  node.textContent = value;
+  node.className = className;
+  return node;
+}
+function pressed(group, key, selected) {
+  for (const button of byId(group).querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', String(button.dataset[key] === selected));
+  }
+}
+function showScene(name) {
+  const scene = cases[name];
+  pressed('scenes', 'scene', name);
+  for (const key of ['mode','question','status','age','note']) byId(key).textContent = scene[key];
+  byId('evidence').replaceChildren(...scene.evidence.map(([ref,check,value],index) => {
+    const row = document.createElement('li');
+    row.append(label('span',ref,'ref'), label('span',check), label('b',value,index === 2 && name !== 'stale' ? 'alert' : ''));
+    return row;
+  }));
+  byId('answer').replaceChildren(...scene.answer.flatMap(([title,content]) => [label('dt',title), label('dd',content)]));
+}
+// Keep integer units of $0.0000001 until display.
+const rates = {luna:[1,5], sol:[20,100]};
+const unit = 10000000;
+function money(amount, digits) {
+  if (amount > 0 && amount < unit/100) digits = 7;
+  const [whole, decimals] = (amount/unit).toFixed(digits).split('.');
+  return '$' + whole + '.' + (decimals.slice(0,2) + decimals.slice(2).replace(/0+$/,''));
+}
+function estimate() {
+  const model = byId('model').value;
+  const [inRate,outRate] = rates[model];
+  byId('rates').textContent = '每百万 token 输入 $' + (inRate/10).toFixed(2) + '，输出 $' + (outRate/10).toFixed(2);
+  const fields = ['input','output','count','budget'].map(byId);
+  const [input,output,count,budget] = fields.map(field => field.valueAsNumber);
+  const limits = byId('limits');
+  pressed('presets','count',String(count));
+  if (fields.some(field => !field.validity.valid)) {
+    byId('cost').textContent = '—';
+    byId('details').textContent = '请核对输入后再试算';
+    limits.className = 'warn';
+    limits.textContent = '输入 1–10,000、输出 1–2,000、每天 0–10,000 次，均为整数。月预算为 0–10,000 美元，最多两位小数。';
+    return;
+  }
+  const single = input*inRate + output*outRate;
+  const daily = single*count;
+  const total = daily*30;
+  byId('cost').textContent = money(total,2);
+  byId('details').textContent = '每次 ' + money(single,7) + '  ×  ' + (count*30).toLocaleString('en-US') + ' 次';
+  const issues = [];
+  if (model !== 'luna') issues.push('模型仅供对照');
+  if (input > 4000 || output > 800) issues.push('超过单次 token 上限');
+  if (count > 50) issues.push('超过每日次数');
+  if (daily > unit/10) issues.push('超过每日金额');
+  const remaining = Math.round(budget*unit) - total;
+  const comparison = remaining < 0 ? '超出月预算 ' + money(-remaining,2) :
+    remaining === 0 ? '恰好用完月预算' : '月预算余量 ' + money(remaining,2);
+  limits.className = issues.length || remaining < 0 ? 'warn' : 'ok';
+  limits.textContent = [comparison, ...issues].join(' · ');
+}
+for (const button of byId('scenes').querySelectorAll('button')) {
+  button.addEventListener('click',() => showScene(button.dataset.scene));
+}
+for (const button of byId('presets').querySelectorAll('button')) {
+  button.addEventListener('click',() => {byId('count').value = button.dataset.count; estimate();});
+}
+for (const field of document.querySelectorAll('input, select')) field.addEventListener('input',estimate);
+showScene('ready');
+estimate();
+</script>
+</body>
+</html>

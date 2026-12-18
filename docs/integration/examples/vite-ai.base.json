@@ -1,0 +1,29 @@
+{
+  "manifest_version": 1,
+  "project_key": "vite-ai",
+  "revision": "1.0.0",
+  "owner": "product-maintainers",
+  "resources": [
+    {
+      "key": "approval-notice",
+      "kind": "task",
+      "feature": "moment-approval",
+      "applies_when": "approval_notice_enabled"
+    }
+  ],
+  "definitions": [
+    {
+      "id": "approval_delivery",
+      "version": "1.0.0",
+      "resource": "approval-notice",
+      "template": "task.v1",
+      "source_alias": "approval_summary",
+      "interval_seconds": 60,
+      "display_name": "审批提醒",
+      "count_unit": "group_delivery",
+      "dimensions": {},
+      "data_class": "operational_aggregate",
+      "sample": "approval-notice.sample.json"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "format": 1,
+  "purpose": "planning-only",
+  "product": {
+    "businessId": "vite-ai",
+    "name": "微搭AI",
+    "domain": "vite-ai.com",
+    "owner": null,
+    "criticality": null
+  },
+  "target": {
+    "environment": "production",
+    "lifecycle": "pending",
+    "sourceRevision": "c49b48f142ed87bd9321025db259a397c9ac5faa",
+    "deployedRevision": null,
+    "platformGrantConfirmed": false,
+    "collectorInstallationId": null
+  },
+  "candidate": {
+    "intervalMs": 60000,
+    "host": {
+      "ttlMs": 180000,
+      "checks": ["cpu", "memory", "disk", "inode", "uptime"]
+    },
+    "application": {
+      "serviceUnit": "viteai-product.service",
+      "healthProfile": "product-v1",
+      "baseUrl": "http://127.0.0.1:3002",
+      "taskKey": "approval-notice",
+      "summaryFile": null
+    },
+    "policy": {
+      "ttlMs": 180000,
+      "heartbeatTtlMs": 180000,
+      "successTtlMs": 3600000,
+      "maxBacklog": 10,
+      "maxPendingAgeSeconds": 300
+    },
+    "serviceChecks": ["service", "live", "ready"],
+    "taskChecks": ["task-heartbeat", "task-success", "task-backlog", "task-oldest"]
+  },
+  "followUp": {
+    "externalPaths": ["/", "/login"],
+    "serviceUnits": [
+      "viteai-callback.service",
+      "viteai-wecom-gateway.service",
+      "viteai-aibot-websocket.service",
+      "viteai-customized-template.service",
+      "viteai-wechat-platform.service"
+    ]
+  }
+}

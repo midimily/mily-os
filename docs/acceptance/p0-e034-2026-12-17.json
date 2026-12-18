@@ -1,0 +1,481 @@
+{
+  "version": "E034",
+  "date": "2026-12-17",
+  "timezone": "Asia/Hong_Kong",
+  "production": false,
+  "externalAI": false,
+  "signedInstaller": true,
+  "synthetic": true,
+  "sourcesSha256": {
+    "deploy/e033f/https-guard.mjs": "2fc6800b500ea89e6f1bbdc29ab259b6132b781d99082ba199424c15d1dd6535",
+    "deploy/e034/control.mjs": "3847ff6fdd04575667b58addeadb38ef5c9de961f91b073869a1c7d36a8d3e32",
+    "deploy/e034/policy.mjs": "6f3fe5b0d2ccd8ff65f77cf193f4b9f6ad0170f1a62044e761464a4d6ba72bd7",
+    "deploy/e034/provision.mjs": "b93b9154b6a6826e19ab5b9b3ee5dbd96b75bddc2771d9f58951057b477fbbb9",
+    "deploy/e034/upgrade.py": "5a38a3a6df6a83ae326a4d018fdc960f08b943f015f08d35aece52af47df7ded",
+    "deploy/e034/worker.py": "14c6d15a84aab6d64c3e41f4e80765790df482bc30071e465459274a1c38de6d",
+    "docs/releases/VPS_E034_PLATFORM.md": "07221f396e73e534b2c8cf4f1362d0cf5a97392c8537b34308d30e6970f67a52",
+    "p0/platform/activation.mjs": "847a42888a0e2a6890547a7d2dba5a70ba3e771eb2d4efa0f7b8630267ed1969",
+    "p0/platform/console.mjs": "2d3acd4dbabe6d0f8a8ea20aba7ecafdf4779de2b05e15e8372eb0b806a9e7bb",
+    "p0/platform/dashboard.mjs": "566f0c9ca4e4a3a076055926d2d0492bfe5541313251911a01df9019ae2d13ff",
+    "p0/platform/edge.mjs": "5c2ea3ac2ccb387e9b94e6751ad2eac9ad92d243beac372755751eb786d8aa3e",
+    "p0/platform/grants.mjs": "77f6359b3079f0a68d063419315d68ecb4cb5aa4aaf6d85e08715cf18a16a355",
+    "p0/platform/http.mjs": "f1b09dde129dbbf0512a2ec3363e516bee6f68ff906e69ba95c48908a6a5bb0b",
+    "p0/platform/ingest.mjs": "9481003b5985e2d6d5d97b9f6383d675fcc036abee5ac3476a18640987fee46b",
+    "p0/platform/insights.mjs": "be0643c2f31c6876f6b7694e0dc5319c27650783b94f62cf655ec5c9b7171a74",
+    "p0/platform/notifications.mjs": "04803502caab014c8b33facb9758cbfae16283bb1eaccd67861e3b80c0a58b0d",
+    "p0/platform/observer.mjs": "cae0f61908e0697b54551eda32e98a980344de358699f1e0021893bfeb11209c",
+    "p0/platform/pilot.mjs": "d4e91250c8b4cb8de25c91eab9c6eddba8513bbcae95ca065c57fc32ffa97512",
+    "p0/platform/private-file.mjs": "27e2a1aaccc4721592e8cc3b2bec03d3206c500d4057a51128149abbb55094bc",
+    "p0/platform/reception.mjs": "2ad9a82f427a43b008318d7fa6ba23c166852d1d7d93ae87af1cbc832fbc4087",
+    "p0/platform/recovery.mjs": "bdf5cf02644265fa83d13b5aa0e1de53f87d75c8be7795c12d7b705dfe97e299",
+    "p0/platform/registry.mjs": "6131878b6814cba916a18572843449443ab22440e1c8cc3b6b68404b3f2fce8c",
+    "p0/platform/runtime.mjs": "b950b5b76cece26c5c84074872c260e8e873776db42015cdbcf4dd99c273bfb2",
+    "p0/platform/self-check.mjs": "d59442ac8db5973b32a5dbe0677fd081b3b67fc4d1ffc890ccb709311578d89f",
+    "p0/platform/server.mjs": "79c783787648b7d978c0db373b920f54d83036daf1932914ef9cbdc0ea191eea",
+    "package.json": "0021543b4a3002515d26d48dcd2bafbc232ca89d395d8e24f73d544b432ff2d7",
+    "scripts/release/e025/linux-smoke.py": "a527382412e997ecb68fa8400f0887ce178543ff692b5ef9f61d77d304cea023",
+    "scripts/release/e030b/linux-smoke.py": "a0bf34bbdb3f5e05b12ef1667c4c10b99a31ba726c9fc1e9bab44a369af97c95",
+    "scripts/release/e033f/browser.mjs": "3bf0181c2ccce8fedd0726405a51e9c02fc247faf595f2821e9d12dd5350f852",
+    "scripts/release/e034/browser.mjs": "5b62b47783075890d3345e1355e518718732265e965cd4516886b723aa9e4428",
+    "scripts/release/e034/build.mjs": "b5a8bae2dba41e5c0232cd48bc9ea675ae78fa8744a6705beb0ef657c776f977",
+    "scripts/release/e034/field.py": "43940171524bf94ec0a3c3284ea6559273759cbb7a10f80951396e659c83b9ba",
+    "scripts/release/e034/issue.mjs": "bbf6bafecdcb4608f24b20297c23d504fa57a27dbff65dd7e96d23590ad81c1c",
+    "scripts/release/e034/linux.py": "e0210fb43e0046cf0c6b22e1c3bbec3e0a5a5708b1a86098aae2d840837fef14",
+    "scripts/release/e034/pack.py": "7a14c66575f300a9ef79368b158c9137373300a45025c338a5511d0a8bb65aa4",
+    "scripts/release/e034/stage.py": "8796b8e904981a9118e7be4b126cfc00b18efa8cb4f41f4d4633019a1ff0aeb8",
+    "scripts/release/e034/systemd.py": "2002df25d3661275507e3e92963f6a5dc116fd9bfad4ac3c5cd08403ff61206e",
+    "scripts/release/e034/test_ops.py": "b82d81c61d325679fccdc6ed05e0ccbcecd80a44894dc12b00d133dde3ca0aff",
+    "tests/e034-provision.test.mjs": "61ced33cfa911674499886936cd32fbf137281a5deed249460f32d0eebe344d9"
+  },
+  "release": {
+    "version": "0.1.0-alpha.1-test.e034",
+    "role": "platform",
+    "from": "e030b-c353755f8a5c36386535eb9a",
+    "releaseId": "e034-9b292c80c36ff3befbfb120e",
+    "buildId": "alpha-e034-949ca317f670ead737783a74",
+    "archive": "mily-os-platform_0.1.0-alpha.1-test.e034_debian12_amd64.tar.gz",
+    "sha256": "d4bba1f9a848a32bbe213ea2276a1bf900be6f389aa20078a9e43f20037beb49",
+    "manifest": "c7703d85c8b8edf27f45dfed1a19f73b3e5096c563f5fbb3187b85d6a324281e",
+    "plan": "f1fff87d1df219d52e7bb71dacae6798d2b1034ed4e104611bef36d2486a9d1a",
+    "environment": "test",
+    "inventory": "fbfe8588cdeaab563858a557d31b8efc604164ebb461b558c9d64d2574993c39",
+    "application": "6a6858f6cf3233935b45b19c8cb5f1a534b0bc94e9dc3560aff4bad178995b31",
+    "productionReady": false,
+    "capacityValidated": false,
+    "macZipSha256": "2f97fc2f5bb9747002f990282f563391a7ff6313b3ce91b9e247ea01d9d03fa0",
+    "macZipBytes": 1997611,
+    "tarBytes": 1989388,
+    "kitSha256": "992ae5c0f7bb6bbd2455a7312f1e0739485a6d484ae7b1512a7e25136a1e37d0"
+  },
+  "browser": {
+    "desktop": true,
+    "mobile": true,
+    "delayedSwitch": true,
+    "revokedReader": true
+  },
+  "debian12Amd64Qemu": {
+    "quick": [
+      {
+        "phase": "old",
+        "qemuMemoryLimitMiB": 900
+      },
+      {
+        "phase": "old",
+        "build": "alpha-e030b-12d4fbc34847f05288bbc525",
+        "login": 200,
+        "v1Sequence": 1,
+        "restart": false
+      },
+      {
+        "phase": "old",
+        "peak": 684404736,
+        "events": {
+          "low": "0",
+          "high": "0",
+          "max": "0",
+          "oom": "0",
+          "oom_kill": "0",
+          "oom_group_kill": "0"
+        }
+      },
+      {
+        "phase": "new",
+        "qemuMemoryLimitMiB": 900
+      },
+      {
+        "mixed": 16,
+        "interval": 0,
+        "archivedPerStream": 720,
+        "first": {
+          "at": 1797500548,
+          "ms": 224,
+          "memory": 699424768,
+          "swap": 0
+        },
+        "last": {
+          "at": 1797500551,
+          "ms": 141,
+          "memory": 716804096,
+          "swap": 0
+        },
+        "worstMs": 224
+      },
+      {
+        "phase": "new",
+        "build": "alpha-e034-949ca317f670ead737783a74",
+        "login": 200,
+        "v1Sequence": 17,
+        "restart": false
+      },
+      {
+        "phase": "new",
+        "build": "alpha-e034-949ca317f670ead737783a74",
+        "login": 200,
+        "v1Sequence": 18,
+        "restart": true
+      },
+      {
+        "backup": true,
+        "isolatedRestore": true,
+        "v2Disabled": true,
+        "evidenceKept": true,
+        "replay": "duplicate"
+      },
+      {
+        "phase": "new",
+        "peak": 718229504,
+        "events": {
+          "low": "0",
+          "high": "0",
+          "max": "0",
+          "oom": "0",
+          "oom_kill": "0",
+          "oom_group_kill": "0"
+        }
+      },
+      {
+        "phase": "rollback",
+        "qemuMemoryLimitMiB": 900
+      },
+      {
+        "phase": "rollback",
+        "build": "alpha-e030b-12d4fbc34847f05288bbc525",
+        "login": 200,
+        "v1Sequence": 19,
+        "restart": false
+      },
+      {
+        "phase": "rollback",
+        "peak": 683712512,
+        "events": {
+          "low": "0",
+          "high": "0",
+          "max": "0",
+          "oom": "0",
+          "oom_kill": "0",
+          "oom_group_kill": "0"
+        }
+      },
+      {
+        "passed": true,
+        "profile": "qemu-900",
+        "capacityValidated": false
+      }
+    ],
+    "paced": [
+      {
+        "phase": "old",
+        "qemuMemoryLimitMiB": 900
+      },
+      {
+        "phase": "old",
+        "build": "alpha-e030b-12d4fbc34847f05288bbc525",
+        "login": 200,
+        "v1Sequence": 1,
+        "restart": false
+      },
+      {
+        "phase": "old",
+        "peak": 685428736,
+        "events": {
+          "low": "0",
+          "high": "0",
+          "max": "0",
+          "oom": "0",
+          "oom_kill": "0",
+          "oom_group_kill": "0"
+        }
+      },
+      {
+        "phase": "new",
+        "qemuMemoryLimitMiB": 900
+      },
+      {
+        "mixed": 3,
+        "interval": 60,
+        "archivedPerStream": 720,
+        "first": {
+          "at": 1797500372,
+          "ms": 265,
+          "memory": 698388480,
+          "swap": 0
+        },
+        "last": {
+          "at": 1797500490,
+          "ms": 176,
+          "memory": 706093056,
+          "swap": 0
+        },
+        "worstMs": 265
+      },
+      {
+        "phase": "new",
+        "build": "alpha-e034-949ca317f670ead737783a74",
+        "login": 200,
+        "v1Sequence": 4,
+        "restart": false
+      },
+      {
+        "phase": "new",
+        "build": "alpha-e034-949ca317f670ead737783a74",
+        "login": 200,
+        "v1Sequence": 5,
+        "restart": true
+      },
+      {
+        "backup": true,
+        "isolatedRestore": true,
+        "v2Disabled": true,
+        "evidenceKept": true,
+        "replay": "duplicate"
+      },
+      {
+        "phase": "new",
+        "peak": 707530752,
+        "events": {
+          "low": "0",
+          "high": "0",
+          "max": "0",
+          "oom": "0",
+          "oom_kill": "0",
+          "oom_group_kill": "0"
+        }
+      },
+      {
+        "phase": "rollback",
+        "qemuMemoryLimitMiB": 900
+      },
+      {
+        "phase": "rollback",
+        "build": "alpha-e030b-12d4fbc34847f05288bbc525",
+        "login": 200,
+        "v1Sequence": 6,
+        "restart": false
+      },
+      {
+        "phase": "rollback",
+        "peak": 681852928,
+        "events": {
+          "low": "0",
+          "high": "0",
+          "max": "0",
+          "oom": "0",
+          "oom_kill": "0",
+          "oom_group_kill": "0"
+        }
+      },
+      {
+        "passed": true,
+        "profile": "qemu-900",
+        "capacityValidated": false
+      }
+    ],
+    "rotation": [
+      {
+        "phase": "old",
+        "qemuMemoryLimitMiB": 900
+      },
+      {
+        "phase": "old",
+        "build": "alpha-e030b-12d4fbc34847f05288bbc525",
+        "login": 200,
+        "v1Sequence": 1,
+        "restart": false
+      },
+      {
+        "presignedRotationRejected": true
+      },
+      {
+        "phase": "old",
+        "peak": 683737088,
+        "events": {
+          "low": "0",
+          "high": "0",
+          "max": "0",
+          "oom": "0",
+          "oom_kill": "0",
+          "oom_group_kill": "0"
+        }
+      },
+      {
+        "phase": "new",
+        "qemuMemoryLimitMiB": 900
+      },
+      {
+        "mixed": 16,
+        "interval": 0,
+        "archivedPerStream": 720,
+        "first": {
+          "at": 1797501316,
+          "ms": 245,
+          "memory": 686108672,
+          "swap": 0
+        },
+        "last": {
+          "at": 1797501319,
+          "ms": 152,
+          "memory": 712470528,
+          "swap": 0
+        },
+        "worstMs": 252
+      },
+      {
+        "phase": "new",
+        "build": "alpha-e034-949ca317f670ead737783a74",
+        "login": 200,
+        "v1Sequence": 17,
+        "restart": false
+      },
+      {
+        "phase": "new",
+        "build": "alpha-e034-949ca317f670ead737783a74",
+        "login": 200,
+        "v1Sequence": 18,
+        "restart": true
+      },
+      {
+        "backup": true,
+        "isolatedRestore": true,
+        "rotatedKey": true,
+        "v2Disabled": true,
+        "evidenceKept": true,
+        "replay": "duplicate"
+      },
+      {
+        "phase": "new",
+        "peak": 714252288,
+        "events": {
+          "low": "0",
+          "high": "0",
+          "max": "0",
+          "oom": "0",
+          "oom_kill": "0",
+          "oom_group_kill": "0"
+        }
+      },
+      {
+        "phase": "rollback",
+        "qemuMemoryLimitMiB": 900
+      },
+      {
+        "phase": "rollback",
+        "build": "alpha-e030b-12d4fbc34847f05288bbc525",
+        "login": 200,
+        "v1Sequence": 19,
+        "restart": false
+      },
+      {
+        "phase": "rollback",
+        "peak": 681607168,
+        "events": {
+          "low": "0",
+          "high": "0",
+          "max": "0",
+          "oom": "0",
+          "oom_kill": "0",
+          "oom_group_kill": "0"
+        }
+      },
+      {
+        "passed": true,
+        "profile": "qemu-900",
+        "capacityValidated": false
+      }
+    ]
+  },
+  "standaloneSystemdFixture": {
+    "realMount": true,
+    "realPlatformInUnit": false,
+    "interruptedReload": true,
+    "failedReadinessFallback": true
+  },
+  "testEnrollment": {
+    "macRepeatedSignedEnrolments": 48,
+    "unexplainedLinuxRefusals": 1,
+    "finalSignedLinuxRetest": true,
+    "precommittedRotationRejected": true
+  },
+  "verification": {
+    "node": {
+      "tests": 367,
+      "pass": 367,
+      "skipped": 0,
+      "fail": 0
+    },
+    "e033_e034": {
+      "tests": 85,
+      "pass": 85,
+      "skipped": 0,
+      "fail": 0
+    },
+    "loopback": {
+      "tests": 11,
+      "pass": 11,
+      "skipped": 0,
+      "fail": 0
+    },
+    "managementFaultTests": 5,
+    "rotationTests": 6,
+    "zipTamperCases": 5,
+    "uploadAndPrerequisites": "passed",
+    "upstreamFiles": 15,
+    "strictReadinessExit": 2,
+    "betaStrictExit": 2
+  },
+  "separateE030Baseline": {
+    "mode": "day",
+    "state": "running",
+    "samples": 106,
+    "expected": 1441,
+    "complete": false,
+    "trend": {
+      "state": "observed",
+      "durationSec": 6306.4,
+      "windowSamples": 15,
+      "currentMedianMiB": 699.32,
+      "currentWindowDeltaMiB": 59.76,
+      "sampledMaxMiB": 721.9,
+      "swapMaxMiB": 0.0,
+      "cpuOneCoreMeanPct": 0.628,
+      "cpuOneCoreMaxPct": 1.159,
+      "maxTasks": 31,
+      "eventDeltas": {
+        "memoryHigh": 0,
+        "memoryMax": 0,
+        "oom": 0,
+        "oomKill": 0
+      },
+      "roundP95Ms": 140
+    },
+    "capacityValidated": false
+  },
+  "remaining": [
+    "owner_publish_B",
+    "native_health_and_24h_trend",
+    "v1_fresh_receipts",
+    "optional_test_grant",
+    "vite_ai_test_interoperability",
+    "production_v2_authorization",
+    "P6_handoff"
+  ]
+}

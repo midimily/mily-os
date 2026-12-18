@@ -1,6 +1,64 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>米立 AI · 监控</title><link rel="stylesheet" href="/style.css"></head><body><main>
-<p class="eyebrow">米立 AI / alpha 开发验证</p><h1>业务监控</h1><p>查看获授权业务的监控状态和证据。</p>
-<section><p id="status" role="status">正在确认会话…</p><form id="login-form" hidden><label>账号 <input id="username" autocomplete="username" required maxlength="128"></label><label>密码 <input id="password" type="password" autocomplete="current-password" required maxlength="1024"></label><button type="submit">登录</button></form><p id="identity"></p><button id="refresh" type="button">刷新</button> <button id="logout" hidden type="button">退出当前会话</button> <button id="logout-all" hidden type="button">退出全部设备</button> <button id="retry" hidden type="button">重试确认全部退出</button> <button id="leave" hidden type="button">返回当前会话</button></section>
-<section id="businesses" hidden><h2>授权业务</h2><ul id="list"></ul></section>
-<section id="monitoring" hidden><h2>监控快照</h2><p id="snapshot-status" role="status"></p><p id="summary"></p><ul id="checks"></ul></section>
-<p class="muted">当前为开发验证环境。主机资源与应用／任务覆盖分别展示，未覆盖项不代表正常。</p></main><script type="module" src="/app.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>产品监控 · 米立 AI</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header><div class="wrap bar">
+    <div class="brand">
+      <svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
+        <rect width="36" height="36" rx="10" fill="#007970"/>
+        <path d="M6 19h6l4-10 5 18 4-10h5" fill="none" stroke="white" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+      米立 AI <span class="alpha">ALPHA</span>
+    </div>
+    <div class="session">
+      <span id="identity"></span>
+      <button id="refresh" type="button">刷新</button>
+      <button id="logout" hidden type="button">退出当前会话</button>
+      <button id="logout-all" hidden type="button">退出全部设备</button>
+    </div>
+  </div></header>
+  <main class="wrap">
+    <div class="page-head">
+      <div>
+        <h1>产品监控 <span id="environment" hidden></span></h1>
+        <p id="status" role="status">正在确认会话…</p>
+      </div>
+      <label id="picker" hidden>授权业务<select id="list"></select></label>
+    </div>
+    <form id="login-form" class="card" hidden>
+      <h2>登录监控平台</h2>
+      <label>账号<input id="username" autocomplete="username" required maxlength="128"></label>
+      <label>密码<input id="password" type="password" autocomplete="current-password" required maxlength="1024"></label>
+      <button type="submit" class="primary">登录</button>
+    </form>
+    <button id="retry" hidden type="button">重试确认全部退出</button>
+    <button id="leave" hidden type="button">返回当前会话</button>
+    <div id="businesses" hidden>
+      <nav aria-label="监控视图">
+        <button id="product" type="button">产品总览</button>
+        <button id="diagnostics" type="button">接入诊断</button>
+        <button id="host" type="button">查看主机采集</button>
+        <button id="application" type="button">查看服务与任务</button>
+        <button id="resources" type="button" hidden>资源指标</button>
+        <span class="demo">合成验证 <button id="synthetic" type="button">查看监控状态</button></span>
+      </nav>
+      <div id="overview" hidden></div>
+      <div id="diagnostic-panel" hidden></div>
+      <div id="resource-panel" hidden></div>
+      <section class="card" id="monitoring" hidden>
+        <h2>监控快照</h2>
+        <p id="snapshot-status" role="status"></p>
+        <p id="summary"></p><ul id="checks"></ul>
+      </section>
+      <p class="fineprint" id="scope-note">当前为开发验证环境。检查范围不含网站入口、消息投递、备份和最终业务结果。</p>
+    </div>
+  </main>
+  <footer class="wrap build" aria-label="平台版本">米立 AI · 本地开发构建，尚未生成发布版本</footer>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

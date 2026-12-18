@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 530" width="1120" height="530" role="img" aria-labelledby="title desc">
+<title id="title">微搭AI监控部署架构</title>
+<desc id="desc">业务主机 A 只读采样，以安装令牌向平台 B 上报。浏览器经同一 HTTPS 入口登录，B 内部通过 workerd 验证身份，按授权读取本机 SQLite。Mac 只负责运维。</desc>
+<style>text{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif} .code{font-family:Menlo,Consolas,monospace}</style>
+<rect x="0" y="0" width="1120" height="530" rx="14" fill="#f5f8fb" stroke="none" stroke-width="1.5"/>
+<rect x="18" y="19" width="346" height="492" rx="11" fill="#fff" stroke="#cfdfec" stroke-width="1.5"/>
+<rect x="532" y="19" width="570" height="492" rx="11" fill="#fff" stroke="#c6e1da" stroke-width="1.5"/>
+<g transform="translate(38 37) scale(0.92)">
+<rect x="2" y="5" width="58" height="15" rx="3" fill="#e6f0fc" stroke="#2059a4" stroke-width="1.5"/>
+<circle cx="12" cy="12.5" r="2.5" fill="#2059a4"/>
+<path d="M30 12.5h21" stroke="#2059a4" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2" y="24" width="58" height="15" rx="3" fill="#e6f0fc" stroke="#2059a4" stroke-width="1.5"/>
+<circle cx="12" cy="31.5" r="2.5" fill="#2059a4"/>
+<path d="M30 31.5h21" stroke="#2059a4" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2" y="43" width="58" height="15" rx="3" fill="#e6f0fc" stroke="#2059a4" stroke-width="1.5"/>
+<circle cx="12" cy="50.5" r="2.5" fill="#2059a4"/>
+<path d="M30 50.5h21" stroke="#2059a4" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="110" y="60" text-anchor="start" font-size="25" fill="#2059a4" font-weight="650">VPS A  ·  业务主机</text>
+<text x="110" y="89" text-anchor="start" font-size="19" fill="#415e71" font-weight="500">Debian 13  /  amd64</text>
+<g transform="translate(551 37) scale(0.92)">
+<rect x="2" y="5" width="58" height="15" rx="3" fill="#def3ee" stroke="#006e66" stroke-width="1.5"/>
+<circle cx="12" cy="12.5" r="2.5" fill="#006e66"/>
+<path d="M30 12.5h21" stroke="#006e66" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2" y="24" width="58" height="15" rx="3" fill="#def3ee" stroke="#006e66" stroke-width="1.5"/>
+<circle cx="12" cy="31.5" r="2.5" fill="#006e66"/>
+<path d="M30 31.5h21" stroke="#006e66" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2" y="43" width="58" height="15" rx="3" fill="#def3ee" stroke="#006e66" stroke-width="1.5"/>
+<circle cx="12" cy="50.5" r="2.5" fill="#006e66"/>
+<path d="M30 50.5h21" stroke="#006e66" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="623" y="60" text-anchor="start" font-size="25" fill="#006e66" font-weight="650">VPS B  ·  监控平台</text>
+<text x="623" y="89" text-anchor="start" font-size="19" fill="#415e71" font-weight="500">Debian 12  /  amd64</text>
+<g transform="translate(953 35) scale(0.72)">
+<rect x="0" y="3" width="62" height="46" rx="4" fill="#fff" stroke="#006e66" stroke-width="1.5"/>
+<path d="M1 14H61 M20 58H42 M31 50V58" stroke="#006e66" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="7" cy="8" r="1.6" fill="#006e66"/>
+<circle cx="13" cy="8" r="1.6" fill="#006e66"/>
+<circle cx="19" cy="8" r="1.6" fill="#006e66"/>
+<path d="M7 34H15L20 25L26 40L33 20L39 34H55" stroke="#006e66" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="976" y="98" text-anchor="middle" font-size="18" fill="#006e66" font-weight="600">浏览器</text>
+<path d="M976 106 L976 131" stroke="#006e66" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(976 131) rotate(90)" d="M-10 -6L0 0L-10 6" stroke="#006e66" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="36" y="123" width="310" height="88" rx="9" fill="#fff" stroke="#c9d8e2" stroke-width="1.5"/>
+<g transform="translate(49 144) scale(0.75)">
+<rect x="1" y="7" width="60" height="44" rx="5" fill="#fff" stroke="#2059a4" stroke-width="1.5"/>
+<path d="M7 32H16L21 21L28 42L35 16L42 32H55" stroke="#2059a4" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="109" y="162" text-anchor="start" font-size="21" fill="#2059a4" font-weight="650">微搭AI 与 Linux</text>
+<text x="109" y="189" text-anchor="start" font-size="18" fill="#415e71" font-weight="500">3002 · systemd · /proc</text>
+<path d="M189 217 L189 250" stroke="#2059a4" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(189 250) rotate(90)" d="M-10 -6L0 0L-10 6" stroke="#2059a4" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="205" y="241" text-anchor="start" font-size="18" fill="#415e71" font-weight="500">只读采样</text>
+<rect x="36" y="257" width="310" height="88" rx="9" fill="#fff" stroke="#c9d8e2" stroke-width="1.5"/>
+<g transform="translate(49 278) scale(0.75)">
+<rect x="1" y="6" width="60" height="48" rx="4" fill="#fff" stroke="#2059a4" stroke-width="1.5"/>
+<path d="M1 17H60 M11 27L19 34L11 41 M26 41H44" stroke="#2059a4" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="8" cy="11" r="1.6" fill="#2059a4"/>
+<circle cx="14" cy="11" r="1.6" fill="#2059a4"/>
+<circle cx="20" cy="11" r="1.6" fill="#2059a4"/>
+</g>
+<text x="109" y="296" text-anchor="start" font-size="21" fill="#2059a4" font-weight="650">E021 采集器</text>
+<text x="109" y="323" text-anchor="start" font-size="18" fill="#415e71" font-weight="500">mily-collector · 单次执行</text>
+<rect x="36" y="405" width="310" height="83" rx="9" fill="#fff" stroke="#c9d8e2" stroke-width="1.5"/>
+<g transform="translate(49 423.5) scale(0.75)">
+<path d="M4 10V48C4 61 58 61 58 48V10Z" stroke="#2059a4" stroke-width="2" fill="#e6f0fc" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4 10c0 13 54 13 54 0" stroke="#2059a4" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4 22c0 13 54 13 54 0" stroke="#2059a4" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4 35c0 13 54 13 54 0" stroke="#2059a4" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4 10C4 -2 58 -2 58 10C58 23 4 23 4 10Z" stroke="#2059a4" stroke-width="2" fill="#fff" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="16" cy="46" r="2.8" fill="#2059a4"/>
+</g>
+<text x="109" y="441.5" text-anchor="start" font-size="21" fill="#2059a4" font-weight="650">SQLite 双队列</text>
+<text x="109" y="468.5" text-anchor="start" font-size="18" fill="#415e71" font-weight="500">主机与应用各自暂存</text>
+<path d="M187 353 L187 397" stroke="#2059a4" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(187 397) rotate(90)" d="M-10 -6L0 0L-10 6" stroke="#2059a4" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="205" y="382" text-anchor="start" font-size="18" fill="#415e71" font-weight="500">先入队</text>
+<rect x="551" y="138" width="532" height="82" rx="9" fill="#fff" stroke="#c9d8e2" stroke-width="1.5"/>
+<g transform="translate(564 156) scale(0.75)">
+<rect x="9" y="24" width="44" height="32" rx="4" fill="#def3ee" stroke="#006e66" stroke-width="1.5"/>
+<path d="M18 24V16C18 -1 44 -1 44 16V24" stroke="#006e66" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="31" cy="37" r="4" fill="#006e66"/>
+<path d="M31 37v9" stroke="#006e66" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="624" y="174" text-anchor="start" font-size="21" fill="#006e66" font-weight="650">E025  ·  Node.js 直连 HTTPS</text>
+<text x="624" y="201" text-anchor="start" font-size="18" fill="#415e71" font-weight="500">mily.midimily.com:8447   ·   处理 TLS 连接</text>
+<path d="M354 445H400V182" stroke="#2059a4" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M400 182 L544 182" stroke="#2059a4" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(544 182) rotate(0)" d="M-10 -6L0 0L-10 6" stroke="#2059a4" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="456" y="140" text-anchor="middle" font-size="20" fill="#2059a4" font-weight="600">两路上报</text>
+<text x="456" y="164" text-anchor="middle" font-size="18" fill="#2059a4" font-weight="500">HTTPS</text>
+<path d="M544 208H498V475" stroke="#006e66" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<path d="M498 475 L353 475" stroke="#006e66" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<path transform="translate(353 475) rotate(180)" d="M-10 -6L0 0L-10 6" stroke="#006e66" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="449" y="462" text-anchor="middle" font-size="18" fill="#006e66" font-weight="650">回执</text>
+<path d="M676 227 L676 261" stroke="#006e66" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(676 261) rotate(90)" d="M-10 -6L0 0L-10 6" stroke="#006e66" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M949 227 L949 261" stroke="#006e66" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(949 261) rotate(90)" d="M-10 -6L0 0L-10 6" stroke="#006e66" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="551" y="268" width="251" height="82" rx="9" fill="#def3ee" stroke="none" stroke-width="1.5"/>
+<text x="676.5" y="303" text-anchor="middle" font-size="21" fill="#006e66" font-weight="650">安装令牌校验</text>
+<text x="676.5" y="331" text-anchor="middle" font-size="18" fill="#122f43" font-weight="500">绑定业务与环境</text>
+<rect x="822" y="268" width="261" height="82" rx="9" fill="#def3ee" stroke="none" stroke-width="1.5"/>
+<text x="952.5" y="303" text-anchor="middle" font-size="21" fill="#006e66" font-weight="650">workerd 登录验证</text>
+<text x="952.5" y="331" text-anchor="middle" font-size="18" fill="#122f43" font-weight="500">127.0.0.1:3011</text>
+<path d="M676 357 L676 392" stroke="#006e66" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(676 392) rotate(90)" d="M-10 -6L0 0L-10 6" stroke="#006e66" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M949 357 L949 392" stroke="#006e66" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(949 392) rotate(90)" d="M-10 -6L0 0L-10 6" stroke="#006e66" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="551" y="399" width="251" height="89" rx="9" fill="#fff" stroke="#c9d8e2" stroke-width="1.5"/>
+<g transform="translate(564 420.5) scale(0.75)">
+<path d="M4 10V48C4 61 58 61 58 48V10Z" stroke="#006e66" stroke-width="2" fill="#def3ee" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4 10c0 13 54 13 54 0" stroke="#006e66" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4 22c0 13 54 13 54 0" stroke="#006e66" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4 35c0 13 54 13 54 0" stroke="#006e66" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4 10C4 -2 58 -2 58 10C58 23 4 23 4 10Z" stroke="#006e66" stroke-width="2" fill="#fff" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="16" cy="46" r="2.8" fill="#006e66"/>
+</g>
+<text x="624" y="438.5" text-anchor="start" font-size="21" fill="#006e66" font-weight="650">receiver.sqlite</text>
+<text x="624" y="465.5" text-anchor="start" font-size="18" fill="#415e71" font-weight="500">样本和安装身份</text>
+<rect x="822" y="399" width="261" height="89" rx="9" fill="#fff" stroke="#c9d8e2" stroke-width="1.5"/>
+<g transform="translate(835 420.5) scale(0.75)">
+<path d="M4 10V48C4 61 58 61 58 48V10Z" stroke="#006e66" stroke-width="2" fill="#def3ee" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4 10c0 13 54 13 54 0" stroke="#006e66" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4 22c0 13 54 13 54 0" stroke="#006e66" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4 35c0 13 54 13 54 0" stroke="#006e66" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4 10C4 -2 58 -2 58 10C58 23 4 23 4 10Z" stroke="#006e66" stroke-width="2" fill="#fff" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="16" cy="46" r="2.8" fill="#006e66"/>
+</g>
+<text x="895" y="438.5" text-anchor="start" font-size="21" fill="#006e66" font-weight="650">identity.sqlite</text>
+<text x="895" y="465.5" text-anchor="start" font-size="18" fill="#415e71" font-weight="500">会话、授权与审计</text>
+</svg>

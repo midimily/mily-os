@@ -1,0 +1,30 @@
+[Unit]
+Description=Mily external HTTPS observer
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mily-observer
+StateDirectory=mily-observer
+StateDirectoryMode=0700
+LoadCredential=channels:/etc/mily-observer/channels.json
+ExecStart=/usr/bin/node /opt/mily-observer/scripts/platform-observer.mjs resident
+Restart=on-failure
+RestartSec=20
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectControlGroups=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=128M
+CPUQuota=10%
+TasksMax=32
+
+[Install]
+WantedBy=multi-user.target

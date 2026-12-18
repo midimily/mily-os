@@ -17,4 +17,4 @@ if(mode==='--browser') {
 }
 writeFileSync(resolve(directory,'manifest.json'),JSON.stringify({release:manifest,checkSource:hash(resolve(root,'p0/alpha/check.mjs')),compiledCheck:hash(resolve(directory,'check.mjs'))},null,2)+'\n');
 writeFileSync(resolve(root,'.local/p0/alpha-run.json'),JSON.stringify({directory})+'\n');
-await runLab({directory,baseline:manifest.baseline,mode:mode==='--browser'?'--local':mode,kind:mode==='--browser'?'alpha-browser':'alpha',expectedTests:mode==='--browser'?36:30,dockerIgnoreSource:'p0/alpha/.dockerignore'});
+await runLab({directory,baseline:manifest.baseline,mode:mode==='--browser'?'--local':mode,kind:mode==='--browser'?'alpha-browser':'alpha',expectedTests:mode==='--browser'?40:30,dockerIgnoreSource:'p0/alpha/.dockerignore'});

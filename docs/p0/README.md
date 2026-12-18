@@ -1,5 +1,39 @@
 # P0 编码与隔离验证
 
+2026-12-18，维护人确认 [E036 接入诊断中心](../acceptance/P0_E036_2026-12-18.md)已发布。[E037 测试清单](../acceptance/P0_E037_2026-12-18.md)完成本地演练，待维护人按[B 发布手册](../releases/VPS_E037.md)升级。只改 B，清单申请不自动生效。P0 退出状态保持不变。
+
+2026-12-18，维护人已发布 E035 并核对网页版本。[E035 验证记录](../acceptance/P0_E035_2026-12-18.md)区分页面、回执和容量证据。当前仍在 P0，下一步见[平台版本计划](../plans/PLATFORM_AFTER_E035.md)。
+
+2026-12-17，[E034 签名平台增量包](../acceptance/P0_E034_2026-12-17.md)已通过本机浏览器、Debian 12 混合接收、归档、备份、重启与回退验证。维护人按[B 发布手册](../releases/VPS_E034_PLATFORM.md)执行。A 不变，v2 限定 test，未做现场验收。
+
+2026-12-17，[E033-F 候选验证](../acceptance/P0_E033F_2026-12-17.md)完成签名资源授权、动态产品页、16 轮新旧上报、重启、整实例本地冷恢复和回退。新增 `pnpm platform:candidate` 与 `pnpm platform:candidate:linux`。未交付 VPS 安装包。
+
+2026-12-17，[E033-E 本机验证](../acceptance/P0_E033E_2026-12-17.md)完成 v1 与 v2 在同一回环 HTTPS 入口的授权、去重和回退，补充离线应用预演。详见[下次发布拆分](../releases/NEXT_PLATFORM_AND_REPORTER.md)。
+
+2026-12-17，[E033-D 月度预算验证与操作](../acceptance/P0_E033D_2026-12-17.md)覆盖全平台 OpenAI 60 美元预警、100 美元上限、投递确认与只读查询。低配长跑已开始独立复测，未判定容量达标。
+
+2026-12-17，[E033-C 运维手册](E033C_OPERATIONS.md)与[实测记录](../acceptance/P0_E033C_2026-12-17.md)更新低配长跑、独立告警、跨容器冷恢复、授权轮换及平台分析。未切换现网。
+
+2026-12-17，[E033-B 平台可靠性](PLATFORM_RELIABILITY.md)支持持久心跳、独立观察事件、低配测试和隔离恢复。[本机证据](../acceptance/P0_E033B_2026-12-17.md)包含进程中断实测及两轮 Linux 加速回放。生产整机恢复、24 小时实测和独立投递待验。
+
+2026-12-17，[E033-A 本机平台实验](../acceptance/P0_E033_2026-12-17.md)验证清单变更、范围授权、通用批次、持久回执与模拟分析。回环联调用 `pnpm platform:check`，不要求运行 VPS 或提供模型密钥。
+
+2026-12-16，[E031 常驻采集及滚动归档](../releases/VPS_E031_CONTINUOUS.md)可在原 E030-B 上增量部署。[分项验证](../acceptance/P0_E031_2026-12-16.md)通过，原生持续运行待确认。
+
+2026-12-16，[E030-B 签名包及 E031 容量边界](../acceptance/P0_E030B_RELEASE_2026-12-16.md)已完成本机分项验证。512 MiB 跨架构启动失败，原生容量未知。操作人反馈 B 升级成功，按[操作手册](../releases/VPS_E030_OVERVIEW.md)核对切换后版本及生产数据。
+
+2026-12-16，[E030-B 总览](../acceptance/P0_E030_OVERVIEW_2026-12-16.md)已完成 Mac 队列、授权、HTTPS、Chrome 验证。独立的 [P0-07 模型实验](../acceptance/P0_ANALYSIS_LAB_2026-12-16.md)使用合成输入和测试计分，不连接外部模型，不打入平台包。
+
+2026-12-16，[E030-A 低负载定时采集](../plans/VITE_AI_PASSIVE_SCHEDULE.md)已在隔离环境分别验证双路定时上报与 Linux 资源限制。详见[本机实测与边界](../acceptance/P0_E030_PASSIVE_2026-12-16.md)和[试运行手册](../releases/VPS_E030_PASSIVE.md)。现场双路记录均有增长，定时运行回执和真实性能待核对。
+
+2026-12-16，[E029 可部署签名测试包](../releases/VPS_E029_RUNBOOK.md)完成[隔离演练](../acceptance/P0_E029_RELEASE_2026-12-16.md)。已验证原子切换和主机、应用双路回环收发。[B 端现场预览](../acceptance/P0_E029_RELEASE_2026-12-16.md#b2-现场预览)及 [A 端安装与专用账号检查](../acceptance/P0_E029_RELEASE_2026-12-16.md#a2-安装与-a3-专用账号检查)已通过。[B 生产登记](../acceptance/P0_E029_RELEASE_2026-12-16.md#b3-生产登记)和重启检查已通过，用户已反馈[控制台可见数据](../acceptance/P0_E029_RELEASE_2026-12-16.md#控制台显示监控数据)。详见[双机架构和操作对照](../releases/VPS_E029_ARCHITECTURE.md)。逐路回执、实际覆盖和到期行为待核对。
+
+2026-12-16，[E029 本机演练](../acceptance/P0_E029_2026-12-16.md)验证单账号显式授权、保留测试数据、采集身份与应用计划、轮换和撤销。该轮仅使用隔离副本。
+
+2026-12-15，[E028 双机只读诊断](../releases/VPS_E028_INSPECTION.md)完成 Mac 构建和隔离验证，见[证据与局限](../acceptance/P0_E028_2026-12-15.md)。B 现场已确认仅有 `vite-ai/test`，未发现 `vite-ai/production`。本机 HTTPS 200，用户反馈首页可访问，见[现场放行记录](../acceptance/P0_E028_2026-12-15.md#b-已放行-tcp-8447)。[现场浏览器回传](../acceptance/P0_E028_2026-12-15.md#b-浏览器会话与测试范围)已确认当前会话、测试授权列表和主机未接入状态。[A 端首次盘点](../acceptance/P0_E028_2026-12-15.md#a-端首次盘点)已获得唯一回环候选 3002。2026-12-16 [A3 复核](../acceptance/P0_E028_2026-12-16.md#a3-主服务回环检查)已确认该端口归属、live 和 ready，[A5](../acceptance/P0_E028_2026-12-16.md#a5-出站-tls-验证)确认 A 以管理员身份连接 B 的 TLS 握手成功。专用账号在 E029 单独检查。
+
+2026-12-15，[E027 产品接入计划](../plans/VITE_AI_PRODUCT_ONBOARDING.md)已确定微搭AI首批候选项。用 `pnpm exec node --test tests/vite-ai-product-plan.test.mjs` 在临时 SQLite 库复现隔离演练。仅使用合成输入，未访问两台 VPS 或业务数据库。
+
 2026-12-14，用户反馈 [E025 域名直连版](../acceptance/P0_E025_2026-12-14.md)已在 VPS B 跑通，首次发布的证书预检失败保留为历史记录。后续按[Mac 开发自测与双 VPS 生产验证流程](../progress/MAC_VPS_WORKFLOW.md)推进，运行中的平台先查[现有服务状态](../releases/VPS_E025_RUNBOOK.md#4-检查状态及首次登录)。
 
 2026-12-14，用户回传 Debian 12 amd64 VPS 的 [E024 安装与第 7.1 步实测](../acceptance/P0_E024_INSTALL_2026-12-14.md)。服务已启动，8448 本机 HTTPS 返回 200，3011 由 workerd 监听。历史排查见 [8448 手册第 7.2 节](../releases/VPS_PREBUILT_8448.md)。身份就绪、登录、停止恢复及长期容量待核对。

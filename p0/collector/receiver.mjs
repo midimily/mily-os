@@ -21,7 +21,15 @@ export class HostReceiver {
  provision({id,businessId,environment,ttlMs},persist=()=>{}){identifier(id);identifier(businessId);identifier(environment);demand(Number.isSafeInteger(ttlMs)&&ttlMs>=1000&&ttlMs<=300000,400,'invalid_host_ttl');demand(this.#db.prepare('SELECT count(*) n FROM installations').get().n<100,503,'installation_capacity');const token='mi_'+randomBytes(32).toString('base64url');this.#db.exec('BEGIN IMMEDIATE');try{this.#db.prepare('INSERT INTO installations VALUES(?,?,?,?,1,?)').run(id,businessId,environment,digest(token),ttlMs);persist(token);this.#db.exec('COMMIT');return token}catch(e){this.#db.exec('ROLLBACK');throw e}}
  revoke(id){identifier(id);this.#db.prepare('UPDATE installations SET enabled=0 WHERE id=?').run(id)}
  #installation(token){demand(typeof token==='string'&&/^mi_[A-Za-z0-9_-]{43}$/.test(token),401,'installation_invalid');const row=this.#db.prepare('SELECT * FROM installations WHERE token_hash=? AND enabled=1').get(digest(token));demand(row,401,'installation_invalid');return row}
- authenticate(token){this.#installation(token)}
+ authenticate(token){return this.#installation(token).id}
+ // Arrival order and effective observation order can differ after offline replay.
+ arrivals({businessId,environment}){
+  identifier(businessId);identifier(environment);
+  const row=this.#db.prepare('SELECT id FROM installations WHERE business=? AND environment=? AND enabled=1').get(businessId,environment);
+  if(!row)return null;
+  const read=table=>this.#db.prepare(`SELECT count(*) AS rows,max(received) AS lastStoredAt FROM ${table} WHERE installation=?`).get(row.id);
+  return {installationId:row.id,host:read('samples'),application:read('application_samples')};
+ }
  configureApplication(id,plan){identifier(id);const p=validatePlan(plan);this.#db.prepare('INSERT INTO application_plans VALUES(?,?)').run(id,JSON.stringify(p))}
  accept(token,value,now=Date.now()){return this.#accept(token,value,now,false)}
  acceptApplication(token,value,now=Date.now()){return this.#accept(token,value,now,true)}

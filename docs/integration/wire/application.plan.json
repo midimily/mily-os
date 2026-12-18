@@ -1,0 +1,10 @@
+{
+  "serviceUnit": "viteai-product.service",
+  "healthProfile": "product-v1",
+  "taskKey": "approval-notice",
+  "ttlMs": 180000,
+  "heartbeatTtlMs": 180000,
+  "successTtlMs": 3600000,
+  "maxBacklog": 10,
+  "maxPendingAgeSeconds": 300
+}

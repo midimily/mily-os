@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "businessId": "vite-ai",
+  "environment": "production",
+  "versions": {
+    "platform": null,
+    "standard": null,
+    "reporter": null
+  },
+  "goals": {
+    "G-01": null,
+    "G-02": null,
+    "G-03": null,
+    "G-04": null,
+    "G-05": null,
+    "G-06": null,
+    "G-07": null
+  },
+  "checks": {
+    "productionReadback": null,
+    "lowImpact": null,
+    "compatibilityRollback": null,
+    "platformAI": null,
+    "aiDisabled": null
+  },
+  "confirmations": {
+    "mily-os": null,
+    "vite-ai": null
+  }
+}

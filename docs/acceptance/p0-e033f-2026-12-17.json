@@ -1,0 +1,565 @@
+{
+  "version": "E033-F",
+  "date": "2026-12-17",
+  "timezone": "Asia/Hong_Kong",
+  "production": false,
+  "externalAI": false,
+  "signedInstaller": false,
+  "synthetic": true,
+  "sourcesSha256": {
+    "deploy/e033f/https-guard.mjs": "2fc6800b500ea89e6f1bbdc29ab259b6132b781d99082ba199424c15d1dd6535",
+    "p0/alpha/app.js": "623f5d1f9da60dcf68bc10b2432cd5728476b4e2675b9d757bfc0098d9d351f6",
+    "p0/alpha/index.html": "f5c06635b73c5410e37b40f6428d4f64179dda7711c97e3e47f658a65aadc6f9",
+    "p0/alpha/resource-panel.js": "404f90be52c17c84e867a1466e0f1b33c6f26a80f857776656b4f1572f7c4a0d",
+    "p0/alpha/server.mjs": "8cf11c7f1a0789013332e31a33ad60dbeccbcc43244843b06c9022f0afd83ff7",
+    "p0/alpha/style.css": "1530233c2659356e6c830efe9633256b43a9c45b3f7d4fe03c248d0592823541",
+    "p0/alpha/web-service.mjs": "7aeede21cd62e7d1702234f65f69b11e7006861060b8e3a8aa8bd4d465ebb374",
+    "p0/platform/activation.mjs": "f7443923c2956d7b5c7f89292e1a5adb3cfc197a3e09535e8b7d705da8812f53",
+    "p0/platform/console.mjs": "2d3acd4dbabe6d0f8a8ea20aba7ecafdf4779de2b05e15e8372eb0b806a9e7bb",
+    "p0/platform/edge.mjs": "5c2ea3ac2ccb387e9b94e6751ad2eac9ad92d243beac372755751eb786d8aa3e",
+    "p0/platform/grants.mjs": "c4d2e10d6b370c0f2494c406aed8bf6787228232381bf58e792a24c0d62bb262",
+    "p0/platform/ingest.mjs": "9481003b5985e2d6d5d97b9f6383d675fcc036abee5ac3476a18640987fee46b",
+    "p0/platform/pilot.mjs": "d4e91250c8b4cb8de25c91eab9c6eddba8513bbcae95ca065c57fc32ffa97512",
+    "p0/platform/recovery.mjs": "bdf5cf02644265fa83d13b5aa0e1de53f87d75c8be7795c12d7b705dfe97e299",
+    "p0/platform/registry.mjs": "f23ee6c3c825b0d21d36a6bc2f1f4cc7731f360b1e16da0e56890cc6e55a05b1",
+    "p0/platform/runtime.mjs": "b950b5b76cece26c5c84074872c260e8e873776db42015cdbcf4dd99c273bfb2",
+    "p0/platform/server.mjs": "79c783787648b7d978c0db373b920f54d83036daf1932914ef9cbdc0ea191eea",
+    "package.json": "f2f12a3b3fdbf20857b26870b19fbdbdf9b3470c59620f015fdd334a68bb2706",
+    "scripts/release/e025/linux-smoke.py": "df0928e1538bc9c6eddbf33cacf64f8c068113b6ce3c07af6f316246f47edc54",
+    "scripts/release/e030b/linux-smoke.py": "cf0a358c1c4f40497f462669f6d1e3df225ceb833ee25ecc501dc7c3c72d9614",
+    "scripts/release/e033c/cold.py": "fd2a6e7e1a9acd6dc211ea7ce4938913cff21c49a79160a4e2b65de790280c47",
+    "scripts/release/e033c/seal.mjs": "8c3a37e1a53ab333291f538da8778726190995ccf51111c297bd6fb4c177872c",
+    "scripts/release/e033e/check.mjs": "74afbc74ab073acc491d639e9246fe6c6a57f075909c75ba46629453fe940cac",
+    "scripts/release/e033f/browser.mjs": "fd0f53ea22776630399bf3bc56e80aae7e7e16c830156bf84eac6b71e3e1802e",
+    "scripts/release/e033f/build.mjs": "8f08e2368384716beb829734d03aacb4b3a2a5159b13840ca9d6000200624a0d",
+    "scripts/release/e033f/fixture.mjs": "77ab834507d8977c766ee78c06197197f68e35b266c879de0586a77bd5486c7b",
+    "scripts/release/e033f/linux-fixture.mjs": "1e361828050f0f8dd000162080e323365bf81c94e40067007c3c522314cd3bcb",
+    "scripts/release/e033f/linux-smoke.py": "7e14ec9d4aa6400e1fea836da57dc86e8fe29ffaba0ba2e260b58d0db1f1d314",
+    "scripts/release/e033f/quarantine.mjs": "cc44e4643b978981b7279957d802da30093027356ab2af16bf5ebe36fa1aef43",
+    "tests/e033f-resources.test.mjs": "4fe77bb075b99db9e0938ea90d32da878738c98b2718a60de7f98234f1084e1a"
+  },
+  "unchangedKit": {
+    "archive": "mily-os-monitoring-kit-e033-992ae5c0f7bb.tar.gz",
+    "sha256": "992ae5c0f7bb6bbd2455a7312f1e0739485a6d484ae7b1512a7e25136a1e37d0",
+    "files": 33,
+    "offline": true,
+    "signed": false
+  },
+  "mac": {
+    "node": "22.22.3",
+    "pnpm": "10.30.1",
+    "arch": "arm64",
+    "candidate": {
+      "test": "E033-F",
+      "web": "alpha-e033f-83f8a70bf843a5608967b395",
+      "browser": {
+        "desktop": true,
+        "mobile": true,
+        "delayedSwitch": true,
+        "revokedReader": true
+      },
+      "transport": "loopback_https",
+      "synthetic": true,
+      "coverage": [
+        [
+          6,
+          "unknown"
+        ],
+        [
+          6,
+          "unknown"
+        ],
+        [
+          7,
+          "unknown"
+        ],
+        [
+          8,
+          "unknown"
+        ],
+        [
+          11,
+          "unknown"
+        ],
+        [
+          12,
+          "healthy"
+        ],
+        [
+          12,
+          "unavailable"
+        ],
+        [
+          12,
+          "unavailable"
+        ],
+        [
+          12,
+          "unavailable"
+        ],
+        [
+          12,
+          "unavailable"
+        ],
+        [
+          12,
+          "healthy"
+        ]
+      ],
+      "recovery": {
+        "v2": "verified_isolated",
+        "priorKeysDenied": true,
+        "checks": 2,
+        "replay": "duplicate"
+      },
+      "rotation": {
+        "oldDenied": true,
+        "newRequiredApproval": true,
+        "readerDeadline": true,
+        "priorEvidence": true
+      },
+      "activeMatched": true,
+      "duplicateMatched": true,
+      "readerRevoked": true,
+      "collectorRevoked": true,
+      "v1RollbackReadAndWrite": true,
+      "production": false,
+      "capacityValidated": false
+    },
+    "pilot": {
+      "test": "E033-E",
+      "web": "E030-B",
+      "transport": "loopback_https",
+      "synthetic": true,
+      "coverage": [
+        [
+          6,
+          "unknown"
+        ],
+        [
+          6,
+          "unknown"
+        ],
+        [
+          7,
+          "unknown"
+        ],
+        [
+          8,
+          "unknown"
+        ],
+        [
+          11,
+          "unknown"
+        ],
+        [
+          12,
+          "healthy"
+        ],
+        [
+          12,
+          "unavailable"
+        ],
+        [
+          12,
+          "unavailable"
+        ],
+        [
+          12,
+          "unavailable"
+        ],
+        [
+          12,
+          "healthy"
+        ]
+      ],
+      "activeMatched": true,
+      "duplicateMatched": true,
+      "readerRevoked": true,
+      "collectorRevoked": true,
+      "v1RollbackReadAndWrite": true,
+      "production": false,
+      "capacityValidated": false
+    },
+    "candidateRecheck": {
+      "test": "E033-F",
+      "web": "alpha-e033f-0b1a4691183add2f4b4a9ec9",
+      "browser": {
+        "desktop": true,
+        "mobile": true,
+        "delayedSwitch": true,
+        "revokedReader": true
+      },
+      "transport": "loopback_https",
+      "synthetic": true,
+      "coverage": [
+        [
+          6,
+          "unknown"
+        ],
+        [
+          6,
+          "unknown"
+        ],
+        [
+          7,
+          "unknown"
+        ],
+        [
+          8,
+          "unknown"
+        ],
+        [
+          11,
+          "unknown"
+        ],
+        [
+          12,
+          "healthy"
+        ],
+        [
+          12,
+          "unavailable"
+        ],
+        [
+          12,
+          "unavailable"
+        ],
+        [
+          12,
+          "unavailable"
+        ],
+        [
+          12,
+          "unavailable"
+        ],
+        [
+          12,
+          "healthy"
+        ]
+      ],
+      "recovery": {
+        "v2": "verified_isolated",
+        "priorKeysDenied": true,
+        "checks": 2,
+        "replay": "duplicate"
+      },
+      "rotation": {
+        "oldDenied": true,
+        "newRequiredApproval": true,
+        "readerDeadline": true,
+        "priorEvidence": true
+      },
+      "activeMatched": true,
+      "duplicateMatched": true,
+      "readerRevoked": true,
+      "collectorRevoked": true,
+      "v1RollbackReadAndWrite": true,
+      "production": false,
+      "capacityValidated": false
+    }
+  },
+  "linux": {
+    "architecture": "amd64 emulation",
+    "os": "Debian 12",
+    "network": "none",
+    "cpuQuota": 1,
+    "swapLimitMiB": 512,
+    "events": [
+      {
+        "buildId": "alpha-e033f-9b69641699fe17481335043b",
+        "scope": "test",
+        "fixture": true
+      },
+      {
+        "phase": "old",
+        "qemuMemoryLimitMiB": 900
+      },
+      {
+        "phase": "old",
+        "build": "alpha-e030b-12d4fbc34847f05288bbc525",
+        "login": 200,
+        "v1StoredBoth": true,
+        "sequence": 1,
+        "coverage": 6,
+        "v2": "absent"
+      },
+      {
+        "phase": "old",
+        "peak": 682405888,
+        "swapAtEnd": 0,
+        "events": {
+          "low": "0",
+          "high": "0",
+          "max": "0",
+          "oom": "0",
+          "oom_kill": "0",
+          "oom_group_kill": "0"
+        }
+      },
+      {
+        "phase": "new",
+        "qemuMemoryLimitMiB": 900
+      },
+      {
+        "mixedRounds": 16,
+        "first": {
+          "roundMs": 241,
+          "memory": 681832448,
+          "swap": 0
+        },
+        "last": {
+          "roundMs": 132,
+          "memory": 703389696,
+          "swap": 0
+        },
+        "worstMs": 241,
+        "maxSwap": 0
+      },
+      {
+        "phase": "new",
+        "build": "alpha-e033f-9b69641699fe17481335043b",
+        "login": 200,
+        "v1StoredBoth": true,
+        "sequence": 18,
+        "coverage": 6,
+        "v2": "stored_restart_duplicate_disabled"
+      },
+      {
+        "coldResume": true,
+        "login": 200,
+        "oldSessionDenied": true,
+        "oldCollectorDenied": true,
+        "v1StoredBoth": true,
+        "v2Series": 2,
+        "v2LastSequence": 16,
+        "v2Grants": 0,
+        "v2Enabled": false
+      },
+      {
+        "event": "cold",
+        "files": 34,
+        "sealedBytes": 512040,
+        "elapsedSec": 10.92,
+        "wrongKeyRejected": true,
+        "truncationRejected": true,
+        "oldCookieRejected": true,
+        "oldTokenRejected": true,
+        "remoteCopy": false,
+        "hotStandby": false
+      },
+      {
+        "phase": "new",
+        "peak": 705130496,
+        "swapAtEnd": 0,
+        "events": {
+          "low": "0",
+          "high": "0",
+          "max": "0",
+          "oom": "0",
+          "oom_kill": "0",
+          "oom_group_kill": "0"
+        }
+      },
+      {
+        "phase": "rollback",
+        "qemuMemoryLimitMiB": 900
+      },
+      {
+        "phase": "rollback",
+        "build": "alpha-e030b-12d4fbc34847f05288bbc525",
+        "login": 200,
+        "v1StoredBoth": true,
+        "sequence": 19,
+        "coverage": 6,
+        "v2": "absent"
+      },
+      {
+        "phase": "rollback",
+        "peak": 680603648,
+        "swapAtEnd": 0,
+        "events": {
+          "low": "0",
+          "high": "0",
+          "max": "0",
+          "oom": "0",
+          "oom_kill": "0",
+          "oom_group_kill": "0"
+        }
+      },
+      {
+        "passed": true,
+        "profile": "qemu-900",
+        "capacityValidated": false
+      }
+    ]
+  },
+  "baselineOnly": {
+    "version": "E030-B",
+    "at": "17:10",
+    "report": {
+      "mode": "day",
+      "state": "running",
+      "exit": null,
+      "trend": {
+        "state": "observed",
+        "durationSec": 4326.12,
+        "windowSamples": 15,
+        "currentMedianMiB": 695.81,
+        "currentWindowDeltaMiB": 48.1,
+        "sampledMaxMiB": 709.2,
+        "swapMaxMiB": 0.0,
+        "cpuOneCoreMeanPct": 0.651,
+        "cpuOneCoreMaxPct": 1.159,
+        "maxTasks": 31,
+        "eventDeltas": {
+          "memoryHigh": 0,
+          "memoryMax": 0,
+          "oom": 0,
+          "oomKill": 0
+        },
+        "roundP95Ms": 145
+      },
+      "oomKilled": false,
+      "samples": 73,
+      "expected": 1441,
+      "capacityValidated": false,
+      "complete": false,
+      "clockRechecks": 0,
+      "first": {
+        "event": "sample",
+        "at": 1797494292.104,
+        "sequence": 1,
+        "current": 677085184,
+        "peak": 677085184,
+        "swap": 0,
+        "oom": 0,
+        "oomKill": 0,
+        "memoryHigh": 0,
+        "memoryMax": 0,
+        "cpuUsec": 17089895,
+        "pids": 31,
+        "storage": 800330,
+        "roundMs": 145,
+        "dualStored": true,
+        "coverage": 6,
+        "health": "unknown"
+      },
+      "last": {
+        "event": "sample",
+        "at": 1797498618.222,
+        "sequence": 73,
+        "current": 743202816,
+        "peak": 743653376,
+        "swap": 0,
+        "oom": 0,
+        "oomKill": 0,
+        "memoryHigh": 0,
+        "memoryMax": 0,
+        "cpuUsec": 45271982,
+        "pids": 31,
+        "storage": 2151486,
+        "roundMs": 88,
+        "dualStored": true,
+        "coverage": 6,
+        "health": "unknown"
+      },
+      "elapsedSec": 4326.117999792099,
+      "maxGapSec": 60.59700012207031,
+      "memoryDelta": 66117632,
+      "storageDelta": 1351156,
+      "worstRoundMs": 512,
+      "fresh": true
+    },
+    "recheck": {
+      "lastSampleHKT": "17:17",
+      "report": {
+        "mode": "day",
+        "state": "running",
+        "exit": null,
+        "trend": {
+          "state": "observed",
+          "durationSec": 4746.17,
+          "windowSamples": 15,
+          "currentMedianMiB": 697.24,
+          "currentWindowDeltaMiB": 49.37,
+          "sampledMaxMiB": 711.61,
+          "swapMaxMiB": 0.0,
+          "cpuOneCoreMeanPct": 0.642,
+          "cpuOneCoreMaxPct": 1.159,
+          "maxTasks": 31,
+          "eventDeltas": {
+            "memoryHigh": 0,
+            "memoryMax": 0,
+            "oom": 0,
+            "oomKill": 0
+          },
+          "roundP95Ms": 125
+        },
+        "oomKilled": false,
+        "samples": 80,
+        "expected": 1441,
+        "capacityValidated": false,
+        "complete": false,
+        "clockRechecks": 0,
+        "first": {
+          "event": "sample",
+          "at": 1797494292.104,
+          "sequence": 1,
+          "current": 677085184,
+          "peak": 677085184,
+          "swap": 0,
+          "oom": 0,
+          "oomKill": 0,
+          "memoryHigh": 0,
+          "memoryMax": 0,
+          "cpuUsec": 17089895,
+          "pids": 31,
+          "storage": 800330,
+          "roundMs": 145,
+          "dualStored": true,
+          "coverage": 6,
+          "health": "unknown"
+        },
+        "last": {
+          "event": "sample",
+          "at": 1797499038.279,
+          "sequence": 80,
+          "current": 746168320,
+          "peak": 746192896,
+          "swap": 0,
+          "oom": 0,
+          "oomKill": 0,
+          "memoryHigh": 0,
+          "memoryMax": 0,
+          "cpuUsec": 47558024,
+          "pids": 31,
+          "storage": 2279182,
+          "roundMs": 81,
+          "dualStored": true,
+          "coverage": 6,
+          "health": "unknown"
+        },
+        "elapsedSec": 4746.174999952316,
+        "maxGapSec": 60.59700012207031,
+        "memoryDelta": 69083136,
+        "storageDelta": 1478852,
+        "worstRoundMs": 512,
+        "fresh": true
+      }
+    }
+  },
+  "verification": {
+    "pnpmCheck": 364,
+    "e033Subset": 82,
+    "loopback": 11,
+    "python": 3,
+    "failed": 0,
+    "skipped": 0,
+    "upstreamFiles": 15,
+    "p0StrictExit": 2,
+    "betaStrictExit": 2,
+    "p0Accepted": 0,
+    "p0Tasks": 8
+  }
+}

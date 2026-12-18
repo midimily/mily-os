@@ -1,0 +1,199 @@
+{
+  "version": "E034-R2",
+  "date": "2026-12-18",
+  "environment": "local",
+  "productionDeployment": false,
+  "capacityValidated": false,
+  "externalAI": false,
+  "reportedByOperator": {
+    "configured": "E030-B",
+    "service": "active",
+    "login": "not_checked",
+    "productionHealth": "unknown",
+    "identityEvent": "not_observed",
+    "listeners": "expected",
+    "public8447": true,
+    "loopback3011": true,
+    "localHttps": "200",
+    "servedAssets": "E030-B",
+    "stable": true
+  },
+  "release": {
+    "releaseId": "e034-97bd3d89c18cdd2eb4d09604",
+    "version": "0.1.0-alpha.1-test.e034r2",
+    "application": "6a6858f6cf3233935b45b19c8cb5f1a534b0bc94e9dc3560aff4bad178995b31",
+    "from": "e030b-c353755f8a5c36386535eb9a",
+    "buildId": "alpha-e034-949ca317f670ead737783a74",
+    "sha256": "9d3bee4e56a64cbc05eae31471c8d0ca12ff1c3d96f8dd23e5e34f46e01104a2",
+    "archive": "mily-os-platform_0.1.0-alpha.1-test.e034r2_debian12_amd64.tar.gz",
+    "inventory": "837583a61819fe8db80ff7905dc147eb8c019d0051c455e76a363eb2891bded3"
+  },
+  "macZipSha256": "afae9e343870016479142bbfdc7fa92b55b2eeaa995ba9c36fa7c1e18edd5f66",
+  "applicationUnchanged": true,
+  "isolatedLinux": [
+    {
+      "phase": "old",
+      "qemuMemoryLimitMiB": 900
+    },
+    {
+      "identityProbe": "expected_refusal",
+      "phase": "old"
+    },
+    {
+      "phase": "old",
+      "build": "alpha-e030b-12d4fbc34847f05288bbc525",
+      "login": 200,
+      "v1Sequence": 1,
+      "restart": false
+    },
+    {
+      "presignedRotationRejected": true
+    },
+    {
+      "phase": "old",
+      "peak": 699301888,
+      "events": {
+        "low": "0",
+        "high": "0",
+        "max": "0",
+        "oom": "0",
+        "oom_kill": "0",
+        "oom_group_kill": "0"
+      }
+    },
+    {
+      "phase": "new",
+      "qemuMemoryLimitMiB": 900
+    },
+    {
+      "identityProbe": "expected_refusal",
+      "phase": "new"
+    },
+    {
+      "mixed": 16,
+      "interval": 0,
+      "archivedPerStream": 720,
+      "first": {
+        "at": 1797557013,
+        "ms": 257,
+        "memory": 693473280,
+        "swap": 0
+      },
+      "last": {
+        "at": 1797557016,
+        "ms": 156,
+        "memory": 711487488,
+        "swap": 0
+      },
+      "worstMs": 257
+    },
+    {
+      "phase": "new",
+      "build": "alpha-e034-949ca317f670ead737783a74",
+      "login": 200,
+      "v1Sequence": 17,
+      "restart": false
+    },
+    {
+      "identityProbe": "expected_refusal",
+      "phase": "new"
+    },
+    {
+      "phase": "new",
+      "build": "alpha-e034-949ca317f670ead737783a74",
+      "login": 200,
+      "v1Sequence": 18,
+      "restart": true
+    },
+    {
+      "backup": true,
+      "isolatedRestore": true,
+      "rotatedKey": true,
+      "v2Disabled": true,
+      "evidenceKept": true,
+      "replay": "duplicate"
+    },
+    {
+      "phase": "new",
+      "peak": 712855552,
+      "events": {
+        "low": "0",
+        "high": "0",
+        "max": "0",
+        "oom": "0",
+        "oom_kill": "0",
+        "oom_group_kill": "0"
+      }
+    },
+    {
+      "phase": "rollback",
+      "qemuMemoryLimitMiB": 900
+    },
+    {
+      "identityProbe": "expected_refusal",
+      "phase": "rollback"
+    },
+    {
+      "phase": "rollback",
+      "build": "alpha-e030b-12d4fbc34847f05288bbc525",
+      "login": 200,
+      "v1Sequence": 19,
+      "restart": false
+    },
+    {
+      "phase": "rollback",
+      "peak": 682229760,
+      "events": {
+        "low": "0",
+        "high": "0",
+        "max": "0",
+        "oom": "0",
+        "oom_kill": "0",
+        "oom_group_kill": "0"
+      }
+    },
+    {
+      "passed": true,
+      "profile": "qemu-900",
+      "capacityValidated": false
+    }
+  ],
+  "systemdFixture": {
+    "realMount": true,
+    "realProcessChecks": true,
+    "syntheticProtocol": true,
+    "absentEventBeforeMinute": "refused",
+    "absentEventAfterMinute": "live_verification"
+  },
+  "verification": {
+    "nodePassed": 367,
+    "diagnosePassed": 14,
+    "operationsPassed": 5,
+    "baselinePassed": 9,
+    "zipTamperCases": 5,
+    "strictP0Exit": 2,
+    "strictBetaExit": 2
+  },
+  "sourcesSha256": {
+    "deploy/e034/control.mjs": "3847ff6fdd04575667b58addeadb38ef5c9de961f91b073869a1c7d36a8d3e32",
+    "deploy/e034/policy.mjs": "6f3fe5b0d2ccd8ff65f77cf193f4b9f6ad0170f1a62044e761464a4d6ba72bd7",
+    "deploy/e034/provision.mjs": "b93b9154b6a6826e19ab5b9b3ee5dbd96b75bddc2771d9f58951057b477fbbb9",
+    "deploy/e034/upgrade.py": "ac6f7c2bc1b942d8108a4e8f523524a199ab589a94bbbf8d0c82c77c574f2cce",
+    "deploy/e034/worker.py": "14c6d15a84aab6d64c3e41f4e80765790df482bc30071e465459274a1c38de6d",
+    "docs/releases/VPS_E034_R2.md": "e34723b1b684b698aa53c8228557c2f07eda28392a0a667e083f9df7ad558f48",
+    "package.json": "1a895c429ac394f79d57963e0ab3b2db63aa5480cf8cd2ef3d32ef4b017fe75c",
+    "scripts/release/e034/browser.mjs": "5b62b47783075890d3345e1355e518718732265e965cd4516886b723aa9e4428",
+    "scripts/release/e034/build.mjs": "63b75bea05e02c0ddee3524284bd67a692517e0aa64e33fc6d27b0d674762845",
+    "scripts/release/e034/diagnose.py": "fd6b3696c7c595aed7e84b28c0d49abcbb2ad8fe364945eed4c3a41cd3e8fee3",
+    "scripts/release/e034/diagnose.sh": "7d071ef4e8ab671891e69c20ac0d86f29052d2e56791d02d8061ae8a3f5c9d5d",
+    "scripts/release/e034/field.py": "a5c2684c559a050df9a3e491c5afbe699c491df1472776adf5e2d218466b98cd",
+    "scripts/release/e034/issue.mjs": "bbf6bafecdcb4608f24b20297c23d504fa57a27dbff65dd7e96d23590ad81c1c",
+    "scripts/release/e034/linux.py": "9bb5cd7032fc5abec97b9a3a6a1c5daa7612ec959a936a84b69e00892e95b62b",
+    "scripts/release/e034/live-systemd.py": "39332207110150495e843b6931d7bcaab93f12f76ab038b96600959ad7b7604d",
+    "scripts/release/e034/pack.py": "002a0207998a16166716e7921d7f6b8878c22b50ca91821ae8701df84d8ef25c",
+    "scripts/release/e034/stage.py": "8796b8e904981a9118e7be4b126cfc00b18efa8cb4f41f4d4633019a1ff0aeb8",
+    "scripts/release/e034/systemd.py": "f5ac04392069d197100d283680d74474729b82c134b13c61b78b665c1eae89b6",
+    "scripts/release/e034/test_diagnose.py": "e2fa7e2e249fcb2a80def1231e2cb40fe08f1aa9a9287ed725eba71f89af4d43",
+    "scripts/release/e034/test_ops.py": "b82d81c61d325679fccdc6ed05e0ccbcecd80a44894dc12b00d133dde3ca0aff"
+  }
+}

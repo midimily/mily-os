@@ -1,0 +1,11 @@
+[Unit]
+Description=Mily E031 periodic retention
+
+[Timer]
+OnActiveSec=5min
+OnUnitInactiveSec=30min
+AccuracySec=30s
+Unit=mily-e031-rotate.service
+
+[Install]
+WantedBy=timers.target

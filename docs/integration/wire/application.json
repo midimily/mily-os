@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "stream_id": "22222222222222222222222222222222",
+  "sequence": 1,
+  "observed_at": 1797469200000,
+  "values": {
+    "healthProfile": "product-v1",
+    "service": {
+      "unit": "viteai-product.service",
+      "state": "pass",
+      "reason": "ok",
+      "restarts": 0
+    },
+    "live": {
+      "state": "pass",
+      "reason": "ok"
+    },
+    "ready": {
+      "state": "unknown",
+      "reason": "not_configured"
+    },
+    "task": {
+      "schema_version": 1,
+      "task_key": "approval-notice",
+      "observed_at": 1797469200000,
+      "last_heartbeat_at": 1797469185000,
+      "last_success_at": null,
+      "backlog": 0,
+      "oldest_pending_age_seconds": 0
+    },
+    "taskError": "ok"
+  }
+}

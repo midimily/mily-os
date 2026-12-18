@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "stream_id": "11111111111111111111111111111111",
+  "sequence": 1,
+  "observed_at": 1797469200000,
+  "values": {
+    "cpu": 0.12,
+    "memory": 0.45,
+    "disk": 0.6,
+    "inode": 0.15,
+    "uptime": 7250
+  }
+}

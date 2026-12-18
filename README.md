@@ -1,10 +1,52 @@
 # 米立AI · mily-os
 
-米立AI是面向内部运维的多业务智能监控维护系统，计划基于 cloudflare-os 二次开发，运行于独立的 VPS B。首个接入业务为运行于 VPS A 的微搭AI（vite-ai）。
+米立AI是面向内部运维的多业务智能监控维护系统，计划基于 cloudflare-os 二次开发，运行于独立的 VPS B。本阶段唯一真实交接对象为运行于 VPS A 的微搭AI（vite-ai）。
 
-米立AI负责根据被监控系统的技术与运行环境，提供适配的检查、采集、上报和诊断工具。被监控业务仅作轻量、松耦合、可撤销的配合。首期智能体负责发现问题、分析原因和提供处置建议，生产操作由人工审阅执行。
+米立AI负责接入标准、通用工具、授权接收、监控与告警、集中式只读 AI。微搭AI在自己的仓库独立实现和维护业务采集与上报。双方按同一组版本完成 P6 联调、验收与交接后，米立AI进入 Beta。生产操作由人工审阅执行。
 
 ## 当前状态
+
+**2026-12-18 · B 已发布 E036，E037 动态测试清单可由维护人试装。** [发布手册](docs/releases/VPS_E037.md)和[验证记录](docs/acceptance/P0_E037_2026-12-18.md)列出制品与回退方式。A 已由微搭AI升级，具体版本和覆盖待核对。双方按[E037 开发包说明](docs/integration/E037_TEST_PLANS.md)协作，使用 `pnpm integration:plans` 打包。平台升级保留 v1 与原测试计划，测试变更另行审核。下一阶段为 E038 趋势与低配实测。
+
+**2026-12-18 · 维护人已发布 E035，网页版本与本机签名包一致。** [下一轮版本计划](docs/plans/PLATFORM_AFTER_E035.md)先推进 E036 接收诊断与容量预估、E037 可变测试清单与授权。[双机状态](docs/releases/NEXT_PLATFORM_AND_REPORTER.md)区分网页版本、上报和测试授权。[Agent 离线核对](docs/integration/AGENT_REVIEW.md)已复核微搭AI当前清单，新增指标仍需审核。
+
+**2026-12-17 · [E034 监控平台 B 增量包](docs/releases/VPS_E034_PLATFORM.md)已可由维护人试装。** 在 Mac 的 `artifacts/e034-platform` 执行 `bash field.sh verify && bash field.sh publish`。会短暂停服并备份。仅升级 B，既有 v1 保留，v2 测试需另行授权。见[实际验证及限制](docs/acceptance/P0_E034_2026-12-17.md)。未连接 VPS。
+
+**2026-12-17 · [E033-F 平台候选](docs/acceptance/P0_E033F_2026-12-17.md)已通过本机升级与冷恢复演练。** 资源指标入口按授权开放，v1 与 v2 分开统计。微搭AI继续使用 E033-E 包开发。该轮规划按[双机发布计划](docs/releases/NEXT_PLATFORM_AND_REPORTER.md)准备 B 端签发、运维工具及签名安装包。线上未变。
+
+**2026-12-17 · [E033-E 新旧上报与回退](docs/acceptance/P0_E033E_2026-12-17.md)本机验证通过。** [双机发布距离和建议顺序](docs/releases/NEXT_PLATFORM_AND_REPORTER.md)已拆分。A 可先沿用 v1 增加 live。B 的 v2 仅在本机试验。新版[接入开发包](docs/integration/E033_STANDARD.md)可离线预演应用七项，尚无新版 VPS 安装包。
+
+**2026-12-17 · [E033-D 月度费用预警](docs/acceptance/P0_E033D_2026-12-17.md)已完成本机验证。** OpenAI 按全平台 UTC 自然月合计，已结算金额达到 60 美元提醒一次，月上限 100 美元。管理员可只读查询费用与渠道回执。真实模型和外部通知仍关闭。低配长跑第 41 轮读回失败，已重新开始独立复测。
+
+**2026-12-17 · [E033-C 平台专项](docs/acceptance/P0_E033C_2026-12-17.md)。** 新增[独立值守、原生采样与冷恢复工具](docs/p0/E033C_OPERATIONS.md)、资源级授权轮换、动态指标页面和平台集中分析。当前未连接异地存储。生产仍为 v1，P0 与 Beta 继续分开核验。
+
+**2026-12-17 · [E033-B 平台可靠性](docs/acceptance/P0_E033B_2026-12-17.md)本机验证完成。** [操作手册](docs/p0/PLATFORM_RELIABILITY.md)包含自检、独立失联观察、低配加速回放与隔离恢复。生产独立常驻观察、通知、真实长跑和全实例接管待验。P6 交接后，Beta 计划发布[智能体快速接入网页](docs/plans/BETA_AGENT_ONBOARDING.md)。
+
+**2026-12-17 · [E033 开发预览包](docs/integration/E033_STANDARD.md)可交给微搭AI独立开发。** [变更手册](docs/integration/E033_EXCHANGE.md)覆盖增删、口径升级、恢复和回执核对。运行 `pnpm integration:pack` 打包，`pnpm platform:check` 自测本机回环接口。[E033-A 验证](docs/acceptance/P0_E033_2026-12-17.md)含分权审批、通用批次、接收状态和本地分析。VPS 仍为 E031，未开放 v2，未调用外部模型。
+
+**2026-12-17 · [平台研发与 P6 交接计划](docs/plans/PLATFORM_BETA_HANDOFF.md)已更新。** [E032 接入开发包](docs/integration/E032_STANDARD.md)支持离线清单、样本、版本差异、v1 请求和回执检查。E032 已归档，`pnpm beta:readiness` 查看交接缺项。[本机验证](docs/acceptance/P0_E032_2026-12-17.md)含平台 AI 模拟分析复用。现网 E031 保持原状，P0 仍进行中。
+
+**2026-12-17 · [多项目监控接入架构](docs/architecture/TARGET_INTEGRATION.md)进入设计评审。** [项目接入指南与样本](docs/integration/README.md)和[微搭AI路线图](docs/plans/VITE_AI_MONITORING_ROADMAP.md)明确 88 组指标与 15 组接口的分工。项目管理业务定义，平台管理权限、成本和 AI。现网仍为 E031。
+
+**2026-12-17 · 操作人反馈 [E031 常驻采集及滚动备份](docs/releases/VPS_E031_CONTINUOUS.md)部署成功。** [现场截图](docs/acceptance/P0_E031_2026-12-16.md#现场覆盖核对)显示生产主机与进程均有新证据，符合被动采集 6/12 的预期。接口和任务健康仍未知。常驻状态、资源开销与实际轮换待核对。
+
+**2026-12-16 · [E030-B 签名升级操作包](docs/releases/VPS_E030_OVERVIEW.md)已由操作人反馈在 B 升级成功。切换后的状态和性能记录待核对。** [本机演练](docs/acceptance/P0_E030B_RELEASE_2026-12-16.md)在 900 MiB 跨架构仿真完成升级和回退，512 MiB 仿真触发 OOM，原生容量待验证。已复现 E031 每路 5,000 行上限。
+
+**2026-12-16 · [E030-B 产品总览](docs/acceptance/P0_E030_OVERVIEW_2026-12-16.md)通过 Mac 验证。** 首屏按环境合并两路样本，解释 6/12、8/12 和过期。可见时每 60 秒读 B。A 端采集独立调度，原 E030-A 试用包单次最长 24 小时。[P0-07 离线分析实验](docs/acceptance/P0_ANALYSIS_LAB_2026-12-16.md)已验证证据裁剪、预算预留和失败处理。alpha 仍关闭 AI。
+
+**2026-12-16 · E030-A [R2 现场完整预检通过](docs/acceptance/P0_E030_PASSIVE_2026-12-16.md#r2-现场完整预检)。** A 主服务进程检查通过，双队列为空。B 生产范围主机和应用记录从各 1 行增至各 13 行。[15 分钟定时观察](docs/releases/VPS_E030_PASSIVE.md)运行状态和真实开销待核对。
+
+**2026-12-16 · E030-A 已制作[微搭AI定时采集试用包](docs/releases/VPS_E030_PASSIVE.md)。** A 每 60 秒读主机和主服务进程，不调用微搭AI接口或业务数据库。首轮建议限时 15 分钟，B 先检查剩余容量。已完成[本机分项验证](docs/acceptance/P0_E030_PASSIVE_2026-12-16.md)。[下一阶段计划](docs/plans/VITE_AI_PASSIVE_SCHEDULE.md)包含低影响验收、产品首屏、历史保留与长期调度。
+
+**2026-12-16 · [OpenAI 订阅赠金与只读监控分析方案](docs/plans/OPENAI_MONITORING_PLAN.md)** 附[离线场景预览与费用试算](docs/plans/OPENAI_MONITORING_PREVIEW.html)。拟在 E030 先用本地证据解释覆盖缺口和过期，后续再按授权接入模型。当前 E025 平台的 AI 功能仍关闭。
+
+**2026-12-16 · E029 用户反馈[网页已显示监控数据](docs/acceptance/P0_E029_RELEASE_2026-12-16.md#控制台显示监控数据)。** [双机架构、采集流程与发布步骤](docs/releases/VPS_E029_ARCHITECTURE.md) · [执行顺序](docs/releases/VPS_E029_RUNBOOK.md) · [B 生产登记、备份和回退](docs/releases/VPS_E029_B.md) · [A 配置与单次上报](docs/releases/VPS_E029_A.md) · [验证记录](docs/acceptance/P0_E029_RELEASE_2026-12-16.md)。[B 端现场预览](docs/acceptance/P0_E029_RELEASE_2026-12-16.md#b2-现场预览)和 [A 采集器安装与专用账号检查](docs/acceptance/P0_E029_RELEASE_2026-12-16.md#a2-安装与-a3-专用账号检查)均通过。[B 已登记生产范围](docs/acceptance/P0_E029_RELEASE_2026-12-16.md#b3-生产登记)，备份核验通过，平台已恢复服务。双路回执、授权范围、有效检查数和过期行为待逐项核对。当前只提供单次采集。
+
+**2026-12-16 · [E029 生产登记本机演练](docs/acceptance/P0_E029_2026-12-16.md)已通过。** 在隔离副本验证增量授权、采集凭据和双流读回。该轮仅使用隔离副本。
+
+**2026-12-16 · E028 已交付[微搭AI双机只读诊断包与核对手册](docs/releases/VPS_E028_INSPECTION.md)。** Mac 已完成本地验证，安装包目录为 `artifacts/e028-inspect/`。B 先核对当前 E025、指定账号的生产授权和接收计划，A 再核对主服务、来源与任务证据。用户现场回传 B 的 E025 服务运行、本机 HTTPS 200、仅 test 范围。用户反馈域名首页可访问，并已确认 B 的 UFW 放行 TCP 8447。[浏览器截图](docs/acceptance/P0_E028_2026-12-15.md#b-浏览器会话与测试范围)确认已连接会话，测试范围主机未接入，有效检查 0/5。[A3 主服务检查](docs/acceptance/P0_E028_2026-12-16.md#a3-主服务回环检查)已确认 Product 回环端口 3002、进程归属、live 和 ready。[A5 出站验证](docs/acceptance/P0_E028_2026-12-16.md#a5-出站-tls-验证)确认管理员环境可连接 B 的 8447 并校验证书。运行版本、任务来源和生产上报待核实，整体健康未知。
+
+**2026-12-15，E027 已完成[微搭AI按产品接入的开发计划](docs/plans/VITE_AI_PRODUCT_ONBOARDING.md)。** 首个产品为微搭AI（vite-ai.com），生产范围固定为 `vite-ai/production`。首批拟覆盖主机 5 项、主服务 3 项、审批提醒任务 4 项。[接入清单](config/products/vite-ai.plan.json)仅用于规划。Mac 已用合成数据验证现有双流和授权边界。A 的实际业务来源和 B 的生产授权需要现场核对。
 
 **2026-12-14，用户反馈 E025 已在 VPS B 跑通。** 按[Mac Studio 开发自测与双 VPS 生产验证流程](docs/progress/MAC_VPS_WORKFLOW.md)推进。B 运行监控平台，直接提供 HTTPS 8447，身份内核只监听回环。A 用于验证 vite-ai.com 的只读采集和上报。Mac 已通过登录、迁移和回退测试。生产登录、长期容量、自启恢复和 A → B 联调仍需现场证据。见[运行状态检查](docs/releases/VPS_E025_RUNBOOK.md#4-检查状态及首次登录)和[E025 记录](docs/acceptance/P0_E025_2026-12-14.md)。
 
@@ -62,6 +104,6 @@
 3. 依P0清单验证独立workerd构建、运行与恢复，完成自托管路线评审。
 4. 依任务与证据推进P1–P6；生产部署与业务接入在明确授权范围执行。
 
-架构草案建议优先验证 workerd 自托管，保留 cloudflare-os 工作台与智能体内核，新增独立监控链路；已提出组件、接口和分阶段任务建议，均待评审和运行验证。微搭AI线上基线及文件级改动清单尚待联合核对。
+架构草案建议优先验证 workerd 自托管，保留 cloudflare-os 工作台与智能体内核，新增独立监控链路。微搭AI本机源码及候选文件已核对，线上版本、启用模块和最小配合范围仍需现场确认。
 
 本地演示：`pnpm demo`。只使用合成数据验证“新鲜正常→过期未知”，不启动服务。上游内核尚未导入，本地检查通过不等于workerd自托管通过。

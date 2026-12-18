@@ -1,0 +1,140 @@
+{
+  "version": "E033-E",
+  "date": "2026-12-17",
+  "timezone": "Asia/Hong_Kong",
+  "production": false,
+  "sourcesSha256": {
+    "docs/integration/E033_STANDARD.md": "e17ae87d5dc0b90fd427d79513582dec3a50571beb53bf055187c2a2dbb1136c",
+    "docs/integration/wire/application.plan.json": "d65cdc53c0c25c84b9b09e5e5c46e193e0ff8752a447d85d89ea87e453b2d6b3",
+    "p0/collector/application-view.mjs": "25ad7d290106dea93cba4ebd5f54414ecda3547ffe252730663267af597f3175",
+    "p0/platform/pilot.mjs": "ffcc3b372390642c6b033a0b54bbf6aafb89ede55ae515e9af3375e88d44155f",
+    "p0/platform/registry.mjs": "1bc7400daced07e932e03e2ecb1cd0d5d58b7a4b9b169da6ed31132ea09ef5c7",
+    "package.json": "8e9b8b61dcddcf6ba2d291fdba9b234621563c42a9456fa5c9d2b7d604d9149c",
+    "packages/monitoring-domain/src/health.ts": "9612d6d877684951b625d63b5c4cdbd37c541a26d39f5411fee72512b7edb079",
+    "scripts/release/e033-kit.mjs": "6a0611cba1443e84bac5957f838daf6ff36071ea1af04d406ff896576f3ddcd9",
+    "scripts/release/e033e/check.mjs": "597bc392887e33195d5d711177f64440b12f2922436707861a2a5f05ed071a4b",
+    "scripts/release/e033e/loopback.mjs": "0c6fc299364c72a0b08c0b492a31f8fda11cfa5ad6c3e42053d94f34df085755",
+    "scripts/release/e033e/mount.mjs": "9451ab30a9de1f68fe545a927d6f222f009bf99e6c34fe77326b0f47aea95c8f",
+    "tests/e033e-pilot.test.mjs": "de51c312a29a0d43f6b0c117cb47fa888e0ded22d6390d2e5b20fded1ccd7fae",
+    "tests/e033e-preview.test.mjs": "92ab257b063d1971be0732ee766bcbdcc3f9e639bf283e59bae6fe3887e07f02",
+    "tools/monitoring-kit/cli.mjs": "2b47d6521120b7101b606d1af3eed967a1bdce5e4086cda37605857cecefd532"
+  },
+  "webRehearsal": {
+    "test": "E033-E",
+    "web": "E030-B",
+    "transport": "loopback_https",
+    "synthetic": true,
+    "coverage": [
+      [
+        6,
+        "unknown"
+      ],
+      [
+        6,
+        "unknown"
+      ],
+      [
+        7,
+        "unknown"
+      ],
+      [
+        8,
+        "unknown"
+      ],
+      [
+        11,
+        "unknown"
+      ],
+      [
+        12,
+        "healthy"
+      ],
+      [
+        12,
+        "unavailable"
+      ],
+      [
+        12,
+        "unavailable"
+      ],
+      [
+        12,
+        "unavailable"
+      ],
+      [
+        12,
+        "healthy"
+      ]
+    ],
+    "activeMatched": true,
+    "duplicateMatched": true,
+    "readerRevoked": true,
+    "collectorRevoked": true,
+    "v1RollbackReadAndWrite": true,
+    "production": false,
+    "capacityValidated": false
+  },
+  "kit": {
+    "archive": "mily-os-monitoring-kit-e033-992ae5c0f7bb.tar.gz",
+    "sha256": "992ae5c0f7bb6bbd2455a7312f1e0739485a6d484ae7b1512a7e25136a1e37d0",
+    "files": 33,
+    "offline": true,
+    "signed": false
+  },
+  "checks": {
+    "all": {
+      "tests": 359,
+      "pass": 359,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "series": {
+      "tests": 77,
+      "pass": 77,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "tcp": {
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "baselineOnly": {
+    "mode": "day",
+    "state": "running",
+    "samples": 30,
+    "expected": 1441,
+    "trend": {
+      "state": "observed",
+      "durationSec": 1742.29,
+      "windowSamples": 15,
+      "currentMedianMiB": 664.7,
+      "currentWindowDeltaMiB": 6.09,
+      "sampledMaxMiB": 667.09,
+      "swapMaxMiB": 0.0,
+      "cpuOneCoreMeanPct": 0.647,
+      "cpuOneCoreMaxPct": 0.865,
+      "maxTasks": 31,
+      "eventDeltas": {
+        "memoryHigh": 0,
+        "memoryMax": 0,
+        "oom": 0,
+        "oomKill": 0
+      },
+      "roundP95Ms": 145
+    },
+    "complete": false,
+    "capacityValidated": false,
+    "clockRechecks": 0,
+    "oomKilled": false,
+    "lastSample": 1797496034.399
+  }
+}

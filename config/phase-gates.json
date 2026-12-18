@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-14",
-  "note": "E025 已完成预编译升级签包、独立域名 HTTPS、证书同步与 systemd 常驻单元。首次上传并验签后因缺 TLS 证书中止，随后用户确认已在 VPS B 跑通。E026 整理 Mac 工作区，后续在 Mac 开发自测、B 验证平台、A 验证采集。E026 清理后基础 214/214，证书专项 14/14，QEMU 900 MiB 登录／授权／合成采集／升级回退通过，单测 E025 启动 512 MiB 时发生 OOM。原生容量、自启与公网访问待验证。用户回传 Debian 12 amd64 VPS B 的 E024 第 4 步安装成功，release e024-a3973327e68936685c942f8c，签名包校验与安装资源准入通过，退出码 0。第 7.1 步运行单元 active，8448 本机 HTTPS 返回 200，3011 已监听。约 102 秒时服务内存 166.2 MiB、Swap 0、OOM 0。身份就绪、登录、停止恢复和容量仍待验证。E024 交付时基础检查 200/200，运维包装内 Python 19/19。P0 进行中，P1–P6、AC/V 和 alpha 六门槛未通过。",
+  "updatedAt": "2026-12-17",
+  "note": "E033-B 本机完成心跳、进程失联、低配回放与隔离恢复验证。未通过生产验收。智能体接入网页列入 P6 交接后 Beta 范围。E033-A 本机验证变更审批、授权、通用批次、接收状态和模拟排序。仅试验，未上线或改变阶段结论。E032 交付离线接入开发包、平台 AI 模拟复用与交接资料核对。微搭AI在自身项目独立实现上报，P6 完成真实联调和双方确认后米立AI进入 Beta。未变更正式通过状态。操作人反馈 E031 部署成功。生产总览截图显示主机与进程共 6/12 有效，整体健康未知。开机自启、连续运行与现场轮换待验证。操作人反馈 E030-B 升级成功，待复核现场状态，升级前生产范围主机和应用各 13 行。900 MiB 仿真升级与回退通过，512 MiB 仿真启动 OOM。E031 已复现每路 5,000 行边界。E030-A R2 现场预检通过，未见定时运行回执。P0-07 本机合成分析实验通过，未调用真实模型。E029 已生成双机签名测试包。隔离环境完成生产范围登记、原子切换、回退和双路回环验证。B 的 E029 现场预览已通过。A 已安装采集器，专用账号的 service、live、ready 和出站 TLS 预检通过，该步未发送样本。B 已完成生产登记和备份核验。重启后身份就绪，本机 HTTPS 200。用户反馈网页已显示监控数据。授权范围、双流回执、覆盖和到期行为待逐项核实。当前仅验证单次采集流程。E027 完成微搭AI产品接入计划。E028 现场回传 B 运行中、本机 HTTPS 200，身份事件未观察到。Mac 早期测试超时，随后用户反馈首页可访问，并确认 UFW 已放行 TCP 8447。浏览器截图确认已连接会话及 vite-ai/test 授权，测试范围主机未接入，有效检查 0/5。E028 检查时未发现生产范围，生产接收配置未查。A3 单次检查确认 Product 正在运行，回环端口 3002 归属、live 和 ready 均匹配。来源匹配两份清单。A5 管理员出站 TLS 验证通过。实际运行版本、任务开关及摘要来源待核对。E025 已完成预编译升级签包、独立域名 HTTPS、证书同步与 systemd 常驻单元。首次上传并验签后因缺 TLS 证书中止，随后用户确认已在 VPS B 跑通。E026 整理 Mac 工作区，后续在 Mac 开发自测、B 验证平台、A 验证采集。E026 清理后基础 214/214，证书专项 14/14，QEMU 900 MiB 登录／授权／合成采集／升级回退通过，单测 E025 启动 512 MiB 时发生 OOM。原生容量、自启与公网访问待验证。用户回传 Debian 12 amd64 VPS B 的 E024 第 4 步安装成功，release e024-a3973327e68936685c942f8c，签名包校验与安装资源准入通过，退出码 0。第 7.1 步运行单元 active，8448 本机 HTTPS 返回 200，3011 已监听。约 102 秒时服务内存 166.2 MiB、Swap 0、OOM 0。身份就绪、登录、停止恢复和容量仍待验证。E024 交付时基础检查 200/200，运维包装内 Python 19/19。P0 进行中，P1–P6、AC/V 和 alpha 六门槛未通过。",
   "phases": [
     {
       "id": "P0",
@@ -55,7 +55,8 @@
             "docs/acceptance/P0_PREBUILT_2026-12-11.md",
             "docs/acceptance/p0-prebuilt-2026-12-11.json",
             "docs/acceptance/P0_E024_INSTALL_2026-12-14.md",
-            "docs/acceptance/P0_E025_2026-12-14.md"
+            "docs/acceptance/P0_E025_2026-12-14.md",
+            "docs/acceptance/P0_E030B_RELEASE_2026-12-16.md"
           ]
         },
         {
@@ -66,7 +67,8 @@
           "status": "in_progress",
           "evidence": [
             "docs/acceptance/P0_2026-12-09.md",
-            "docs/acceptance/P0_WORKSHOP_2026-12-09.md"
+            "docs/acceptance/P0_WORKSHOP_2026-12-09.md",
+            "docs/acceptance/P0_E030B_RELEASE_2026-12-16.md"
           ]
         },
         {
@@ -111,7 +113,8 @@
             "docs/acceptance/P0_INDEPENDENT_MONITORING_2026-12-10.md",
             "docs/acceptance/P0_ALPHA_LIFECYCLE_2026-12-10.md",
             "docs/acceptance/P0_HOST_COLLECTION_2026-12-10.md",
-            "docs/acceptance/P0_APPLICATION_COLLECTION_2026-12-10.md"
+            "docs/acceptance/P0_APPLICATION_COLLECTION_2026-12-10.md",
+            "docs/acceptance/P0_E030_OVERVIEW_2026-12-16.md"
           ]
         },
         {
@@ -123,7 +126,10 @@
           "evidence": [
             "docs/acceptance/P0_CODE_MODE_2026-12-10.md",
             "docs/acceptance/P0_ALPHA_LIFECYCLE_2026-12-10.md",
-            "docs/acceptance/P0_HOST_COLLECTION_2026-12-10.md"
+            "docs/acceptance/P0_HOST_COLLECTION_2026-12-10.md",
+            "docs/acceptance/P0_ANALYSIS_LAB_2026-12-16.md",
+            "docs/acceptance/P0_E032_2026-12-17.md",
+            "docs/acceptance/P0_E033_2026-12-17.md"
           ]
         },
         {
@@ -139,7 +145,9 @@
             "docs/acceptance/P0_APPLICATION_COLLECTION_2026-12-10.md",
             "docs/acceptance/P0_VPS_TEST_KITS_2026-12-10.md",
             "docs/acceptance/P0_HYBRID_BUILD_2026-12-11.md",
-            "docs/acceptance/P0_E025_2026-12-14.md"
+            "docs/acceptance/P0_E025_2026-12-14.md",
+            "docs/acceptance/P0_E030B_RELEASE_2026-12-16.md",
+            "docs/acceptance/P0_E033B_2026-12-17.md"
           ]
         }
       ]
@@ -204,7 +212,7 @@
     },
     {
       "id": "P3",
-      "title": "接入包与微搭AI适配",
+      "title": "平台接入标准与兼容验证",
       "dependsOn": [
         "P0",
         "P1"
@@ -212,9 +220,9 @@
       "tasks": [
         {
           "id": "P3-01",
-          "title": "适配包",
-          "scope": "manifest、固定采集器、版本探测、签名／hash、安装／卸载说明",
-          "exitCriteria": "非特权、权限清单、兼容拒绝与回退路径",
+          "title": "通用接入包",
+          "scope": "版本化清单、模板、离线校验与示例、通用采集器、版本探测、签名及安装和卸载说明",
+          "exitCriteria": "非特权、权限清单、兼容拒绝与回退路径，正反例可独立复验",
           "status": "not_started",
           "evidence": []
         },
@@ -228,9 +236,9 @@
         },
         {
           "id": "P3-03",
-          "title": "微搭AI联合适配",
-          "scope": "线上盘点、最少埋点、任务／授权／发表结果、备份事实",
-          "exitCriteria": "责任人确认每项信号业务含义；缺口明示",
+          "title": "独立上报的契约验证",
+          "scope": "平台验证接入标准、来源授权和版本兼容。微搭AI在自身仓库独立实现业务采集、适配与上报，核实任务、授权、发表结果和备份事实",
+          "exitCriteria": "双方确认范围及信号含义，测试环境核对持久回执和授权读回，缺口明示",
           "status": "not_started",
           "evidence": []
         }
@@ -281,8 +289,8 @@
         {
           "id": "P5-02",
           "title": "AI与模板",
-          "scope": "证据快照、上下文预算、故障分析、趋势说明、事件总结",
-          "exitCriteria": "事实可回查；模型不可用不影响原始事件和通知",
+          "scope": "监控模型密钥仅存 VPS B。平台负责授权、证据快照、脱敏、上下文与费用预算、故障分析、趋势说明和事件总结",
+          "exitCriteria": "事实可回查，越权或超预算拒绝调用，模型不可用不影响采集、事件和通知",
           "status": "not_started",
           "evidence": []
         }
@@ -290,7 +298,7 @@
     },
     {
       "id": "P6",
-      "title": "联调、恢复及阶段验收",
+      "title": "联调、恢复、交接与 Beta 准入",
       "dependsOn": [
         "P0",
         "P1",
@@ -310,9 +318,9 @@
         },
         {
           "id": "P6-02",
-          "title": "第二业务与验收",
-          "scope": "相同模板接第二个受控样例，完整隔离与通知演练",
-          "exitCriteria": "G-01至G-07及AC/V用例证据齐全",
+          "title": "微搭AI交接与 Beta 准入",
+          "scope": "米立AI平台与微搭AI独立上报版本联调，验证指标迭代、跨业务及跨环境隔离、通知与回退，双向交接运维责任",
+          "exitCriteria": "G-01 至 G-07、AC-01 至 AC-14、V-01 至 V-08 全部通过并留证，双方确认真实版本与交接记录后米立AI进入 Beta",
           "status": "not_started",
           "evidence": []
         }

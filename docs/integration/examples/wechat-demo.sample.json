@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "task_key": "wechat-execution",
+  "observed_at": 1797469200000,
+  "last_heartbeat_at": null,
+  "last_success_at": null,
+  "backlog": 3,
+  "oldest_pending_age_seconds": 40
+}

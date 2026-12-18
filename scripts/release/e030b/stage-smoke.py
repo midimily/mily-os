@@ -1,0 +1,63 @@
+"""Exercise the exact upload command in a disposable, networkless Debian 12 filesystem."""
+import importlib.util
+import io
+from pathlib import Path
+import secrets
+import subprocess as sp
+import sys
+import tarfile
+
+root=Path(__file__).resolve().parents[3]
+folder=Path(sys.argv[1]).resolve()
+spec=importlib.util.spec_from_file_location('field',folder/'field.py')
+field=importlib.util.module_from_spec(spec)
+spec.loader.exec_module(field)
+info,_=field.verified()
+test=r'''set -euo pipefail
+mkdir -p /opt/mily-os/e025 /run/systemd/system
+cp base /opt/mily-os/e025/SHA256SUMS
+reject(){ if "$@" >/dev/null 2>&1; then echo 'Unexpected success'; exit 1; fi; }
+reject bash upload < /dev/null
+bash upload < bundle
+bash upload < bundle
+test -f "$dest/app/server.mjs"
+cp "$dest/app/app.js" original
+echo tamper >> "$dest/app/app.js"
+reject bash upload < bundle
+cp original "$dest/app/app.js"
+touch "$dest/extra"
+reject bash upload < bundle
+unlink "$dest/extra"
+chmod o+w "$dest/upgrade.py"
+reject bash upload < bundle
+chmod o-w "$dest/upgrade.py"
+ln -s /dev/null "$dest/symlink"
+reject bash upload < bundle
+unlink "$dest/symlink"
+echo tamper >> /opt/mily-os/e025/SHA256SUMS
+reject bash upload < bundle
+echo 'PASS duplicate stage, missing archive, changed app, extra file, writable tool, symlink and wrong base'
+'''
+docker=['docker','--host','unix://'+str(Path.home()/'.colima/mily-os-p0/docker.sock')]
+name='e030b-stage-'+secrets.token_hex(6)
+cmd=[*docker,'run','--rm','--name',name,'--pull=never','-i','--network=none','--platform=linux/amd64',
+     '--user=0:0','--memory=512m','--cpus=1','--pids-limit=128','--security-opt=no-new-privileges','--entrypoint=/bin/bash',
+     'sha256:e2cefe50236665fd18c2132a1ee1e9fe9154ddb2f1a56edabc93c935ead939c6','-ec',
+     'cd /tmp; tar xf -; bash suite']
+with sp.Popen(cmd,stdin=sp.PIPE) as proc:
+    try:
+        with tarfile.open(mode='w|',fileobj=proc.stdin) as tar:
+            tar.add(folder/field.ARCHIVE,arcname='bundle')
+            tar.add(root/'artifacts/e025-direct/E025/SHA256SUMS',arcname='base')
+            for name_,code in [('upload',field.remote('upload',info)),('suite','dest=/opt/mily-os/'+info['releaseId']+'\n'+test)]:
+                data=code.encode()
+                member=tarfile.TarInfo(name_)
+                member.size=len(data)
+                tar.addfile(member,io.BytesIO(data))
+        proc.stdin.close()
+        if proc.wait(timeout=90)!=0:
+            sys.exit('Debian upload test failed')
+    finally:
+        if proc.poll() is None:
+            sp.run([*docker,'rm','-f',name],stdout=sp.DEVNULL)
+            proc.wait()

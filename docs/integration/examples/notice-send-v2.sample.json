@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "definition_id": "notice_send",
+  "definition_version": "2.0.0",
+  "resource_key": "approval-notice",
+  "observed_at": 1797469200000,
+  "window_start": 1797468300000,
+  "window_end": 1797469200000,
+  "dimensions": {},
+  "counts": {
+    "sent": 41,
+    "failed": 3,
+    "unknown": 2
+  }
+}

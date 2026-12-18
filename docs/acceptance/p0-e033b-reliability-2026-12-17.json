@@ -1,0 +1,157 @@
+{
+  "version": "E033-B",
+  "date": "2026-12-17",
+  "environment": "isolated-local",
+  "synthetic": true,
+  "productionChecked": false,
+  "networkNotificationSent": false,
+  "realTimeDayRun": false,
+  "capacityValidated": false,
+  "drill": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "node": "22.22.3",
+    "endpoint": "loopback",
+    "observations": [
+      {
+        "elapsedMs": 67,
+        "state": "reachable",
+        "reason": "pulse_fresh",
+        "transition": null,
+        "eventRows": 0
+      },
+      {
+        "elapsedMs": 60007,
+        "state": "suspect",
+        "reason": "request_failed",
+        "transition": null,
+        "eventRows": 0
+      },
+      {
+        "elapsedMs": 120005,
+        "state": "unreachable",
+        "reason": "request_failed",
+        "transition": "opened",
+        "eventRows": 1
+      },
+      {
+        "elapsedMs": 180008,
+        "state": "recovering",
+        "reason": "pulse_fresh",
+        "transition": null,
+        "eventRows": 1
+      },
+      {
+        "elapsedMs": 240009,
+        "state": "reachable",
+        "reason": "pulse_fresh",
+        "transition": "recovered",
+        "eventRows": 2
+      }
+    ]
+  },
+  "linux": {
+    "storage": "tmpfs",
+    "cpuLimit": 0.25,
+    "noNetwork": true,
+    "baseline": {
+      "profile": "accelerated",
+      "platform": "linux",
+      "arch": "arm64",
+      "node": "v24.19.0",
+      "elapsedMs": 172771,
+      "steps": 4320,
+      "logicalMinutes": 4319,
+      "points": 4608,
+      "duplicates": 432,
+      "beats": 6,
+      "receipts": 64,
+      "reopenRetry": "duplicate",
+      "initialSize": 118784,
+      "finalSize": 118784,
+      "initialRss": 61984768,
+      "peakRss": 70418432,
+      "cpuMs": 14562,
+      "p95Ms": 5.81,
+      "maxMs": 15.09,
+      "startLimits": {
+        "memory.max": "134217728",
+        "memory.current": "63451136",
+        "memory.peak": "63451136",
+        "memory.swap.max": "0",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+        "cpu.max": "25000 100000",
+        "cpu.stat": "usage_usec 79154\nuser_usec 30517\nsystem_usec 48636\ncore_sched.force_idle_usec 0\nnr_periods 2\nnr_throttled 1\nthrottled_usec 46630\nnr_bursts 0\nburst_usec 0"
+      },
+      "endLimits": {
+        "memory.max": "134217728",
+        "memory.current": "82087936",
+        "memory.peak": "83173376",
+        "memory.swap.max": "0",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+        "cpu.max": "25000 100000",
+        "cpu.stat": "usage_usec 14642414\nuser_usec 11535489\nsystem_usec 3106925\ncore_sched.force_idle_usec 0\nnr_periods 1730\nnr_throttled 5\nthrottled_usec 149262\nnr_bursts 0\nburst_usec 0"
+      },
+      "capacityValidated": false
+    },
+    "withBackup": {
+      "profile": "accelerated",
+      "platform": "linux",
+      "arch": "arm64",
+      "node": "v24.19.0",
+      "elapsedMs": 172771,
+      "steps": 4320,
+      "logicalMinutes": 4319,
+      "points": 4608,
+      "duplicates": 432,
+      "beats": 6,
+      "receipts": 64,
+      "reopenRetry": "duplicate",
+      "backupMs": 11,
+      "restoredThrough": 150,
+      "restoreMs": 4,
+      "initialSize": 118784,
+      "finalSize": 118784,
+      "initialRss": 63143936,
+      "peakRss": 70680576,
+      "cpuMs": 15730,
+      "p95Ms": 6.03,
+      "maxMs": 62.79,
+      "startLimits": {
+        "memory.max": "134217728",
+        "memory.current": "14471168",
+        "memory.peak": "14471168",
+        "memory.swap.max": "0",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+        "cpu.max": "25000 100000",
+        "cpu.stat": "usage_usec 44036\nuser_usec 36208\nsystem_usec 7828\ncore_sched.force_idle_usec 0\nnr_periods 1\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0"
+      },
+      "endLimits": {
+        "memory.max": "134217728",
+        "memory.current": "27234304",
+        "memory.peak": "27873280",
+        "memory.swap.max": "0",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+        "cpu.max": "25000 100000",
+        "cpu.stat": "usage_usec 15776118\nuser_usec 12563653\nsystem_usec 3212465\ncore_sched.force_idle_usec 0\nnr_periods 1728\nnr_throttled 5\nthrottled_usec 135721\nnr_bursts 0\nburst_usec 0"
+      },
+      "capacityValidated": false
+    }
+  },
+  "finalSourceSha256": {
+    "p0/platform/registry.mjs": "9a23ee23634c6ed4341f455140c311c302944c912138483abb2f497f7e96e564",
+    "p0/platform/http.mjs": "a37337ff15a146d546569509afdf3f594920a68860f8ea6020a08053f3546385",
+    "p0/platform/ingest.mjs": "8e5fe78929b6d332f87ba9f3ff41d1cac2f141ea0ebc50f3f0a858168135b15e",
+    "p0/platform/self-check.mjs": "d59442ac8db5973b32a5dbe0677fd081b3b67fc4d1ffc890ccb709311578d89f",
+    "p0/platform/observer.mjs": "0d34834d5b34971de0ca58f0b9c0f668ccb65d7c240879140fd804eb8d7abdf6",
+    "p0/platform/recovery.mjs": "bdf5cf02644265fa83d13b5aa0e1de53f87d75c8be7795c12d7b705dfe97e299",
+    "p0/platform/reception.mjs": "3439c4bfd4eab0b5aaabb539cd10331830fa37d42fa12316b0a2d65d08f09c54",
+    "scripts/platform-soak.mjs": "897ed18bd3ba7fecc430b83e2d0f87f06edcf73512fab0ae16835d99161af194",
+    "scripts/platform-linux-soak.sh": "d4f45baf009b968ff28e53e12ff5fc6c907feb4284bbbc6543adfb2b41997844",
+    "scripts/platform-observer.mjs": "b3828d54a72b07a3d985ffd4861ab01ab5d758a66d732830741441b492b229bf",
+    "scripts/platform-recovery.mjs": "231a27977bfd4eb4c1a3b160e2d0795b01e1e20fe983170448bf7efdea31fb70",
+    "scripts/platform-drill.mjs": "1cbea2d706d237ace78d57dc78f75d4bff5b9bc8415a4ee792ba82395ae96038",
+    "tests/e033b-reliability.test.mjs": "1b500b37a389aa36491de73669bbb20f9eb6d51f7949339f4cdf284591a9ba3b",
+    "tests/e033-platform.test.mjs": "98d5251378a1ea1ffa4d5b5d7246a760082cde8a8e82058946850bba66ffc33a"
+  }
+}

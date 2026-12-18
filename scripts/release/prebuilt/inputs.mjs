@@ -26,7 +26,7 @@ export function recipeInputs(root){
 }
 export function applicationInputs(root){
  const dirs=['p0/alpha','p0/collector','p0/upstream-alpha','p0/identity','packages/monitoring-domain/src','packages/monitoring-contracts/src'];
- const files=dirs.flatMap(p=>inventory(resolve(root,p))).concat(['scripts/p0/alpha-build.mjs','scripts/p0/revocation-build.mjs','p0/browser/policy.mjs','p0/browser/style.css','scripts/p0/alpha-check.mjs','scripts/p0/lab-runner.mjs'].map(p=>resolve(root,p)));
+ const files=dirs.flatMap(p=>inventory(resolve(root,p))).concat(['scripts/p0/alpha-build.mjs','scripts/p0/revocation-build.mjs','p0/browser/policy.mjs','p0/platform/self-check.mjs','scripts/p0/alpha-check.mjs','scripts/p0/lab-runner.mjs'].map(p=>resolve(root,p)));
  return Object.fromEntries(files.map(p=>[relative(root,p),sha(p)]));
 }
 export const deploymentInput=p=>p.startsWith('deploy/test-kit/')||p==='deploy/prebuilt/vps.py'||p==='scripts/release/prebuilt/build.mjs'||p==='scripts/release/prebuilt/inputs.mjs'||p==='docs/releases/VPS_PREBUILT_RUNBOOK.md';
