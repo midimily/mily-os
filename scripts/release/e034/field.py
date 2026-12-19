@@ -1,4 +1,4 @@
-"""Mac-only, signed, fixed-target E037 operator."""
+"""Mac-only, signed, fixed-target E042 operator."""
 import base64
 import hashlib
 import http.client
@@ -13,17 +13,17 @@ import subprocess as sp
 import sys
 
 HERE=Path(__file__).resolve().parent
-ARCHIVE='mily-os-platform_0.1.0-alpha.1-test.e037_debian12_amd64.tar.gz'
+ARCHIVE='mily-os-platform_0.1.0-alpha.1-test.e042_debian12_amd64.tar.gz'
 PIN='37b38a64f4b6767cfc8730b487ee3963b07b2a8c2effc0dda7cab27834910160'
 OPENSSL='/opt/homebrew/opt/openssl@3/bin/openssl'
 if not Path(OPENSSL).is_file():
     OPENSSL=shutil.which('openssl')
-ACTIONS=('verify','upload','preview','apply','status','rollback','recover','publish','backup','restore-check','authorize-test','rotate-test','disable-test','review-test','approve-test')
+ACTIONS=('verify','limit','usage-status','upload','preview','apply','status','rollback','recover','publish','trends','backup','cold-seal','cold-check','restore-check','authorize-test','rotate-test','disable-test','review-test','approve-test')
 
 
 def require(ok):
     if not ok:
-        raise ValueError('Invalid E037 input or signature')
+        raise ValueError('Invalid E042 input or signature')
 
 
 def verified():
@@ -34,12 +34,12 @@ def verified():
         sp.run([OPENSSL,'pkeyutl','-verify','-pubin','-inkey',key,'-rawin','-in',HERE/name,
                 '-sigfile',HERE/(name+'.sig')],check=True,stdout=sp.DEVNULL)
     info=json.loads((HERE/'release-index.json').read_bytes())
-    require(info['archive']==ARCHIVE and info['role']=='platform' and info['version']=='0.1.0-alpha.1-test.e037'
-            and info['from']=='e036-4f56844f321c9f2eef86c61e'
+    require(info['archive']==ARCHIVE and info['role']=='platform' and info['version']=='0.1.0-alpha.1-test.e042'
+            and info['from']=='e038-d7ab1f6d10314276799f3974'
             and info['baseInventory']=='d82e8271148524a2d5c4ca9f63534b80bcd832a4f750e9e7807ea22b1bc4dc09'
             and re.fullmatch('[0-9a-f]{64}',info['operatorKey']) and info['productionReady'] is False
-            and re.fullmatch('e037-[a-f0-9]{24}',info['releaseId']) and re.fullmatch('[a-f0-9]{64}',info['inventory'])
-            and set(info['operator'])=={'field.sh','field.py','hosts.json','issue.mjs'})
+            and re.fullmatch('e042-[a-f0-9]{24}',info['releaseId']) and re.fullmatch('[a-f0-9]{64}',info['inventory'])
+            and set(info['operator'])=={'field.sh','field.py','hosts.json','issue.mjs','limit.py','patch.json'})
     for name,h in {ARCHIVE:info['sha256'],**info['operator']}.items():
         require(hashlib.sha256((HERE/name).read_bytes()).hexdigest()==h)
     hosts=json.loads((HERE/'hosts.json').read_bytes())
@@ -48,8 +48,13 @@ def verified():
 
 
 def remote(action,info,tx=None):
-    require(action in ACTIONS[1:] and ((action=='restore-check' and re.fullmatch('[0-9a-f]{32}',tx or ''))
-            or (action!='restore-check' and tx is None)))
+    require(action in ACTIONS[1:] and ((action in ('restore-check','cold-seal') and re.fullmatch('[0-9a-f]{32}',tx or ''))
+            or (action=='cold-check' and re.fullmatch('[0-9a-f]{32} [0-9a-f]{64}',tx or ''))
+            or (action not in ('cold-seal','cold-check','restore-check') and tx is None)))
+    if action=='limit':
+        patch=json.loads((HERE/'patch.json').read_bytes())
+        require(len(patch)==3 and all(isinstance(arg,str) for arg in patch))
+        return shlex.join(['/usr/bin/python3','-I','-B','-c',(HERE/'limit.py').read_text(),'limit',*patch])
     code=f"""set -euo pipefail
 umask 077
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin LANG=C.UTF-8
@@ -67,7 +72,7 @@ dest=/opt/mily-os/{info['releaseId']}
         key=base64.b64encode((HERE/'test-signing-public.pem').read_bytes()).decode()
         sig=base64.b64encode((HERE/(ARCHIVE+'.sig')).read_bytes()).decode()
         code+=f"""(
-tmp=$(mktemp -d /opt/mily-os/.e037.XXXXXXXX)
+tmp=$(mktemp -d /opt/mily-os/.e042.XXXXXXXX)
 trap 'rm -rf -- "$tmp"' EXIT
 cd "$tmp"
 cat > input.tar.gz
@@ -79,7 +84,7 @@ openssl pkeyutl -verify -pubin -inkey pub -rawin -in input.tar.gz -sigfile sig >
 if [[ ! -e "$dest" && ! -L "$dest" ]]; then
   umask 022
   tar --no-same-owner -xzf input.tar.gz
-  mv -T -n E037 "$dest"
+  mv -T -n E042 "$dest"
   umask 077
 fi
 )
@@ -94,7 +99,7 @@ openssl pkeyutl -verify -pubin -inkey test-signing-public.pem -rawin -in SHA256S
 """
     if action in ('rollback','recover'):
         # Allow recovery even if a candidate application asset has been lost.
-        code+="""for f in upgrade.py core.py index.json; do
+        code+="""for f in upgrade.py core.py index.json mily-ai-usage.timer mily-ai-usage.service; do
   awk -v name="$f" '$2==name' SHA256SUMS | sha256sum --strict -c - >/dev/null
 done
 """
@@ -104,11 +109,11 @@ sha256sum --strict -c SHA256SUMS >/dev/null
 test "$(find . -type f | wc -l)" -eq $(($(wc -l < SHA256SUMS)+2))
 """
     if action=='upload':
-        return code+'echo "Verified E037 at $dest"\n'
+        return code+'echo "Verified E042 at $dest"\n'
     if action=='publish':
-        return code+'''/usr/bin/python3 -I -B ./upgrade.py preview
-/usr/bin/python3 -I -B ./upgrade.py apply
+        return code+'''/usr/bin/python3 -I -B ./upgrade.py apply
 /usr/bin/python3 -I -B ./upgrade.py status
+/usr/bin/python3 -I -B ./upgrade.py usage-status
 '''
     return code+'exec /usr/bin/python3 -I -B ./upgrade.py '+action+(' '+tx if tx else '')+'\n'
 
@@ -144,12 +149,12 @@ def probe(info, receipt):
 
 def main(args):
     os.umask(0o077)
-    if not args or args[0] not in (*ACTIONS,'probe-test') or len(args)!={'approve-test':3,'review-test':2,'restore-check':2,'probe-test':2}.get(args[0],1):
+    if not args or args[0] not in (*ACTIONS,'probe-test') or len(args)!={'approve-test':3,'review-test':2,'restore-check':2,'cold-seal':2,'cold-check':3,'probe-test':2}.get(args[0],1):
         sys.exit('Use bash field.sh '+' | '.join(ACTIONS)+' | probe-test RECEIPT | review-test DRAFT | approve-test DRAFT REVIEW_ID')
     action=args[0]
     info,host=verified()
     if action=='verify':
-        print('Verified E037 offline',info['releaseId'],info['sha256'])
+        print('Verified E042 offline',info['releaseId'],info['sha256'])
         return
     if action=='probe-test':
         return probe(info,args[1])
@@ -172,8 +177,8 @@ def main(args):
         print('Private Mac receipt (pending until probe-test succeeds):',receipt,flush=True)
     elif action in ('upload','publish'):
         payload=(HERE/ARCHIVE).read_bytes()
-    code=remote(action,info,args[1] if action=='restore-check' else None)
-    print('E037 B',host,action,flush=True)
+    code=remote(action,info,' '.join(args[1:]) if action in ('restore-check','cold-seal','cold-check') else None)
+    print('E042 B',host,action,flush=True)
     cmd=['ssh','-T','-o','StrictHostKeyChecking=yes','-o','ClearAllForwardings=yes',
          '-o','ConnectTimeout=12','-o','ServerAliveInterval=15','root@'+host,
          '/bin/bash -c '+shlex.quote(code)]
@@ -186,4 +191,4 @@ if __name__=='__main__':
     try:
         main(sys.argv[1:])
     except Exception as exc:
-        sys.exit('E037 stopped. Check status before retrying. '+type(exc).__name__)
+        sys.exit('E042 stopped. Check status before retrying. '+type(exc).__name__)

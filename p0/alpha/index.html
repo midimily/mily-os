@@ -41,13 +41,19 @@
     <div id="businesses" hidden>
       <nav aria-label="监控视图">
         <button id="product" type="button">产品总览</button>
+        <button id="insights" type="button">智能诊断</button>
         <button id="diagnostics" type="button">接入诊断</button>
+        <button id="trends" type="button">历史趋势</button>
+        <button id="usage" type="button" hidden>AI 用量与费用</button>
         <button id="host" type="button">查看主机采集</button>
         <button id="application" type="button">查看服务与任务</button>
         <button id="resources" type="button" hidden>资源指标</button>
         <span class="demo">合成验证 <button id="synthetic" type="button">查看监控状态</button></span>
       </nav>
+      <section id="business-metrics" aria-label="业务指标" hidden></section>
       <div id="overview" hidden></div>
+      <div id="trend-panel" hidden></div>
+      <section id="usage-panel" aria-label="OpenAI 用量与费用" hidden></section>
       <div id="diagnostic-panel" hidden></div>
       <div id="resource-panel" hidden></div>
       <section class="card" id="monitoring" hidden>
@@ -55,7 +61,7 @@
         <p id="snapshot-status" role="status"></p>
         <p id="summary"></p><ul id="checks"></ul>
       </section>
-      <p class="fineprint" id="scope-note">当前为开发验证环境。检查范围不含网站入口、消息投递、备份和最终业务结果。</p>
+      <p class="fineprint" id="scope-note">当前为开发验证环境。12 项基础检查不覆盖网站入口、消息投递、备份和最终业务结果。</p>
     </div>
   </main>
   <footer class="wrap build" aria-label="平台版本">米立 AI · 本地开发构建，尚未生成发布版本</footer>

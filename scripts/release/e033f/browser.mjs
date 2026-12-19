@@ -40,9 +40,54 @@ export async function browserRun({ca,origin,session,other,expire,release,output=
     };
     await login(other);
     assert(await page.locator('#resources').isHidden());
-    await login(session);
-    if(release&&/e03[67]$/.test(release.version)) {
+    if(/e04[12]$/.test(release?.version)){
       await page.selectOption('#list','vite-ai/production');
+      assert(await page.locator('#usage').isHidden());
+    }
+    await login(session);
+    if(release&&/e0(3[678]|4[12])$/.test(release.version)) {
+      await page.selectOption('#list','vite-ai/production');
+      if(/e04[12]$/.test(release.version))await (await import('../e041/browser.mjs')).checkUsage(page,output);
+      if(/e0(38|4[12])$/.test(release.version)) {
+        await page.locator('#trends').click();
+        const trends=page.locator('#trend-panel');
+        const chart=trends.locator('[role=slider]').first();
+        await chart.waitFor();
+        await chart.press('ArrowLeft');
+        assert.match(await trends.innerText(),/55 \/ 60/);
+        await page.screenshot({path:join(output,'trends.png')});
+        await page.setViewportSize({width:390,height:844});
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
+        await chart.scrollIntoViewIfNeeded();
+        await page.screenshot({path:join(output,'trends-mobile.png')});
+        await trends.getByText('24 小时',{exact:true}).click();
+        await trends.getByText(/每格 15 分钟/).waitFor();
+        await trends.getByText('7 天',{exact:true}).click();
+        await trends.getByText(/每格 60 分钟/).waitFor();
+        await page.selectOption('#list','vite-ai/test');
+        assert.equal(await trends.innerText(),'');
+        await page.locator('#trends').click();
+        await trends.locator('select option').nth(1).waitFor({state:'attached'});
+        await trends.locator('select').selectOption('1');
+        await trends.getByText(/累计 85.0%/).waitFor();
+        await page.selectOption('#list','vite-ai/production');
+        await page.setViewportSize({width:1280,height:850});
+      }
+      if(release.version.endsWith('e042')){
+        await page.locator('#insights').click();
+        const center=page.locator('#diagnostic-panel');
+        await center.getByText('智能诊断中心').waitFor();
+        assert.match(await center.innerText(),/未调用 OpenAI/);
+        await center.getByText('关键任务摘要尚未接入').waitFor();
+        await center.locator('summary').first().click();
+        await page.screenshot({path:join(output,'insights.png'),fullPage:true});
+        await page.setViewportSize({width:390,height:844});
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
+        await page.selectOption('#list','vite-ai/test');
+        assert.equal(await center.innerText(),'');
+        await page.selectOption('#list','vite-ai/production');
+        await page.setViewportSize({width:1280,height:850});
+      }
       await page.locator('#diagnostics').click();
       const panel=page.locator('#diagnostic-panel');
       await panel.locator('.diag-head').waitFor();
@@ -56,7 +101,7 @@ export async function browserRun({ca,origin,session,other,expire,release,output=
       await page.selectOption('#list','vite-ai/test');
       await page.locator('#diagnostics').click();
       await panel.getByText(/2 \/ 2000 点/).waitFor();
-      if(release.version.endsWith('e037')) {
+      if(/e0(3[78]|4[12])$/.test(release.version)) {
         await panel.getByText('生效清单 1.1.0').waitFor();
         await panel.getByText('变更明细与版本核对').click();
         await panel.getByText(/清单 SHA-256 c7703d85/).waitFor();

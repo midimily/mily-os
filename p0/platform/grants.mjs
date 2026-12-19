@@ -1,6 +1,8 @@
 // Operator-owned grants. Generation is a compare-and-swap guard, never a credential.
 // A restored database has audit records but no live credentials.
 import {createHash,randomBytes} from 'node:crypto';
+import {isDeepStrictEqual} from 'node:util';
+import {pilotPolicy} from './production.mjs';
 
 export const roles=['publisher','reviewer','collector','reader','analyst'];
 const DAY=86400000;
@@ -40,9 +42,10 @@ export class Grants {
       selected.every(r=>allowed.includes(r)),'resource_denied');
     ensure(['reader','analyst','collector'].includes(role)||selected.length===allowed.length,'resource_denied');
     ensure(Number.isSafeInteger(ttlMs)&&ttlMs>=60000&&ttlMs<=90*DAY,'invalid_grant_ttl');
-    // The offline test installer may import only a verifier. The collector
+    // The offline installer may import only a verifier. The collector
     // credential itself never needs to travel to the platform during setup.
-    if(offlineDigest!==undefined)ensure(policy.environment==='test'&&['reader','collector'].includes(role)&&
+    if(offlineDigest!==undefined)ensure((policy.environment==='test'||isDeepStrictEqual(policy,pilotPolicy()))&&
+      ['reader','collector'].includes(role)&&
       /^[0-9a-f]{64}$/.test(offlineDigest),'invalid_offline_grant');
     const key=offlineDigest===undefined?randomBytes(32).toString('hex'):undefined;
     db.prepare('INSERT INTO e033_roles VALUES(?,?,?) ON CONFLICT(installation,role) DO UPDATE SET token_hash=excluded.token_hash')

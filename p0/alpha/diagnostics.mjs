@@ -1,3 +1,4 @@
+import {prioritize} from '../platform/diagnosis.mjs';
 import {DatabaseSync} from 'node:sqlite';
 import {lstatSync,mkdtempSync,opendirSync,realpathSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -74,5 +75,5 @@ export function readDiagnostics({store,receiver,pulse,resources,rejections},toke
   store.finishBusinessMonitoringRead(token,fence);
   demand(authorizationExpiresAt>Date.now(),403,'access_expired');
   return {scope,evaluatedAt:now,authorizationExpiresAt,health:snapshot.health,coverage:snapshot.coverage,
-    streams,platform,extension};
+    streams,platform,extension,diagnosis:prioritize(streams,platform,extension)};
 }

@@ -4,10 +4,10 @@ import subprocess as sp
 
 root=Path(__file__).resolve().parents[3]
 import sys
-folder=Path(sys.argv[1]).resolve()/'E037'
+folder=Path(sys.argv[1]).resolve()/'E042'
 if (folder/'upgrade.py').read_bytes()!=(root/'deploy/e034/upgrade.py').read_bytes() or \
    (folder/'core.py').read_bytes()!=(root/'deploy/e030b/upgrade.py').read_bytes():
-    sys.exit('Verify the original E037 tooling first')
+    sys.exit('Verify the original E042 tooling first')
 src="""import tempfile, os, subprocess, time
 from pathlib import Path
 stage=tempfile.TemporaryDirectory(dir='/run',prefix='e034-source-')
@@ -39,12 +39,13 @@ with tempfile.TemporaryDirectory(dir='/run',prefix='mily-e034-lab-') as temp:
     UNIT=Path('/run/systemd/system')/SERVICE
     DROP=UNIT.parent/(SERVICE+'.d')/'30-mily-overview.conf'
     PREVIOUS=base/'previous'
+    E041=base/'usage-release'
     core.DROP,core.SERVICE,core.UNIT=DROP,SERVICE,UNIT
     DROP.parent.mkdir(mode=0o755)
     DROP.parent.chmod(0o755)
     DROP.write_text(mount(PREVIOUS))
     DROP.chmod(0o644)
-    for folder,value in [(ROOT,'original'),(PREVIOUS,'previous'),(HERE,'candidate')]:
+    for folder,value in [(ROOT,'original'),(PREVIOUS,'previous'),(E041,'usage-release'),(HERE,'candidate')]:
         for d in [folder,folder/'app']:
             d.mkdir()
             d.chmod(0o755)
@@ -68,7 +69,7 @@ with tempfile.TemporaryDirectory(dir='/run',prefix='mily-e034-lab-') as temp:
     fail_candidate=False
     def platform(old,folder,*,fresh=False):
         new=folder==HERE
-        check_page('candidate' if new else 'previous')
+        check_page('candidate' if new else 'usage-release' if folder==E041 else 'previous')
         if new and fail_candidate:
             raise RuntimeError('Simulated readiness failure')
     def worker(old,action,**kw):
@@ -103,6 +104,24 @@ with tempfile.TemporaryDirectory(dir='/run',prefix='mily-e034-lab-') as temp:
             raise RuntimeError('Missing refusal')
         assert selection()==PREVIOUS
         check_page('previous')
+        old.run('systemctl','stop',SERVICE)
+        select(E041)
+        old.run('systemctl','daemon-reload')
+        old.run('systemctl','start',SERVICE)
+        try:
+            change(old,'apply')
+        except RuntimeError as error:
+            assert str(error)=='Simulated readiness failure'
+        else:
+            raise RuntimeError('Missing early return to E041')
+        assert selection()==E041
+        check_page('usage-release')
+        fail_candidate=False
+        change(old,'apply')
+        check_page('candidate')
+        change(old,'rollback')
+        check_page('previous')
+        print('PASS E041 failed activation returns to E041, E041 upgrade and E038 manual rollback')
         print('PASS temporary systemd read-only overlay, repeated apply/rollback and interrupted reload recovery')
     finally:
         subprocess.run(['systemctl','stop',SERVICE],timeout=25)

@@ -43,7 +43,7 @@ function reading(c) {
 
 function explain(view) {
   const {source,coverage,checks} = view;
-  if (source.state === 'not_connected') return '当前环境尚未登记采集端。请核对产品和环境。';
+  if (source.state === 'not_connected') return '当前环境尚未登记基础采集端。单独授权的业务指标按各自证据展示。';
   if (source.state === 'revoked') return '采集授权已撤销，旧样本已隐藏。';
   const messages = [];
   const failures = checks.filter(c=>c.status === 'fail').map(c=>labels[c.checkId]);
@@ -74,10 +74,10 @@ function summary(view) {
   const strip = element('div','strip');
   strip.setAttribute('aria-hidden','true');
   for (const c of view.checks) strip.append(element('span',c.status));
-  score.append(element('span','caption','有效检查'),total,strip);
+  score.append(element('span','caption','基础检查 · 有效项'),total,strip);
   const content = element('div','context');
   const top = element('div','line');
-  top.append(element('h2',view.health,health[view.health]),element('span','muted',`采集端${state[view.source.state]}  ·  维护状态未知`));
+  top.append(element('h2',view.health,health[view.health]),element('span','muted',`基础采集端${state[view.source.state]}  ·  维护状态未知`));
   content.append(top,element('p','explanation',explain(view)));
   panel.append(score,content);
   return panel;
@@ -117,7 +117,12 @@ function section(view, key) {
     details.append(detail);
   }
   part.append(list);
-  if (key!=='task') part.append(element('p','received',`最近接收  ${when(rows[0].receivedAt)}`));
+  if (key!=='task' || rows.some(c=>c.observedAt!=null)) {
+    part.append(element('p','received',`最近接收  ${when(rows[0].receivedAt)}`));
+  }
+  if (key==='task' && rows.some(c=>c.reason==='fresh') && rows.find(c=>c.checkId==='task-success')?.reason==='missing') {
+    part.append(element('p','caption','缺少成功记录。心跳和积压只能说明任务运行情况。'));
+  }
   part.append(details);
   return part;
 }

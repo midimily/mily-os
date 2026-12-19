@@ -27,7 +27,9 @@ test -r "$dest/core.py" && test -r "$dest/control.mjs"
 test -f "$dest/app/server.mjs"
 tar --no-same-owner -xzf previous
 tar --no-same-owner -xzf rotation
-mv E036 /opt/mily-os/e036-4f56844f321c9f2eef86c61e
+tar --no-same-owner -xzf billing
+mv E041 /opt/mily-os/e041-d28893078c0d57e2c3b3dc33
+mv E038 /opt/mily-os/e038-d7ab1f6d10314276799f3974
 mv E031-B /opt/mily-e031-b-5486ce7f37c79a6f
 python3 -I -B - "$dest" <<'PYCODE'
 from pathlib import Path
@@ -37,6 +39,14 @@ spec=importlib.util.spec_from_file_location('upgrade', Path(sys.argv[1])/'upgrad
 u=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(u)
 u.verify_tree(u.PREVIOUS,u.PRIOR_SUMS)
+u.verify_tree(u.E041,u.E041_SUMS)
+assert u.digest(u.E041/'usage.py')==u.digest(u.HERE/'usage.py')
+u.core.UNIT=Path('/etc/systemd/system/test.service')
+u.core.UNIT.parent.mkdir(exist_ok=True,parents=True)
+for unit,body in u.usage_units().items():
+    unit.write_text(body.replace(u.HERE.name,u.E041.name))
+assert all(unit.read_text()==body for unit,body in u.usage_units().items())
+print('PASS E041-B inventory and existing projection reuse')
 u.verify_tree(u.ROTATOR,u.ROTATE_SUMS)
 for path in (u.PREVIOUS/'app/app.js',u.ROTATOR/'rotate.py'):
     path.write_bytes(b'changed')
@@ -46,7 +56,7 @@ for path in (u.PREVIOUS/'app/app.js',u.ROTATOR/'rotate.py'):
         assert 'Changed release input' in str(e)
     else:
         raise RuntimeError('accepted a modified prerequisite')
-print('PASS signed E036 and E031-B inventories and refusal of modified prerequisites')
+print('PASS signed E038 and E031-B inventories and refusal of modified prerequisites')
 PYCODE
 cp "$dest/app/app.js" original
 echo tamper >> "$dest/app/app.js"
@@ -76,7 +86,8 @@ with sp.Popen(cmd,stdin=sp.PIPE) as proc:
         with tarfile.open(mode='w|',fileobj=proc.stdin) as tar:
             tar.add(folder/field.ARCHIVE,arcname='bundle')
             tar.add(root/'artifacts/e031-continuous/E031-B.tar.gz',arcname='rotation')
-            tar.add(root/'artifacts/e036-platform/mily-os-platform_0.1.0-alpha.1-test.e036_debian12_amd64.tar.gz',arcname='previous')
+            tar.add(root/'artifacts/e041-platform/mily-os-platform_0.1.0-alpha.1-test.e041_debian12_amd64.tar.gz',arcname='billing')
+            tar.add(root/'artifacts/e038-platform/mily-os-platform_0.1.0-alpha.1-test.e038_debian12_amd64.tar.gz',arcname='previous')
             tar.add(root/'artifacts/e025-direct/E025/SHA256SUMS',arcname='base')
             for name_,code in [('upload',field.remote('upload',info)),('suite','dest=/opt/mily-os/'+info['releaseId']+'\n'+test)]:
                 data=code.encode()

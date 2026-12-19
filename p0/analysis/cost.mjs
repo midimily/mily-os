@@ -3,7 +3,7 @@
 import {DatabaseSync} from 'node:sqlite';
 import {chmodSync} from 'node:fs';
 import {Outbox,deliveryStatus} from '../platform/notifications.mjs';
-export const USD=1_000_000_000, MONTHLY_WARNING=60*USD, MONTHLY_LIMIT=100*USD;
+export const USD=1_000_000_000, MONTHLY_WARNING=6*USD, MONTHLY_LIMIT=10*USD;
 const warningId=month=>'openai-budget-'+month;
 const warningTarget='openai_budget';
 export const OUTPUT_LIMIT=256;
@@ -38,6 +38,24 @@ export function operatorSnapshot(db,now) {
     const hasQueue=db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='deliveries'").get();
     return {...status,warningDelivery:hasQueue?deliveryStatus(db,warningTarget,warningId(status.month)):null};
   } finally {db.exec('ROLLBACK');}
+}
+
+export function reservationTerms(policy) {
+  const {model,inputRate,outputRate,inputCeiling,dailyCalls,validUntil}=policy;
+  // Use operator-approved worst-case rates incl. any applicable surcharges.
+  requireCost(typeof model==='string'&&/^[a-z0-9.-]{2,72}-\d{4}-\d{2}-\d{2}$/.test(model)&&
+    [inputRate,outputRate,inputCeiling,dailyCalls,validUntil].every(n=>uint(n)&&n>0)&&
+    dailyCalls<=50&&inputCeiling>=8192,'invalid_price_policy');
+  const dailyLimit=policy.dailyLimitNanoUsd??MONTHLY_LIMIT;
+  requireCost(uint(dailyLimit)&&dailyLimit<=MONTHLY_LIMIT,'invalid_daily_cap');
+  const max=inputRate*inputCeiling+outputRate*OUTPUT_LIMIT;
+  requireCost(uint(max)&&max<=MONTHLY_LIMIT,'invalid_reservation');
+  return {model,inputRate,outputRate,inputCeiling,dailyCalls,validUntil,dailyLimit,max};
+}
+
+// Shared arithmetic for read-only preflight and the actual atomic reservation.
+export function withinBudget(status,{dailyCalls,dailyLimit,max}) {
+  return status.todayCalls<dailyCalls && status.todayNanoUsd<=dailyLimit-max && status.remainingNanoUsd>=max;
 }
 
 export class CostLedger {
@@ -93,15 +111,7 @@ export class CostLedger {
     }
   }
   budget(scope,policy) {
-    const {model,inputRate,outputRate,inputCeiling,dailyCalls,validUntil}=policy;
-    // Use operator-approved worst-case rates incl. any applicable surcharges.
-    requireCost(typeof model==='string'&&/^[a-z0-9.-]{2,72}-\d{4}-\d{2}-\d{2}$/.test(model)&&
-      [inputRate,outputRate,inputCeiling,dailyCalls,validUntil].every(n=>uint(n)&&n>0)&&
-      dailyCalls<=50&&inputCeiling>=8192,'invalid_price_policy');
-    const dailyLimit=policy.dailyLimitNanoUsd??MONTHLY_LIMIT;
-    requireCost(uint(dailyLimit)&&dailyLimit<=MONTHLY_LIMIT,'invalid_daily_cap');
-    const max=inputRate*inputCeiling+outputRate*OUTPUT_LIMIT;
-    requireCost(uint(max)&&max<=MONTHLY_LIMIT,'invalid_reservation');
+    const {model,inputRate,outputRate,inputCeiling,dailyCalls,validUntil,dailyLimit,max}=reservationTerms(policy);
     const db=this.#db;
     return {
       reserve:(id,now)=>{
@@ -112,7 +122,7 @@ export class CostLedger {
           const s=costStatus(db,now);
           requireCost(!s.pending&&!db.prepare('SELECT 1 FROM analysis_cost WHERE day>? OR request=?').get(day,id),
             'blocked_or_repeated');
-          requireCost(s.todayCalls<dailyCalls&&s.todayNanoUsd<=dailyLimit-max&&s.remainingNanoUsd>=max,'budget_exhausted');
+          requireCost(withinBudget(s,{dailyCalls,dailyLimit,max}),'budget_exhausted');
           db.prepare('INSERT INTO analysis_cost VALUES(?,?,?,?,?,?,?,NULL,NULL,?,1)')
             .run(id,scope,day,model,inputRate,outputRate,inputCeiling,max);
           db.exec('COMMIT');

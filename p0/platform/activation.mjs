@@ -1,10 +1,11 @@
-// A deployment owner approves the exact test installation and current credentials.
+// A deployment owner approves one installation and its current credentials.
 // The key verifying this approval is pinned in the server bundle, never read from
 // the instance or accepted from a producer. No signing capability runs on B.
 import {createHash,createPublicKey,verify} from 'node:crypto';
 import {lstatSync,realpathSync} from 'node:fs';
 import {join} from 'node:path';
 import {readPrivate} from './private-file.mjs';
+import {checkPilot} from './production.mjs';
 
 export const digest=value=>createHash('sha256').update(value).digest('hex');
 const id=s=>typeof s==='string'&&/^[a-z][a-z0-9_-]{0,63}$/.test(s);
@@ -15,8 +16,11 @@ const fields=['format','audience','businessId','environment','installationId','s
   'manifestSha256','planRevision','collectorDigest','readerDigest','issuedAt','expiresAt'];
 function demand(ok){if(!ok)throw Error('invalid_activation');}
 
-export function approvalBytes(p) {
-  demand(exact(p,fields)&&p.format===1&&p.audience==='mily-os/resource-test/v1'&&p.environment==='test'&&
+export function approvalBytes(p,environment='test') {
+  demand(exact(p,fields)&&p.format===1&&p.environment===environment);
+  if(environment==='production')checkPilot(p);
+  else demand(environment==='test'&&p.audience==='mily-os/resource-test/v1');
+  demand(
     id(p.businessId)&&id(p.installationId)&&typeof p.subject==='string'&&/^[a-z][a-z0-9_]{0,127}$/.test(p.subject)&&
     Array.isArray(p.resources)&&p.resources.length>=1&&p.resources.length<=32&&
     p.resources.every((name,i)=>id(name)&&(!i||name>p.resources[i-1]))&&
@@ -33,24 +37,24 @@ function privatePath(path,folder) {
   return s;
 }
 
-export function verifyApproval(raw,pem) {
+export function verifyApproval(raw,pem,environment='test') {
   demand(exact(raw,['approval','signature','reader'])&&hash(raw.reader)&&typeof raw.signature==='string');
   const key=createPublicKey(pem),sig=Buffer.from(raw.signature,'base64');
   const approval=raw.approval;
   demand(key.asymmetricKeyType==='ed25519'&&sig.length===64&&sig.toString('base64')===raw.signature&&
-    verify(null,approvalBytes(approval),key,sig)&&digest(raw.reader)===approval.readerDigest);
+    verify(null,approvalBytes(approval,environment),key,sig)&&digest(raw.reader)===approval.readerDigest);
   Object.freeze(approval.resources);
   return Object.freeze(approval);
 }
 
-export function openActivation(dir,pem,clock=Date.now) {
+export function openActivation(dir,pem,clock=Date.now,environment='test') {
   const file=join(dir,'activation.json'),database=join(dir,'platform.sqlite');
   privatePath(dir,true);
   const db=privatePath(database,false);
   const raw=readPrivate(file);
-  const approval=verifyApproval(raw,pem);
+  const approval=verifyApproval(raw,pem,environment);
   const stamp=digest(JSON.stringify(raw));
-  const {businessId,environment,installationId,subject,resources}=approval;
+  const {businessId,installationId,subject,resources}=approval;
   const scope={businessId,environment,installationId};
   // A changed file, removed activation, expiry or database swap must take effect
   // even for a request whose body was still being read during the change.

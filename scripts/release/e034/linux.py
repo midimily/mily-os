@@ -34,7 +34,7 @@ def host():
         folder=Path(tmp).resolve()
         with tarfile.open(path/field.ARCHIVE) as archive:
             archive.extractall(folder,filter='data')
-        previous=root/'artifacts/e036-platform'
+        previous=root/'artifacts/e038-platform'
         prior=load('prior',previous/'field.py')
         assert prior.verified()[0]['releaseId']==info['from']
         with tarfile.open(previous/prior.ARCHIVE) as archive:
@@ -47,13 +47,20 @@ def host():
         renewed.mkdir(mode=0o700)
         (renewed/'approval').write_bytes(sp.check_output(['node',path/'issue.mjs',
             root/'.local/e034-owner',renewed,info['operatorKey']]))
-        (extra/'pace').write_text(str(int(sys.argv[2]) if len(sys.argv)==3 else 0))
+        drill=sys.argv[2:]==['--e043']
+        if drill:
+            rehearsal=here.parents[1]/'e043'
+            sp.run(['node',rehearsal/'build-fixture.mjs',folder/'fixture.mjs'],check=True)
+            extras.extend([(rehearsal/'rehearsal.py','rehearsal.py'),
+                           (here.parents[1]/'e033c/cold.py','crypt.py'),
+                           (here.parents[1]/'e033c/seal.mjs','seal.mjs')])
+        (extra/'pace').write_text(str(int(sys.argv[2]) if len(sys.argv)==3 and not drill else 0))
         if (extra/'pace').read_text()=='60':
             # Build an isolated fixture with the same grant generations and timestamps
             # as the reviewed request. The guest checks it again after real writes.
             seed=folder/'seed'
             seed.mkdir(mode=0o700)
-            control=['node',path/'E037/control.mjs']
+            control=['node',path/'E042/control.mjs']
             sp.run([*control,'authorize-test',seed],input=raw,check=True,stdout=sp.DEVNULL)
             draft=folder/'draft.json'
             examples=root/'docs/integration/examples'
@@ -68,6 +75,12 @@ def host():
         def phase_input(phase):
             if phase!='new' or (extra/'pace').read_text()!='0':
                 return None
+            # Grant timestamps use the guest clock. Wait for the Mac to pass
+            # the previous commit before signing, without relaxing replay checks.
+            guest_ms=int(sp.check_output(['colima','ssh','--profile','mily-os-p0','--','date','+%s%3N']))
+            skew=guest_ms-time.time_ns()//1000000
+            if abs(skew)>30000: raise RuntimeError('Review isolated guest clock')
+            if skew>=0: time.sleep((skew+50)/1000)
             dest=folder/'renewal'
             dest.mkdir(mode=0o700)
             signed=sp.check_output(['node',path/'issue.mjs',root/'.local/e034-owner',dest,info['operatorKey']])
@@ -102,18 +115,25 @@ def guest():
     full=load('full','full.py')
     rotation=load('rotate','rotate.py')
     release,app,tls,src=base.prepare(root,lab,phase)
+    if phase=='new':
+        usage=load('usage','E042/usage.py')
+        with closing(sqlite3.connect('example.sqlite')) as con:
+            con.execute('CREATE TABLE analysis_cost(day,model,pending,amount,input_rate,output_rate,input,output,limit_input)')
+            con.execute("INSERT INTO analysis_cost VALUES(date('now'),'fixture-2026-03-17',0,444000,750,4500,202,65,8192)")
+            con.commit()
+        usage.export(root/'example.sqlite',usage.OUT)
     if phase=='old':
         app.rename(root/'e025-app')
-        (root/'E036/app').rename(app)
+        (root/'E038/app').rename(app)
     elif phase=='new':
         app.rename(root/'prior-app')
-        (root/'E037/app').rename(app)
+        (root/'E042/app').rename(app)
     else:
-        app.rename(root/'E037/app')
+        app.rename(root/'E042/app')
         (root/'prior-app').rename(app)
-    index=json.loads((root/('E037' if phase=='new' else 'E036')/'index.json').read_text())
-    upgrade=load('upgrade','E037/upgrade.py')
-    worker=load('worker','E037/worker.py')
+    index=json.loads((root/('E042' if phase=='new' else 'E038')/'index.json').read_text())
+    upgrade=load('upgrade','E042/upgrade.py')
+    worker=load('worker','E042/worker.py')
     worker.ROOT,worker.BASE=release,src.parent
     def service_module(path):
         mod=load('staged',path)
@@ -152,6 +172,22 @@ def guest():
             fresh,new_key=sys.stdin.buffer.read(4200).split(b'\n')
             assert len(new_key)==64 and work('validate',fresh)['ok']
 
+    previous_sample=0
+    def sample_time():
+        # This fixture specifically tests advancing observations. If the VM clock
+        # goes backward, wait for actual time. Never forge a newer timestamp or
+        # relax the readback assertion. Separate ingest tests cover late arrivals.
+        nonlocal previous_sample
+        stamp=time.time_ns()//1000000
+        if stamp<previous_sample:
+            gap=previous_sample-stamp
+            print(json.dumps(dict(event='fixture_clock_regression',lagMs=gap)))
+            if gap>5000: raise RuntimeError('Check isolated clock')
+            time.sleep((gap+100)/1000)
+            stamp=time.time_ns()//1000000
+            assert stamp>=previous_sample,'Persistent isolated clock regression'
+        previous_sample=stamp
+        return stamp
     def session(api,cookie,ready):
         assert ready['buildId']==index['buildId']
         upgrade.identity_probe()
@@ -165,7 +201,7 @@ def guest():
         previous_pulse=[0]
         def v1(seq):
             for channel,values in full.values(seq):
-                sample=dict(schema_version=1,stream_id='b'*32,sequence=seq,observed_at=int(time.time()*1000),values=values)
+                sample=dict(schema_version=1,stream_id='b'*32,sequence=seq,observed_at=sample_time(),values=values)
                 code,_,ack=api('/collector/v1/'+channel,sample,collector=True)
                 assert code==200 and json.loads(ack)['status']=='stored'
             full.verify_overview(lambda:get('production/overview'),seq)
@@ -189,13 +225,19 @@ def guest():
                 assert len(delivery['series'])==2 and delivery['utcPoints']['used']>=2
             assert data['health']=='unknown' and data['planRevision']==index['plan']
             assert next(c for c in data['checks'] if c['template']=='ratio.v1')['value']['ratio']==0.85
-            assert next(c for c in data['checks'] if c['template']=='task.v1')['observedAt']==batch['events'][0]['sample']['observed_at']
+            selected=next(c for c in data['checks'] if c['template']=='task.v1')['observedAt']
+            incoming=batch['events'][0]['sample']['observed_at']
+            assert selected==incoming,(batch['sequence'],selected,incoming)
         code,_,html=api('/')
         assert code==200 and hashlib.sha256(html).hexdigest()==json.loads((app/'release.json').read_text())['files']['index.html']
         if phase=='new':
+            status,_,body=api('/monitor/api/platform/ai-usage',cookie=cookie)
+            assert status==200 and json.loads(body)['periods'][0]['settled']==444000,(status,body[:150])
+            assert json.loads(body)['limit']==10000000000 and json.loads(body)['periods'][0]['remaining']==9999556000
+            assert get('production/diagnostics')['diagnosis']['mode']=='local'
             assert index['releaseId'].encode() in html and index['builtAt'].encode() in html
         else:
-            assert b'e037-' not in html and index['releaseId'].encode() in html
+            assert b'e042-' not in html and index['releaseId'].encode() in html
         assert hashlib.sha256(api('/app.js')[2]).hexdigest()==json.loads((app/'release.json').read_text())['files']['app.js']
         if phase=='old':
             v1(1)
@@ -204,6 +246,8 @@ def guest():
                 populate(db,rotation)
         elif phase=='new' and not restart:
             assert last()==1
+            previous=get('production/trends/1h')['groups'][0]['series'][4]['points']
+            assert sum(p['count'] for p in previous if p)==1, 'E038 history missing before first E042 write'
             assert api('/v2/plans/active')[0]==403  # browser metadata is not a collector
             code,_,data=api('/v2/plans/active',collector=True,extra=extra)
             assert code==200 and json.loads(data)['plan_revision']==index['plan']
@@ -220,7 +264,7 @@ def guest():
                 started=time.monotonic()
                 if i:
                     batch['events']=batch['events'][:1]
-                task['observed_at']=task['last_heartbeat_at']=int(time.time()*1000)
+                task['observed_at']=task['last_heartbeat_at']=sample_time()
                 batch['sequence']=i+1
                 v2(batch,'stored')
                 if i==1:
@@ -235,6 +279,17 @@ def guest():
                 last=measurements[-1],worstMs=max(m['ms'] for m in measurements))))
         elif phase=='new':
             assert last()==rounds+1
+            host=get('production/trends/1h')['groups'][0]['series']
+            # E038 already recorded the baseline observation before the switch.
+            retained=sum(x['count'] for x in host[4]['points'] if x)
+            assert retained==rounds+1, (retained,rounds+1)
+            history=get('test/trends/7d')['groups']
+            ratio=next(s for g in history for s in g['series'] if s['id']=='ratio')
+            assert [p['value'] for p in ratio['points'] if p]==[.85]
+            stats=work('trends')
+            assert stats['state']=='recent' and stats['windows'][0]['samples']>=1
+            assert stats['lostHistoryGroups']==0 and not stats['capacityValidated']
+            print(json.dumps(dict(history=True,samples=stats['windows'][0]['samples'],lost=stats['lostHistoryGroups'])))
             if not step:
                 assert api('/v2/plans/active',collector=True,extra={'Authorization':key})[0]==401
                 assert api('/v2/plans/active',collector=True,extra=extra)[0]==200
@@ -242,15 +297,19 @@ def guest():
             v1(rounds+2)
         else:
             assert last()==rounds+2
+            assert api('/monitor/api/platform/ai-usage',cookie=cookie)[0]==404
+            history=get('production/trends/1h')['groups'][0]['series'][4]['points']
+            assert sum(p['count'] for p in history if p)==rounds+2
             assert api(api_root+'test/resources',cookie=cookie)[0]==404
             v1(rounds+3)
             assert retention()['guards']
         print(json.dumps(dict(phase=phase,build=ready['buildId'],login=200,v1Sequence=last(),restart=restart)))
+        return cookie
     for restart in ([False,True] if phase=='new' else [False]):
         if restart and not step:
             assert work('rotate-test',fresh)['test']=='configured'
             extra={'Authorization':'Bearer '+new_key.decode()}
-        lab.exercise(src,tls/'tls-cert.pem',account,token,[],on_session=session)
+        cookie=lab.exercise(src,tls/'tls-cert.pem',account,token,[],on_session=session)
     if phase=='old' and not step:
         # Prepare a first grant while the old service is stopped. A second
         # approval issued before this commit must never replace it.
@@ -284,6 +343,8 @@ def guest():
                     status,_,body=api(api_root+'test/diagnostics',cookie=cookie)
                     assert status==200
                     return json.loads(body)['extension']
+                code,_,response=api(api_root+'test/trends/7d',cookie=cookie)
+                assert code==200 and all(not any(s['points']) for g in json.loads(response)['groups'] for s in g['series'])
                 report=diagnostics()
                 assert report['plan']['revision']=='1.1.1' and len(report['series'])==3
                 assert report['utcPoints']['used']==preview['todayUsed']
@@ -302,7 +363,20 @@ def guest():
             lab.exercise(src,tls/'tls-cert.pem',account,token,[],on_session=after_change)
         tx='d'*32
         assert work('backup')['backupVerified']
-        assert work('restore-check')['restoreVerified']
+        restored=work('restore-check')
+        assert restored['restoreVerified'] and len(restored['verifiedDatabases'])==5
+        assert restored['credentials']=='sessions_tickets_and_collectors_disabled'
+        assert restored['archivesVerified']==2 and all(restored['lastReceived'].values())
+        print(json.dumps(restored))
+        if (root/'rehearsal.py').is_file():
+            assert not step
+            load('rehearsal','rehearsal.py').exercise(root,release,tls,src,worker,base,lab,full,account,
+                token,cookie,extra,restored,usage,index['buildId'])
+        archive=next((worker.BASE/('e029-'+tx)/'archives').glob('*.gz'))
+        with archive.open('ab') as f: f.write(b'damaged')
+        try: work('restore-check')
+        except RuntimeError as e: assert 'compressed file changed' in str(e)
+        else: raise RuntimeError('Accepted corrupted archive')
         assert work('status')['series']==(3 if step else 2)
         assert work('disable-test')['test']=='disabled' and work('status')['series']==(3 if step else 2)
         print(json.dumps(dict(backup=True,isolatedRestore=True,rotatedKey=not step,v2Disabled=True,evidenceKept=True,replay='duplicate')))

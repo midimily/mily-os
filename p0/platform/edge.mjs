@@ -1,6 +1,7 @@
 // The E033-E rehearsal is restricted to loopback. The platform build supplies
 // only a verified, time-limited activation selected by the local operator.
 import {digest} from './activation.mjs';
+import {checkPilot} from './production.mjs';
 import {browserRequest,sessionCookie} from '../browser/policy.mjs';
 import {AccessError,demand} from '../identity/policy.mjs';
 import {BATCH_BYTES} from '../../tools/monitoring-kit/batch.mjs';
@@ -14,7 +15,7 @@ const errors=new Map([
   [413,['batch_too_large']],
   [429,['stream_capacity','series_capacity','write_limit']],
   [400,['invalid_json','duplicate_key','too_deep','invalid_batch','invalid_event','duplicate_series',
-    'event_binding_mismatch','invalid_task_backlog','invalid_task_clock','invalid_task_fields',
+    'event_binding_mismatch','invalid_task_backlog','invalid_task_clock','invalid_task_fields','unapproved_success',
     'invalid_ratio_counts','invalid_ratio_fields','invalid_ratio_window','ratio_overflow',
     'dimension_mismatch','invalid_observed_at','ratio_binding_mismatch','task_binding_mismatch']]
 ].flatMap(([status,items])=>items.map(reason=>[reason,status])));
@@ -34,16 +35,19 @@ function quota(max,clock) {
   };
 }
 
-export function resourceRoutes({registry,identity,bindings,scope,origin,activation,clock=()=>performance.now()}) {
+export function resourceRoutes({registry,identity,bindings,scope,origin,activation,history,clock=()=>performance.now()}) {
   const site=new URL(origin);
   const target=Object.freeze(structuredClone(scope));
   const valid=id=>typeof id==='string'&&/^[a-z][a-z0-9_-]{0,63}$/.test(id);
-  if(site.protocol!=='https:'||site.origin!==origin||target.environment!=='test'||
+  const approval=activation?.approval;
+  const production=target.environment==='production'&&Boolean(approval);
+  if(production)checkPilot(approval);
+  if(site.protocol!=='https:'||site.origin!==origin||(!production&&target.environment!=='test')||
+    (approval&&['businessId','environment','installationId'].some(k=>approval[k]!==target[k]))||
     !valid(target.businessId)||!valid(target.installationId)||!Array.isArray(bindings)||
     !bindings.length||bindings.some(b=>b.businessId!==target.businessId||
       b.environment!==target.environment||b.installationId!==target.installationId))
     throw Error('invalid_pilot_binding');
-  const approval=activation?.approval;
   const ui=monitoringConsole({registry,identity,bindings,approval});
   const current=()=>demand(!activation||activation.current(),403,'activation_inactive');
   const business={businessId:target.businessId,environment:target.environment};
@@ -53,7 +57,7 @@ export function resourceRoutes({registry,identity,bindings,scope,origin,activati
     return registry.collectorPlan(key,target,approval);
   }
   const ingest=quota(60,clock),reads=quota(60,clock);
-  const path='/monitor/api/businesses/'+target.businessId+'/test/resources';
+  const path='/monitor/api/businesses/'+target.businessId+'/'+target.environment+'/resources';
   let busy=false,lastRejection=null;
   async function receive(req) {
     const h=req.headers,d=req.headersDistinct;
@@ -87,7 +91,7 @@ export function resourceRoutes({registry,identity,bindings,scope,origin,activati
       // accept verifies the same token again, including grant expiry, resource
       // restrictions, the active revision and remaining points, in one transaction.
       current();
-      return registry.accept(key,body,Date.now(),approval);
+      return registry.accept(key,body,Date.now(),approval,history?(...args)=>history.v2(target,...args):undefined);
     } catch(error) {
       // Only this activation's verified collector can reach the body parser.
       lastRejection={at:Date.now(),status:safeError(error).status};
@@ -161,5 +165,13 @@ export function resourceRoutes({registry,identity,bindings,scope,origin,activati
       return report;
     } catch {return null;}
   }
-  return {handle,decorate,diagnostics};
+  function historyAccess(token,scope,now) {
+    const data=diagnostics(token,scope,now);
+    if(!data?.planRevision)return null;
+    return {installationId:target.installationId,planRevision:data.planRevision,
+      authorizationExpiresAt:data.authorizationExpiresAt,
+      series:data.series.filter(s=>s.state!=='revoked').map(({definitionId,dimensions,resourceKey,template,name})=>
+        ({definitionId,dimensions,resourceKey,template,name}))};
+  }
+  return {handle,decorate,diagnostics,historyAccess};
 }

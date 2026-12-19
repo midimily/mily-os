@@ -10,6 +10,9 @@ import {SelfCheck} from './self-check.mjs';
 import {MetricStore} from './ingest.mjs';
 import {reception} from './reception.mjs';
 import {explain} from './insights.mjs';
+import {checkEvidence,pilotScope} from '../../tools/monitoring-kit/pilot-policy.mjs';
+import {checkPilot,pilotPolicy} from './production.mjs';
+import {isDeepStrictEqual} from 'node:util';
 
 const sha = key => createHash('sha256').update(key).digest('hex');
 const random = () => randomBytes(32).toString('hex');
@@ -69,9 +72,11 @@ export class PlatformRegistry {
   #metrics;
   #monitor;
   #grants;
-  #testApproval;
-  constructor(filename,{clock=Date.now,testApproval}={}) {
-    this.#testApproval=testApproval;
+  #approval;
+  constructor(filename,{clock=Date.now,testApproval,productionApproval}={}) {
+    ensure(!testApproval||(!productionApproval&&testApproval.environment==='test'),'scope_denied');
+    if(productionApproval)checkPilot(productionApproval);
+    this.#approval=productionApproval??testApproval;
     const db=this.#db=new DatabaseSync(filename);
     try {
       if (filename!==':memory:') chmodSync(filename,0o600);
@@ -130,9 +135,13 @@ export class PlatformRegistry {
   }
   // Bootstrap and revocation are operator-only operations, never HTTP actions.
   #offline(policy,role) {
-    const a=this.#testApproval;
+    const a=this.#approval;
     if(!a)return;
-    ensure(policy.environment==='test'&&a.environment==='test'&&policy.businessId===a.businessId&&
+    if(a.environment==='production'){
+      const {granted,limited,...base}=policy;
+      ensure(!limited&&isDeepStrictEqual(base,pilotPolicy()),'scope_denied');
+    }
+    ensure(policy.environment===a.environment&&policy.businessId===a.businessId&&
       policy.installationId===a.installationId&&policy.sources.every(s=>a.resources.includes(s.resource)),'scope_denied');
     if(role==='collector'||role==='reader'){
       const h=role==='collector'?a.collectorDigest:a.readerDigest;
@@ -288,7 +297,7 @@ export class PlatformRegistry {
         const previous=active && this.#binding(p);
         checkScope(p,{...decode(row),environment:p.environment});
         this.#db.prepare("UPDATE e033_changes SET state='superseded' WHERE installation=? AND state='active'").run(id);
-        const a=this.#testApproval;
+        const a=this.#approval;
         if(a) {
           this.#offline(p,'collector');
           ensure(!active&&a.manifestSha256===hash&&digest(a.planRevision),'plan_mismatch');
@@ -309,10 +318,13 @@ export class PlatformRegistry {
     const {businessId,environment,installationId,ttlMs}=p;
     return {businessId,environment,installationId,ttlMs,planRevision:active.plan,manifest:decode(active).manifest};
   }
-  accept(token,batch,now=Date.now(),approval) {
-    return this.#with(token,['collector'],p=>{
+  accept(token,batch,now=Date.now(),approval,onStored) {
+    const updated=[];
+    const receipt=this.#with(token,['collector'],p=>{
       if(p.limited) ensure(Array.isArray(batch?.events)&&batch.events.every(e=>p.granted.includes(e?.resource_key)),'resource_denied');
-      const ack=this.#metrics.accept(this.#binding(p,this.#approved(p,approval)),batch,now);
+      const ack=this.#metrics.accept(this.#binding(p,this.#approved(p,approval)),batch,now,updated);
+      if(p.environment==='production'&&p.installationId===pilotScope.installationId&&p.businessId===pilotScope.businessId)
+        checkEvidence(batch);
       if (ack.status==='duplicate') return ack;
       // The charge and evidence commit together. A plan change cannot reset an installation's budget.
       const day=Math.floor(now/86400000);
@@ -324,6 +336,8 @@ export class PlatformRegistry {
       this.#db.prepare('INSERT OR REPLACE INTO e033_activity VALUES (?,?,?)').run(p.installationId,ack.plan_revision,now);
       return ack;
     });
+    if(updated.length)try{onStored?.(receipt.plan_revision,updated,now);}catch{/* best effort after commit */}
+    return receipt;
   }
   read(token,now=Date.now()) {
     return this.#with(token,['reader'],p=>this.#metrics.read(this.#binding(p),now,p.granted));

@@ -1,0 +1,6 @@
+interface:
+  display_name: "米立 AI 监控接入预览"
+  short_description: "生成项目的离线上报编码模块，核对任务、比例、配额与清单变更"
+  default_prompt: "使用 $mily-monitoring-onboard 为当前项目准备离线监控上报模块和合成测试。"
+policy:
+  allow_implicit_invocation: false

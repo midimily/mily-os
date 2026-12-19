@@ -6,6 +6,9 @@ import {IdentityStore} from '../identity/store.mjs';
 import {MonitoringStore} from '../identity/monitoring-store.mjs';
 import {readBusinessMonitoring} from '../identity/monitoring.mjs';
 import {productRepository} from './overview.mjs';
+import {startHistory} from '../platform/history-runtime.mjs';
+import {readTrends} from '../platform/trends.mjs';
+import {canViewUsage,readUsage} from '../platform/usage.mjs';
 import {webPulse,readDiagnostics} from './diagnostics.mjs';
 import {AccessError,demand} from '../identity/policy.mjs';
 import {sessionCookie,setCookie,browserRequest} from '../browser/policy.mjs';
@@ -17,8 +20,11 @@ import {config,read,lock} from './release.mjs';
 export function startWeb(createServer,openResources) {
 process.umask(0o077);
 const release=process.argv[2],c=config(read('config.json')),manifest=read(resolve(release,'release.json'));
+const usageEnabled=manifest.webBuild?.usageProjection===1;
 const unlock=lock(process.cwd(),'activity',false),store=new IdentityStore('identity.sqlite'),observations=new MonitoringStore('monitoring.sqlite');
-const receiver=new HostReceiver('receiver.sqlite');
+const receiver=new HostReceiver('receiver.sqlite',(...args)=>history.v1(...args));
+const history=startHistory(receiver,manifest.platformRelease?.releaseId??'development');
+let trendStart=performance.now(),trendRequests=0;
 const repositories={monitoring:observations,host:receiver,application:{read:(scope,now)=>receiver.readApplication(scope,now)},overview:productRepository(receiver)};
 let receiverBusy=0,receiverAttempts=0,receiverWindow=Date.now();
 const key=readFileSync('alpha-key.txt','utf8').trim(),controller=new AbortController();
@@ -32,7 +38,7 @@ async function identity(path,body){
   let data='';for await(const b of r.body){data+=Buffer.from(b).toString();demand(data.length<=4096,503,'identity_unavailable')}return JSON.parse(data);
  }catch(e){if(e instanceof AccessError)throw e;throw new AccessError(503,'identity_unavailable')}
 }
-const resources=openResources?.({identity:store,origin:c.origin});
+const resources=openResources?.({identity:store,origin:c.origin,history});
 const pulse=webPulse(),rejections=new Map();
 const handle=async(req,res)=>{
  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');
@@ -86,12 +92,23 @@ const handle=async(req,res)=>{
    else if(req.method==='GET'&&url.pathname==='/monitor/api/businesses'){
     const businesses=store.readBusinesses(token);
     result={businesses:resources?resources.decorate(token,businesses):businesses};
+    if(usageEnabled){
+      const {subject}=store.describeSession(token);
+      result.businesses=result.businesses.map(b=>canViewUsage(subject,b)?{...b,platformUsage:true}:b);
+    }
    }
+   else if(usageEnabled&&req.method==='GET'&&url.pathname==='/monitor/api/platform/ai-usage')
+    result=readUsage(store,token);
    else if(req.method==='POST'&&url.pathname==='/monitor/api/logout'){if(token)try{store.logout(token)}catch(e){if(e.status!==401)throw e}res.setHeader('Set-Cookie',setCookie('',0));result={revoked:true}}
    else if(['GET','POST'].includes(req.method)&&url.pathname==='/monitor/api/logout-all')result=req.method==='POST'?store.logoutAll(token,req.headers['x-mily-logout-id'],req.headers['x-mily-session-ref']):store.logoutAllStatus(token,req.headers['x-mily-logout-id']);
-   else if(req.method==='GET'&&/^\/monitor\/api\/businesses\/[A-Za-z0-9][A-Za-z0-9_.@-]{0,127}\/[A-Za-z0-9][A-Za-z0-9_.@-]{0,127}\/(?:monitoring|host|application|overview|diagnostics)$/.test(url.pathname)){
+   else if(req.method==='GET'&&/^\/monitor\/api\/businesses\/[A-Za-z0-9][A-Za-z0-9_.@-]{0,127}\/[A-Za-z0-9][A-Za-z0-9_.@-]{0,127}\/(?:monitoring|host|application|overview|diagnostics|trends\/(?:1h|24h|7d))$/.test(url.pathname)){
     const p=url.pathname.split('/'),scope={businessId:p[4],environment:p[5]};
-    result=p[6]==='diagnostics'?readDiagnostics({store,receiver,pulse,resources,rejections},token,scope)
+    if(p[6]==='trends') {
+      store.describeSession(token);
+      if(performance.now()-trendStart>=60000){trendStart=performance.now();trendRequests=0;}
+      demand(++trendRequests<=60,429,'trend_rate_limited');
+      result=readTrends({store,receiver,resources,history:history.store},token,scope,p[7]);
+    } else result=p[6]==='diagnostics'?readDiagnostics({store,receiver,pulse,resources,rejections},token,scope)
       :await readBusinessMonitoring(store,repositories[p[6]],token,scope);
    }else throw new AccessError(404,'feature_unavailable');
   }
@@ -103,6 +120,6 @@ const server=createServer({key:readFileSync('tls-key.pem'),cert:readFileSync('tl
 server.on('upgrade',(_,socket)=>socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n'));
 server.maxRequestsPerSocket=100;
 server.listen(c.port,c.listenHost,()=>{if(process.connected)process.send({event:'listen',port:c.port})});
-let stopping=false;function stop(){if(stopping)return;stopping=true;controller.abort();server.close(async()=>{await sync;pulse.close();resources?.close();observations.close();receiver.close();store.close();unlock();if(process.connected)process.disconnect()});server.closeAllConnections()}
+let stopping=false;function stop(){if(stopping)return;stopping=true;controller.abort();server.close(async()=>{await sync;pulse.close();history.close();resources?.close();observations.close();receiver.close();store.close();unlock();if(process.connected)process.disconnect()});server.closeAllConnections()}
 for(const signal of ['SIGTERM','SIGINT','disconnect'])process.on(signal,stop);
 }

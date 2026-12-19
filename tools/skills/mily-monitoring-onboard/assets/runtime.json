@@ -1,0 +1,12 @@
+[
+  "p0/identity/policy.mjs",
+  "p0/collector/application-protocol.mjs",
+  "tools/monitoring-kit/batch.mjs",
+  "tools/monitoring-kit/contract.mjs",
+  "tools/monitoring-kit/exchange.mjs",
+  "tools/monitoring-kit/input.mjs",
+  "tools/monitoring-kit/review.mjs",
+  "tools/monitoring-kit/schema/manifest.v1.json",
+  "tools/monitoring-kit/schema/task.v1.json",
+  "tools/monitoring-kit/schema/ratio.v1.json"
+]

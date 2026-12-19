@@ -6,7 +6,35 @@
 
 ## 当前状态
 
-**2026-12-18 · B 已发布 E036，E037 动态测试清单可由维护人试装。** [发布手册](docs/releases/VPS_E037.md)和[验证记录](docs/acceptance/P0_E037_2026-12-18.md)列出制品与回退方式。A 已由微搭AI升级，具体版本和覆盖待核对。双方按[E037 开发包说明](docs/integration/E037_TEST_PLANS.md)协作，使用 `pnpm integration:plans` 打包。平台升级保留 v1 与原测试计划，测试变更另行审核。下一阶段为 E038 趋势与低配实测。
+**2026-12-19 · [E044 双机复查与测试授权](docs/integration/E044_TEST_HANDOFF.md)**。B 已确认实装 E042。Mac 维护工具适配微搭 AI v1.3，1.2.0 四项清单在隔离环境完成切换演练。22:23 已完成 v1.3 首轮双机复查，应用序号均为 3499。存储保护跳采一次，审批常驻待核。test 未登记，全天与双路自然归档待核。生产 v2 继续关闭。[验收记录](docs/acceptance/P0_E044_2026-12-19.md)。
+
+**2026-12-19 · [E043 上线复查](docs/releases/E043_POST_UPGRADE.md)**。维护人已确认 [E042](docs/releases/VPS_E042.md) 升级，公网三项静态文件与签名包一致。当前在 Mac 执行 `pnpm --silent platform:e043:check`，核对目标 B 的费用汇总、双路收数及新进程连续性。无需重新发布。平台统一采用 UTC 月上限 10 美元、6 美元预警。智能诊断仍为本地规则。隔离恢复已启动验证，实际异地取回、接管与真实费用读回待核。[验证记录](docs/acceptance/P0_E043_2026-12-19.md)。下列为历史进度。
+
+**2026-12-19 · [E041-B 费用页历史版本](docs/releases/VPS_E041.md)。** 维护人已确认 B 首次合成调用，267 token，平台估算 0.000444 美元。新网页提供两个月的费用与预算汇总，尚未部署。[现场与隔离记录](docs/acceptance/P0_E041B_2026-12-19.md)及 [E042-A 费用账本隔离恢复](docs/acceptance/P0_E042A_2026-12-19.md)。
+
+**2026-12-19 · [E041-A R2 单次 OpenAI 试验](docs/releases/E041A_FIRST.md)。** 维护人已完成一次付费合成调用，无需重复。仅合成输入，UTC 日限 0.01 美元。[本机与隔离演练](docs/acceptance/P0_E041AR2_2026-12-19.md)通过。
+
+**2026-12-19 · [E040-B / E041-A 两套测试签名候选](docs/acceptance/P0_E040B_E041A_2026-12-19.md)。** 独立观察、主备回执回环与合成模型单次调用工具已通过本机及隔离 Linux 验证。[分机安装与核账手册](docs/releases/E040B_E041A_OPERATIONS.md)。未升级 E038、未给 A 增加任务、未发送真实通知或付费请求。
+
+**2026-12-19 · [E040-A 本机预览](docs/acceptance/P0_E040A_2026-12-19.md)。** 已交付失联与恢复时间线、项目智能体离线接入包和模型费用预检。运行 `pnpm platform:ai-preview` 可从空白合成项目验证到平台模拟排序。线上沿用 E038，未开通模型、审批常驻或第二个项目。见[OpenAI 与 Beta 交付预估](docs/plans/E040_TO_BETA.md)。
+
+**2026-12-19 · [E039-G 微搭 AI 复查包 v1.2 适配](docs/acceptance/P0_E039G_2026-12-19.md)。** 11:36 旧版报告确认双机普通上报序号 2867 对齐。审批常驻仍关闭。Mac 的 `pnpm --silent platform:e039:continuous check 1848` 已切换到验签后的 v1.2，缺失窗口、零流量和未知耗时分别展示。待补低流量性能对照及 B 全天、双路自然归档证据。
+
+**2026-12-18 · [E039-F 审批提醒双机复查](docs/acceptance/P0_E039F_2026-12-18.md)。** 生产应用序号 `1848` 的心跳、积压、最长等待已对齐，试采已结束。A 的业务耗时日志解析和 B 全天及自然轮换仍待核。用 `pnpm platform:e039:continuous check 1848` 复查，无需重复试采，常驻尚未开启。
+
+**2026-12-18 · [E039-E 微搭 AI 审批提醒首批接入](docs/integration/VITE_AI_BUSINESS_FIRST.md)。** 沿用线上 E038 和 A 的 v1，先试采一次心跳、积压、最长等待。在 Mac 用 `pnpm platform:e039:approval` 粘贴试采回执，独立核对 B 上同一应用序号。本机双方验签制品已跑通。另有新版总览的四项业务指标预览，[联调记录](docs/acceptance/P0_E039E_2026-12-18.md)仅含合成数据。未发布或开启持续查询。
+
+**2026-12-18 · [E039-D 双机上报核对](docs/acceptance/P0_E039D_2026-12-18.md)。** B 运行 E038 达 103 分钟，主机与应用各 1,811 条。A 最新三轮均获双路回执，近一小时发生 8 次存储保护跳采。Mac 可运行 `pnpm platform:e039:compare` 对照已存报告。下一版逐次入库间隔检测已在本机验证，未发布。
+
+**2026-12-18 · [E039-C 公众号执行队列离线复核](docs/acceptance/P0_E039C_2026-12-18.md)通过。** 288 个独立样本、1 次换钥重试，日配额余 32 点。B 的 E038 首份记录覆盖 81 分钟，双路各 1,795 条。保持现有进程，按[说明](docs/releases/E039_B_OBSERVE.md)继续核对 24 小时连续性与自然轮换。测试尚未授权，生产 v2 未开启。
+
+**2026-12-18 · [E039-B 签名采集包联调与全天回放](docs/acceptance/P0_E039B_2026-12-18.md)通过。** 微搭AI v1.7 测试四项模拟全天 1,968 点，丢回执、换钥和补传验证通过。维护人可从 Mac 按[只读核对说明](docs/releases/E039_B_OBSERVE.md)收集 B 端 E038 的真实记录。无需重新部署。
+
+**2026-12-18 · [E039 单项生产试点完成隔离联调](docs/acceptance/P0_E039_2026-12-18.md)。** 本机用微搭AI v1.7 测试发送器验证四项重试，用平台合成样本验证独立的公众号队列授权。见[离线开发包](docs/integration/E039_PILOT.md)。B 继续运行 E038，未开放生产 v2。
+
+**2026-12-18 · [E038 已在 B 运行](docs/acceptance/P0_E038_2026-12-18.md)。** 公网页面和维护人回传的版本一致。发布时生产两路各 1,724 条，测试指标尚未登记。微搭AI v1.6 已通过 1.2.0 离线演练，下一步见[双机联调说明](docs/releases/NEXT_PLATFORM_AND_REPORTER.md)。按[E038 手册](docs/releases/VPS_E038.md)继续观察至少 24 小时及一次真实轮换。
+
+**2026-12-18 · B 已发布 E036，E037 动态测试清单可由维护人试装。** [发布手册](docs/releases/VPS_E037.md)和[验证记录](docs/acceptance/P0_E037_2026-12-18.md)列出制品与回退方式。A 已由微搭AI升级，具体版本和覆盖待核对。双方按[E037 开发包说明](docs/integration/E037_TEST_PLANS.md)协作，使用 `pnpm integration:plans` 打包。平台升级保留 v1 与原测试计划，测试变更另行审核。
 
 **2026-12-18 · 维护人已发布 E035，网页版本与本机签名包一致。** [下一轮版本计划](docs/plans/PLATFORM_AFTER_E035.md)先推进 E036 接收诊断与容量预估、E037 可变测试清单与授权。[双机状态](docs/releases/NEXT_PLATFORM_AND_REPORTER.md)区分网页版本、上报和测试授权。[Agent 离线核对](docs/integration/AGENT_REVIEW.md)已复核微搭AI当前清单，新增指标仍需审核。
 

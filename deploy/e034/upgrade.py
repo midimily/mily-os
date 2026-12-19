@@ -1,4 +1,4 @@
-"""E037. Switch only the E036 read-only application mount. Keep E025 instance and E031 retention."""
+"""E042. Switch only the E038 read-only application mount. Keep E025 instance and E031 retention."""
 import contextlib
 import fcntl
 import hashlib
@@ -16,12 +16,15 @@ import time
 import uuid
 
 HERE = Path(__file__).resolve().parent
-PREVIOUS = HERE.parent/'e036-4f56844f321c9f2eef86c61e'
+PREVIOUS = HERE.parent/'e038-d7ab1f6d10314276799f3974'
+E041=HERE.parent/'e041-d28893078c0d57e2c3b3dc33'
+E041_SUMS='f78fa5efd8107b5bf74f2bcef323c18e88687eee986acc0e39941a5fc6b1e4d6'
+R3=Path('/opt/mily-e041a/p0/analysis/cost.mjs')
 ROTATOR = Path('/opt/mily-e031-b-5486ce7f37c79a6f')
-PRIOR_SUMS = '893200dcbe2124934692d248991264e1c7f57ab4fa3e6df00988ccd1ae932ad1'
+PRIOR_SUMS = '77434d3e86169a1920b5302e4314907396894fa25f2713c53d74fdac733f7037'
 ROTATE_SUMS = 'fe2ea2c6496316b56c156612f26544af37bf706c7665e7348f9d7bfeb3bd1cbe'
 TEST = ('authorize-test','rotate-test','disable-test','approve-test')
-ACTIONS = ('preview','apply','status','rollback','recover','backup','restore-check','review-test',*TEST)
+ACTIONS = ('usage-status','preview','apply','status','rollback','recover','backup','trends','cold-seal','cold-check','restore-check','review-test',*TEST)
 
 
 def load():
@@ -42,7 +45,7 @@ def verify_tree(folder, pin):
     sums = folder/'SHA256SUMS'
     require(digest(sums)==pin, 'Wrong signed inventory for '+folder.name)
     expected = {'SHA256SUMS'}
-    if folder==PREVIOUS:
+    if folder in (PREVIOUS,E041):
         expected.add('SHA256SUMS.sig')
     for row in sums.read_text().splitlines():
         checksum, name = row.split('  ')
@@ -64,16 +67,16 @@ def selection():
     trusted(DROP.parent, True)
     require(list(DROP.parent.glob('*.conf'))==[DROP], 'Unexpected service overrides')
     value = trusted(DROP).read_text()
-    for folder in (PREVIOUS,HERE):
+    for folder in (PREVIOUS,E041,HERE):
         if value==mount(folder):
             return folder
-    raise RuntimeError('Expected E036 or this exact E037 mount')
+    raise RuntimeError('Expected E038, E041 or this exact E042 mount')
 
 
 def select(folder):
     if selection()==folder:
         return
-    require(folder in (PREVIOUS,HERE), 'Unsupported target')
+    require(folder in (PREVIOUS,E041,HERE), 'Unsupported target')
     with tempfile.NamedTemporaryFile('w', dir=DROP.parent, delete=False) as fp:
         fp.write(mount(folder))
         fp.flush()
@@ -214,12 +217,55 @@ def check_test(old, expected=None):
         require((code=='401')==(state['test']=='configured'),'Resource route not in expected state')
 
 
+def journal_evidence(old, restore=False):
+    # Only project typed counters and timestamps. Never expose journal text.
+    args=('_UID=0','SYSLOG_IDENTIFIER=mily-e042-restore') if restore else (
+        '_SYSTEMD_UNIT=mily-e031-rotate.service','--grep=rotated')
+    try:
+        lines=old.output('journalctl','--quiet','--no-pager','--since=7 days ago','-o','json',
+                         '--output-fields=MESSAGE','-n','512',*args,timeout=8).splitlines()
+        events=[]
+        for line in lines:
+            record=json.loads(line)
+            stamp=int(record['__REALTIME_TIMESTAMP'])//1000
+            msg=record['MESSAGE']
+            if restore:
+                if msg in ('isolated_verified','isolated_failed'):
+                    events.append(dict(at=stamp,result=msg))
+                continue
+            report=json.loads(msg)
+            if report.get('scope')!='vite-ai/production' or report.get('guards') is not True:
+                continue
+            for channel in ('host','application'):
+                item=report['rotated'].get(channel)
+                if item and item['retired']==720 and type(item['archived'])==bool:
+                    events.append(dict(at=stamp,channel=channel,retired=720,archived=item['archived']))
+        return dict(state='observed' if events else 'not_observed',last=events[-8:],
+                    eventsSeen=len(events),withoutArchive=sum(e.get('archived') is False for e in events))
+    except Exception:
+        return dict(state='unknown')
+
+
 def change(old, action, payload=b'', tx=None):
     current = selection()
     emergency = action in ('recover','rollback')
     active = core.verify_unit(old,True,pending=action=='recover')
     if action=='restore-check':
-        emit(**worker(old,action,tx))
+        import syslog
+        syslog.openlog('mily-e042-restore')
+        try:
+            result=worker(old,action,tx)
+            require(result.get('restoreVerified') is True,'Restore not verified')
+        except Exception:
+            syslog.syslog('isolated_failed')
+            raise
+        syslog.syslog('isolated_verified')
+        emit(**result)
+        return
+    if action=='trends':
+        require(current==HERE,'Apply E042 before reading trends')
+        emit(serviceState=active,operating=worker(old,'trends'),rotations=journal_evidence(old),
+             restoreChecks=journal_evidence(old,True),capacityValidated=False)
         return
     if not emergency:
         require(active=='active','Service not active. Check status or use recover.')
@@ -231,7 +277,7 @@ def change(old, action, payload=b'', tx=None):
             retention(old)
             return
         if action=='review-test':
-            require(current==HERE,'Apply E037 before review')
+            require(current==HERE,'Apply E042 before review')
             emit(review=worker(old,'review-test',payload=payload))
             return
         if action not in ('disable-test','backup'):
@@ -245,7 +291,7 @@ def change(old, action, payload=b'', tx=None):
             emit(alreadyActive=True,changed=False)
             return
         if action in TEST:
-            require(current==HERE,'Apply E037 before test enrollment')
+            require(current==HERE,'Apply E042 before test enrollment')
             state = worker(old,'status')
             if action=='disable-test' and state['test'] in ('disabled','absent'):
                 emit(changed=False,test=state['test'])
@@ -260,7 +306,7 @@ def change(old, action, payload=b'', tx=None):
                             'Use a reviewed renewal for this plan')
                 require(worker(old,'validate',payload=payload)=={'ok':True}, 'Bad signed grant')
         if action=='apply':
-            # E036 already serves the same test registry. Never disable it on upgrade.
+            # E038 already serves the same test registry. Never disable it on upgrade.
             previous_test = worker(old,'status')['test']
             require(previous_test in ('absent','configured','disabled','expired'), 'Unknown prior grant')
     elif action=='rollback' and current==PREVIOUS and active=='active':
@@ -300,7 +346,7 @@ def change(old, action, payload=b'', tx=None):
             expected = previous_test if action=='apply' else 'disabled' if action=='disable-test' else 'configured' if action in TEST else None
             check_test(old,expected)
     except Exception:
-        fallback = PREVIOUS if switched or emergency else current
+        fallback = current if current==E041 and not emergency else PREVIOUS if switched or emergency else current
         emit(phase='recovering',target=fallback.name)
         stop()
         start(fallback)
@@ -310,15 +356,153 @@ def change(old, action, payload=b'', tx=None):
          dataRestored=False,capacityValidated=False)
 
 
-def main(action, tx=None):
+USAGE_SERVICE='mily-ai-usage.service'
+USAGE_TIMER='mily-ai-usage.timer'
+
+
+def usage_units():
+    owner=HERE
+    installed=core.UNIT.parent/USAGE_SERVICE
+    if os.path.lexists(installed) and str(E041) in trusted(installed).read_text():
+        # Reuse the identical E041-B projection, without replacing live units.
+        verify_tree(E041,E041_SUMS)
+        require(digest(E041/'usage.py')==digest(HERE/'usage.py'),'Changed usage projection')
+        owner=E041
+    return {core.UNIT.parent/name: trusted(HERE/name).read_text().replace('RELEASE_ID',owner.name)
+            for name in (USAGE_SERVICE,USAGE_TIMER)}
+
+
+def usage_check(old, require_live=False):
+    import pwd
+    import stat
+    account=pwd.getpwnam('mily-analysis')
+    require(account.pw_uid!=0 and account.pw_shell=='/usr/sbin/nologin','Expected E041-A account')
+    ledger=Path('/var/lib/mily-analysis/cost.sqlite')
+    for path in (ledger.parent,ledger):
+        s=path.lstat()
+        require(path.resolve()==path and s.st_uid==account.pw_uid and not s.st_mode&0o077 and
+                (stat.S_ISDIR(s.st_mode) if path==ledger.parent else
+                 stat.S_ISREG(s.st_mode) and s.st_nlink==1 and 0<s.st_size<=16*1024*1024),
+                'Check original private E041-A ledger')
+    for path,content in usage_units().items():
+        state=old.show(path.name,'FragmentPath','DropInPaths','NeedDaemonReload','ActiveState','UnitFileState')
+        require(not state['DropInPaths'],'Unknown usage overrides')
+        if not os.path.lexists(path):
+            require(not require_live and state['LoadState']=='not-found','Unexpected usage unit')
+            continue
+        require(trusted(path).read_text()==content and state['FragmentPath']==str(path)
+                and state['NeedDaemonReload']=='no','Unexpected usage configuration')
+        if require_live and path.name==USAGE_TIMER:
+            require(state['ActiveState']=='active' and state['UnitFileState']=='enabled','Usage timer inactive')
+    if require_live:
+        # Probe as the web account. Never read or log the ledger as root.
+        probe="""import json,os,time
+from pathlib import Path
+p=Path('/run/mily-ai-usage/summary.json')
+s=p.lstat()
+if not (p.is_file() and p.resolve()==p and s.st_nlink==1 and 0<s.st_size<=65536 and s.st_mode&0o777==0o640):raise ValueError()
+d=json.loads(p.read_bytes())
+if d['format']!=1 or not 0<=time.time_ns()//1000000-d['asOf']<240000:raise ValueError()
+print(d['asOf'])"""
+        stamp=old.output('runuser','-u',old.USER,'--',*old.PYTHON,'-c',probe,cwd='/')
+        emit(usage={'timer':'active','snapshot':'readable','asOf':int(stamp),'modelRequests':0})
+
+
+def start_usage(old):
+    usage_check(old)
+    for path,content in usage_units().items():
+        if not os.path.lexists(path):
+            with path.open('x') as fp:
+                fp.write(content)
+                fp.flush()
+                os.fchmod(fp.fileno(),0o644)
+                os.fsync(fp.fileno())
+    old.run('systemctl','daemon-reload')
+    usage_check(old)
+    old.run('systemctl','start',USAGE_SERVICE)
+    old.run('systemctl','enable','--now',USAGE_TIMER)
+    usage_check(old,True)
+
+
+def stop_usage(old):
+    units=usage_units()
+    present=[p for p in units if os.path.lexists(p)]
+    if not present:
+        return
+    for p in present:
+        require(trusted(p).read_text()==units[p],'Refusing to remove unrelated unit')
+    if (core.UNIT.parent/USAGE_TIMER) in present:
+        old.run('systemctl','disable','--now',USAGE_TIMER)
+    if (core.UNIT.parent/USAGE_SERVICE) in present:
+        old.run('systemctl','stop',USAGE_SERVICE)
+    for p in present:
+        p.unlink()
+    old.run('systemctl','daemon-reload')
+
+
+def change_with_usage(old, action, payload, tx, pin=None):
+    if action in ('usage-status','preview','apply','cold-seal','cold-check'):
+        require(R3.resolve(strict=True)==R3 and digest(R3.parents[2]/'FILES.sha256')=='060f69d3f9730a8c14b380860b51cc108b8602f01d9dae288cc5ea3dd3058ea5'
+                and digest(R3)=='58a390a3aa6109dccb09e0613b0644fdb99d12eff79b6b591b9868ba2630295c',
+                'Update the B budget first with bash field.sh limit')
+    if action in ('cold-seal','cold-check'):
+        return cold(old,action,tx,pin)
+    if action=='usage-status':
+        require(selection()==HERE,'Wrong release for usage status')
+        return usage_check(old,True)
+    if action=='preview':
+        usage_check(old)
+        emit(usage={'ledger':'private','operator':'operator','firstSync':'before_switch','modelRequests':0})
+    if action=='apply':
+        previous=selection()
+        # Refuse untrusted units, failed platform checks and wrong baselines without changes.
+        change(old,'preview')
+        try:
+            start_usage(old)
+            return change(old,action,payload,tx)
+        except Exception:
+            if previous in (PREVIOUS,E041) and selection()==PREVIOUS:
+                stop_usage(old)
+            raise
+    change(old,action,payload,tx)
+    if action in ('rollback','recover') and selection()==PREVIOUS:
+        stop_usage(old)
+
+
+def cold(old,action,tx,pin):
+    require(selection()==HERE,'Cold drill requires this version')
+    started=time.monotonic()
+    process=launch_snapshot(old)
+    saved=worker(old,'restore-check',tx)
+    require(saved['restoreVerified'] and saved['isolated'] and not saved['started']
+            and saved['archivesVerified'] is not None and 'trends.sqlite' in saved['verifiedDatabases'],'Check platform snapshot')
+    args=['systemd-run','--quiet','--wait','--pipe','--collect',
+          '-p','User=mily-analysis','-p','PrivateNetwork=yes','-p','NoNewPrivileges=yes',
+          '-p','ProtectSystem=strict','-p','ProtectHome=yes','-p','PrivateTmp=yes',
+          '-p','ReadWritePaths=/var/lib/mily-analysis','-p','MemoryMax=128M','-p','CPUQuota=30%',
+          '-p','RuntimeMaxSec=90','-p','UMask=0077','-p','LimitCORE=0',
+          ROOT/'bin/node',HERE/'cold.mjs',action,tx,saved['inventory']]
+    if pin: args.append(pin)
+    costs=json.loads(old.output(*args,cwd='/',timeout=100))
+    require(costs['ledger']=='matched_at_check' and costs['limitNanoUsd']==10000000000
+            and not costs['promoted'] and launch_snapshot(old)==process,'Recheck service and ledger')
+    age=time.time_ns()//1000000-saved['backupAtMs']
+    require(age>=0,'Check backup clock')
+    emit(cold=action,platform=saved,costs=costs,backupAgeSeconds=age//1000,
+         elapsedMs=round((time.monotonic()-started)*1000),cutover=False,rpo='not_verified',rto='not_verified')
+
+
+def main(action, tx=None, pin=None):
     os.umask(0o077)
     os.environ.clear()
     os.environ.update(core.ENV)
     require(os.getuid()==0 and action in ACTIONS,'Invalid operation')
-    require((tx is None and action!='restore-check') or
-            (action=='restore-check' and re.fullmatch('[0-9a-f]{32}',tx or '')), 'Bad backup id')
+    require((action=='cold-check' and re.fullmatch('[0-9a-f]{64}',pin or '')) or
+            (action!='cold-check' and pin is None),'Invalid cold pin')
+    require(re.fullmatch('[0-9a-f]{32}',tx or '') if action in ('cold-check','cold-seal','restore-check')
+            else tx is None,'Bad backup id')
     info=json.loads(trusted(HERE/'index.json').read_text())
-    require(HERE==ROOT.parent/info['releaseId'] and re.fullmatch('e037-[a-f0-9]{24}',HERE.name)
+    require(HERE==ROOT.parent/info['releaseId'] and re.fullmatch('e042-[a-f0-9]{24}',HERE.name)
             and info['from']==PREVIOUS.name and info['baseInventory']==core.BASE_SUMS,'Unexpected installation')
     limit=135168 if action in ('review-test','approve-test') else 4096
     payload = sys.stdin.buffer.read(limit+1) if action in ('authorize-test','rotate-test','review-test','approve-test') else b''
@@ -330,6 +514,8 @@ def main(action, tx=None):
             fcntl.flock(fp,fcntl.LOCK_EX|fcntl.LOCK_NB)
         old,previous = core.baseline()
         verify_tree(PREVIOUS,PRIOR_SUMS)
+        if selection()==E041 and action not in ('rollback','recover'):
+            verify_tree(E041,E041_SUMS)
         if action not in ('rollback','recover'):
             prior=json.loads(trusted(PREVIOUS/'index.json').read_text())
             require(all(info[k]==prior[k] for k in ('operatorKey','manifest','plan','origin','environment')),
@@ -339,15 +525,15 @@ def main(action, tx=None):
                     'Wrong page version')
             require(meta['compatibility']==previous['compatibility'] and meta['buildId']==info['buildId']
                     and digest(HERE/'app/release.json')==info['application'] and meta['features']['ai'] is False
-                    and meta['webBuild']['operatorKey']==info['operatorKey'],'Unexpected candidate')
+                    and meta['webBuild'].get('usageProjection')==1 and meta['webBuild']['operatorKey']==info['operatorKey'],'Unexpected candidate')
         fd=os.open('/etc/mily-os/e025-tls', os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
         locks.callback(os.close,fd)
         fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        change(old,action,payload,tx)
+        change_with_usage(old,action,payload,tx,pin)
 
 
 if __name__=='__main__':
     try:
         main(*sys.argv[1:])
     except Exception as exc:
-        sys.exit('E037 stopped: '+(str(exc) if isinstance(exc,RuntimeError) else type(exc).__name__))
+        sys.exit('E042 stopped: '+(str(exc) if isinstance(exc,RuntimeError) else type(exc).__name__))

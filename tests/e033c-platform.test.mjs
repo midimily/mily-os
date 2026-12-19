@@ -257,22 +257,22 @@ test('unknown provider usage holds spending across restart and month rollover, c
   } finally {other.close();}
 });
 
-test('platform reserves worst case before dispatch, 100 USD UTC cap shared across scopes and concurrent openers',t=>{
+test('platform reserves worst case before dispatch, 10 USD UTC cap shared across scopes and concurrent openers',t=>{
   const {ledger,dir}=setup(t);
   const second=new CostLedger(join(dir,'cost.sqlite'));
   t.after(()=>second.close());
-  // Artificial rates chosen so each worst-case hold is exactly 50 USD.
-  const policy={...prices,inputRate:6_000_000,outputRate:3_312_500,validUntil:now+40*86400000};
+  // Artificial rates chosen so each worst-case hold is exactly 5 USD.
+  const policy={...prices,inputRate:600_000,outputRate:331_250,validUntil:now+40*86400000};
   const a=ledger.budget('a',policy),b=second.budget('b',policy);
   const id=n=>String(n).repeat(64);
   const usage={input:8192,output:256};
-  assert.equal(MONTHLY_LIMIT,100*USD);
+  assert.equal(MONTHLY_LIMIT,10*USD);
   a.reserve(id(1),now);
   assert.throws(()=>b.reserve(id(2),now),/blocked/);
-  assert.equal(a.settle(id(1),usage),50*USD);
+  assert.equal(a.settle(id(1),usage),5*USD);
   assert.throws(()=>b.reserve(id(1),now),/blocked/);
   b.reserve(id(2),now+1);
-  assert.equal(b.settle(id(2),usage),50*USD);
+  assert.equal(b.settle(id(2),usage),5*USD);
   assert.equal(ledger.status(now).remainingNanoUsd,0);
   assert.throws(()=>a.reserve(id(3),now+86400000),/budget_exhausted/);
   const next=now+32*86400000;
@@ -324,11 +324,11 @@ test('the real identity store fences resources and revocation during a provider 
 
 test('an independent process cannot spend the same monthly budget again',t=>{
   const {dir,ledger}=setup(t);
-  const policy={...prices,inputRate:12_000_000,outputRate:6_625_000};
+  const policy={...prices,inputRate:1_200_000,outputRate:662_500};
   const a=ledger.budget('a',policy);
   const id='b'.repeat(64);
   a.reserve(id,now);
-  assert.equal(a.settle(id,{input:8192,output:256}),100*USD);
+  assert.equal(a.settle(id,{input:8192,output:256}),10*USD);
   const child=spawnSync(process.execPath,['--input-type=module','-e',`
     import {CostLedger} from './p0/analysis/cost.mjs';
     import {readFileSync} from 'node:fs';
@@ -367,14 +367,14 @@ test('OpenAI operator receives one warning even for a refused answer with billab
     r.usage={input_tokens:8000,output_tokens:0,total_tokens:8000};
     r.output[0].content=[{type:'refusal'}];
   })});
-  write('policy',{...prices,inputRate:7_500_000});
+  write('policy',{...prices,inputRate:750_000});
   const result=await service.session(k.analyst)();
   assert.equal(result.status,'local_only');
   assert.equal(warnings.length,1);
   assert.equal(service.operatorStatus().warningActive,true);
   assert.equal(service.operatorStatus().budgetChannelsConfigured,false);
   assert.doesNotMatch(JSON.stringify([result,warnings]),/vite-ai|isolated|approval-notice|sk-/);
-  assert.doesNotMatch(JSON.stringify(result),/budget|warning|60000000000/);
+  assert.doesNotMatch(JSON.stringify(result),/budget|warning|6000000000/);
 });
 
 test('E036 diagnostics omit all installation totals and hidden series for a restricted reader',t=>{

@@ -11,7 +11,7 @@ sp.run(['bash',folder/'field.sh','verify'],check=True)
 index = json.loads((folder/'release-index.json').read_bytes())
 inputs = {}
 for name in ('core.py','upgrade.py'):
-    data = (folder/'E037'/name).read_bytes()
+    data = (folder/'E042'/name).read_bytes()
     assert hashlib.sha256(data).hexdigest()==index['tooling'][name]
     inputs[name] = data.decode()
 data = (root/'artifacts/e025-direct/E025/deploy.py').read_bytes()

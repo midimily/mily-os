@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "plan_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+  "stream_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "sequence": 1,
+  "events": [
+    {
+      "definition_id": "wechat_execution",
+      "definition_version": "1.0.0",
+      "resource_key": "wechat-execution",
+      "sample": {
+        "schema_version": 1,
+        "task_key": "wechat-execution",
+        "observed_at": 1797469200000,
+        "last_heartbeat_at": 1797469185000,
+        "last_success_at": null,
+        "backlog": 2,
+        "oldest_pending_age_seconds": 86
+      }
+    }
+  ]
+}

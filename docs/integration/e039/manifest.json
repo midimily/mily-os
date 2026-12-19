@@ -1,0 +1,29 @@
+{
+  "manifest_version": 1,
+  "project_key": "vite-ai",
+  "revision": "1.0.0",
+  "owner": "product-maintainers",
+  "resources": [
+    {
+      "key": "wechat-execution",
+      "kind": "task",
+      "feature": "wechat-publishing",
+      "applies_when": "wechat_execution_enabled"
+    }
+  ],
+  "definitions": [
+    {
+      "id": "wechat_execution",
+      "version": "1.0.0",
+      "resource": "wechat-execution",
+      "template": "task.v1",
+      "source_alias": "wechat_execution_summary",
+      "interval_seconds": 300,
+      "display_name": "公众号执行队列",
+      "count_unit": "task",
+      "dimensions": {},
+      "data_class": "operational_aggregate",
+      "sample": "wechat-execution.sample.json"
+    }
+  ]
+}

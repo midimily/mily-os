@@ -88,6 +88,69 @@ export function probeLocal(port,reader) {
     headers:{authorization:'Bearer '+reader}},inspectPulse);
 }
 
+function watchStatus(target,row,now) {
+  if(!clock(now)) throw Error('invalid_time');
+  const observer=!row?'not_started':now<row.last?'clock_skew':now-row.last>=GAP?'stale':'current';
+  const kind=row && results[row.result];
+  return {target,observer,lastAt:row?.last??null,reason:row?.result??null,
+    reachability:observer!=='current'||!['pass','fail'].includes(kind)?'unknown':kind==='fail'?
+      (row.incident?'unreachable':'suspect'):(row.incident?'recovering':'reachable'),
+    incident:row?.incident??null,businessHealth:'unknown'};
+}
+
+// Operator-only snapshot. Do not start a watcher, provision an outbox, or claim
+// that an ACK from a relay means a person has seen a notification.
+export function readIncidentTimeline(file,target,now=Date.now()) {
+  if(!['entry','loopback'].includes(target)) throw Error('invalid_target');
+  const db=new DatabaseSync(file,{readOnly:true});
+  try {
+    db.exec('PRAGMA busy_timeout=500; BEGIN');
+    const current=watchStatus(target,db.prepare('SELECT * FROM watches WHERE target=?').get(target),now);
+    const events=db.prepare('SELECT * FROM transitions WHERE target=? ORDER BY id DESC LIMIT 64').all(target);
+    const outbox=db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='deliveries'").get();
+    const delivery=outbox && db.prepare(`SELECT state,channel,attempts FROM deliveries
+      WHERE target=? AND incident=? AND kind=? AND confirmed=?`);
+    const pairs=new Map();
+    for(const event of events) {
+      const {incident,kind,seen,confirmed,reason}=event;
+      const pair=pairs.get(incident)??{incident,opened:null,recovered:null};
+      if(!['opened','recovered'].includes(kind)||pair[kind]||!clock(seen)||seen>confirmed||
+        !clock(confirmed)||!Object.hasOwn(results,reason)) throw Error('invalid_transition');
+      const ack=delivery?.get(target,incident,kind,confirmed);
+      pair[kind]={seen,confirmed,reason,delivery:ack?{...ack}:{state:'not_observed'}};
+      pairs.set(incident,pair);
+    }
+    const incidents=Array.from(pairs.values(),pair=>{
+      const {opened,recovered}=pair;
+      const complete=opened && recovered && opened.confirmed<recovered.seen;
+      const active=opened && !recovered && pair.incident===current.incident;
+      return {...pair,state:complete?'recovered':active?'open':'incomplete',
+        confirmationSpanMs:complete?recovered.confirmed-opened.confirmed:null};
+    });
+    const notifications=outbox ? db.prepare(`SELECT
+      count(*) FILTER (WHERE state='pending') pending,
+      count(*) FILTER (WHERE state='unconfirmed') unconfirmed,
+      min(confirmed) FILTER (WHERE state='pending') pendingSince
+      FROM deliveries WHERE target=?`).get(target) : null;
+    return {format:1,observedAt:now,...current,windowLimit:64,transitions:events.length,
+      notifications:notifications?{...notifications}:null,incidents};
+  } finally {db.close();}
+}
+
+// A supervisor checks the watcher and its queue. Silence is not a pass and
+// an old ACK is not proof of the current relay configuration.
+export function observerHealth(snapshot) {
+  const {observer,reachability,lastAt,observedAt,notifications,incident}=snapshot;
+  const issues=[];
+  if(observer!=='current') issues.push('watcher_'+observer);
+  if(reachability!=='reachable') issues.push('entry_'+reachability);
+  if(notifications?.unconfirmed) issues.push('notification_unconfirmed');
+  if(notifications?.pending) issues.push('notification_pending');
+  return {format:1,target:snapshot.target,observer,reachability,observedAt,
+    ageMs:lastAt===null||lastAt>observedAt?null:observedAt-lastAt,openIncident:!!incident,
+    notifications,channelReadiness:'not_checked',businessHealth:'unknown',issues};
+}
+
 export class Observer {
   #db;
   #target;
@@ -113,14 +176,7 @@ export class Observer {
   close(){this.#db.close();}
   #read(){return this.#db.prepare('SELECT * FROM watches WHERE target=?').get(this.#target);}
   status(now=Date.now()){
-    if(!clock(now)) throw Error('invalid_time');
-    const row=this.#read();
-    const observer=!row?'not_started':now<row.last?'clock_skew':now-row.last>=GAP?'stale':'current';
-    const kind=row && results[row.result];
-    return {target:this.#target,observer,lastAt:row?.last??null,reason:row?.result??null,
-      reachability:observer!=='current'||kind==='unknown'?'unknown':kind==='fail'?
-        (row.incident?'unreachable':'suspect'):(row.incident?'recovering':'reachable'),
-      incident:row?.incident??null,notification:this.#outbox?.status()??'not_sent',businessHealth:'unknown'};
+    return {...watchStatus(this.#target,this.#read(),now),notification:this.#outbox?.status()??'not_sent'};
   }
   flush(send,now=Date.now()){
     if(!this.#outbox) throw Error('notifications_disabled');
@@ -148,7 +204,9 @@ export class Observer {
         db.prepare('INSERT INTO transitions(target,incident,kind,seen,confirmed,reason) VALUES(?,?,?,?,?,?)')
           .run(target,id,action,since,now,reason);
         event={id,action,since,confirmedAt:now};
-        this.#outbox?.enqueue(event,reason);
+        // Changing from watch-only during an incident must not emit an
+        // unrelated recovery notification without its original opening.
+        if(action==='opened'||this.#outbox?.status(id)?.kind==='opened') this.#outbox?.enqueue(event,reason);
         incident=incident?null:id;
         db.prepare(`DELETE FROM transitions WHERE target=? AND id NOT IN
           (SELECT id FROM transitions WHERE target=? ORDER BY id DESC LIMIT 64)`).run(target,target);

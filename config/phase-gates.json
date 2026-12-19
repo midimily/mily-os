@@ -129,7 +129,10 @@
             "docs/acceptance/P0_HOST_COLLECTION_2026-12-10.md",
             "docs/acceptance/P0_ANALYSIS_LAB_2026-12-16.md",
             "docs/acceptance/P0_E032_2026-12-17.md",
-            "docs/acceptance/P0_E033_2026-12-17.md"
+            "docs/acceptance/P0_E033_2026-12-17.md",
+            "docs/acceptance/P0_E041B_2026-12-19.md",
+            "docs/acceptance/P0_E042B_2026-12-19.md",
+            "docs/acceptance/P0_E043_2026-12-19.md"
           ]
         },
         {
@@ -147,7 +150,10 @@
             "docs/acceptance/P0_HYBRID_BUILD_2026-12-11.md",
             "docs/acceptance/P0_E025_2026-12-14.md",
             "docs/acceptance/P0_E030B_RELEASE_2026-12-16.md",
-            "docs/acceptance/P0_E033B_2026-12-17.md"
+            "docs/acceptance/P0_E033B_2026-12-17.md",
+            "docs/acceptance/P0_E042A_2026-12-19.md",
+            "docs/acceptance/P0_E042B_2026-12-19.md",
+            "docs/acceptance/P0_E043_2026-12-19.md"
           ]
         }
       ]

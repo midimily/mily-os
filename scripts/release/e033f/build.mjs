@@ -23,7 +23,8 @@ export async function buildRecoveryTool(outfile) {
     outfile,bundle:true,format:'esm',platform:'node',target:'node24'});
 }
 
-export async function buildApp(dir,pem) {
+export async function buildApp(dir,pem,{labProductionKey}={}) {
+  if(labProductionKey)assert.equal(createPublicKey(labProductionKey).asymmetricKeyType,'ed25519');
   assert.equal(createPublicKey(pem).asymmetricKeyType,'ed25519');
   assert.equal(pem,createPublicKey(pem).export({type:'spki',format:'pem'}));
   assert.equal(hash(join(base,'release.json')),pin);
@@ -39,9 +40,10 @@ export async function buildApp(dir,pem) {
     copyFileSync(join(base,file),target);
     assert.equal(hash(target),h);
   }
-  const server=await build({...opts,entryPoints:['p0/platform/server.mjs'],platform:'node',target:'node24',
+  const server=await build({...opts,entryPoints:[labProductionKey?'scripts/release/e039/loopback.mjs':'p0/platform/server.mjs'],platform:'node',target:'node24',
     outfile:join(dir,'server.mjs'),alias:{jose:backend.resolve('jose')},
-    define:{MILY_OPERATOR_PUBLIC_KEY:JSON.stringify(pem)}});
+    define:{MILY_OPERATOR_PUBLIC_KEY:JSON.stringify(pem),
+      ...(labProductionKey?{MILY_LAB_PUBLIC_KEY:JSON.stringify(labProductionKey)}:{})}});
   const browser=await build({...opts,entryPoints:['p0/alpha/app.js'],platform:'browser',target:'es2022',
     outfile:join(dir,'app.js'),alias:{'p0-password':join(checkout,'packages/workshop-frontend/src/passwordHash.ts')}});
   const inputs=Object.keys({...server.metafile.inputs,...browser.metafile.inputs});
@@ -63,7 +65,7 @@ export async function buildApp(dir,pem) {
   const inventory=Object.fromEntries(files(dir).sort().map(f=>[relative(dir,f),hash(f)]));
   const buildId='alpha-e033f-'+sha(JSON.stringify(inventory)).slice(0,24);
   const release={...old,buildId,sourceHashes,files:inventory,webBuild:{baseManifest:pin,operatorKey:sha(pem),
-    dependencies:sha(JSON.stringify(dependencies.sort())),environment:'test'}};
+    dependencies:sha(JSON.stringify(dependencies.sort())),environment:labProductionKey?'e039-loopback':'test'}};
   writeFileSync(join(dir,'release.json'),JSON.stringify(release,null,2)+'\n',{flag:'wx'});
   return verifyRelease(dir);
 }

@@ -1,0 +1,34 @@
+[Unit]
+Description=Mily E040-B independent HTTPS observer (watch only)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=mily-observer
+StateDirectory=mily-observer
+StateDirectoryMode=0700
+ExecStart=/opt/mily-e040b/bin/node /opt/mily-e040b/scripts/platform-observer.mjs resident-watch
+Restart=on-failure
+RestartSec=20
+TimeoutStopSec=25
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectControlGroups=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=128M
+CPUQuota=10%
+TasksMax=32
+LimitCORE=0
+UnsetEnvironment=NODE_OPTIONS NODE_EXTRA_CA_CERTS NODE_TLS_REJECT_UNAUTHORIZED
+
+[Install]
+WantedBy=multi-user.target

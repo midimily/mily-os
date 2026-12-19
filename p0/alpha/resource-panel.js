@@ -87,7 +87,10 @@ function render(root,data,checks) {
   const partial=checks.filter(x=>x.quality==='partial').length;
   const header=el('section','card resource-heading');
   const summary=el('div');
-  summary.append(el('h2',null,'已授权资源'),el('p','caption','业务健康未知 · 资源指标单独统计，不计入产品总览。'));
+  summary.append(el('h2',null,'已授权资源'),el('p','caption',data.scope.businessId+' / '+data.scope.environment+
+    ' · 业务健康未知 · 业务指标与 12 项基础检查分开统计。'));
+  if(data.scope.environment==='production'&&checks.some(c=>c.definitionId==='wechat_execution'))
+    summary.append(el('p','caption','积压仅统计已到期、可执行的非模拟任务。队列为空也不能证明文章已发表。'));
   header.append(summary);
   const stats=el('dl','resource-counts');
   stat(stats,'资源',groups.size);
@@ -109,7 +112,49 @@ function render(root,data,checks) {
   for(const detail of root.querySelectorAll('details'))detail.open=opened.has(detail.dataset.series);
 }
 
-export function watchResources(root,business,request,denied) {
+// A compact projection of the same authorized series. Never substitute zero for a missing value.
+export function businessReading(c) {
+  const v=c.value;
+  if(!['fresh','partial'].includes(c.quality)||!v)
+    return ['未知',c.quality==='no_samples'?'本窗口没有样本':'等待有效上报'];
+  const count=n=>Number.isSafeInteger(n)&&n>=0;
+  if(c.template==='ratio.v1') {
+    if(!count(v.total)||!v.total||!count(v.failed)||!count(v.unknown)||v.failed+v.unknown>v.total||
+       !Number.isFinite(v.ratio)||v.ratio<0||v.ratio>1)throw Error('invalid_ratio');
+    return [(v.ratio*100).toFixed(2)+'%',v.total+' 个样本 · 失败 '+v.failed+' · 未知 '+v.unknown,
+      time(v.windowStart)+' 至 '+time(v.windowEnd)];
+  }
+  const waiting=count(v.oldestPendingAgeSeconds)?v.oldestPendingAgeSeconds+' 秒':'未知';
+  return [count(v.backlog)?'积压 '+v.backlog+' 条':'积压未知','最久等待 '+waiting,
+    '心跳 '+time(v.lastHeartbeatAt),'最近成功 '+time(v.lastSuccessAt)];
+}
+
+export function renderBusiness(root,data,checks,openDetails) {
+  const top=el('div','line');
+  const title=el('h2',null,'业务指标');
+  const more=el('button','business-more','查看全部指标与证据');
+  more.type='button';
+  more.onclick=openDetails;
+  const quality=checks.filter(c=>['partial','fresh'].includes(c.quality)).length;
+  top.append(title,el('span','caption',quality+' / '+checks.length+' 项有数据 · 独立于 12 项基础检查'),more);
+  const grid=el('div','business-grid');
+  for(const c of checks.slice(0,4)) {
+    const part=el('article','card resource-card');
+    const row=el('div','line');
+    row.append(el('h3',null,c.name),el('span','quality q-'+c.quality,labels[c.quality]));
+    const dims=Object.entries(c.dimensions).map(([k,v])=>k+' = '+v);
+    const [value,...detail]=businessReading(c);
+    part.append(row);
+    if(dims.length)part.append(el('div','caption',dims.join(' · ')));
+    part.append(el('strong','business-reading',value),...detail.map(s=>el('p','caption',s)));
+    if(c.receivedAt!=null)part.append(el('div','business-time','接收 '+time(c.receivedAt)));
+    grid.append(part);
+  }
+  const hint=data.scope.environment==='test'?'测试环境数据只供联调。':'业务健康未知。队列为空不能证明任务成功。';
+  root.replaceChildren(top,grid,el('p','caption',(checks.length>4?'仅展示前 4 项。':'')+hint));
+}
+
+export function watchResources(root,business,request,denied,draw=render) {
   let stopped=false,poll,expiry;
   const controller=new AbortController();
   root.textContent='正在读取资源指标…';
@@ -131,7 +176,7 @@ export function watchResources(root,business,request,denied) {
         try {
           const elapsed=Math.ceil(Math.max(performance.now()-start,Date.now()-wall));
           const {checks,nextMs}=resourceView(data,business,elapsed);
-          render(root,data,checks);
+          draw(root,data,checks);
           expiry=setTimeout(paint,Math.min(nextMs,60000));
         } catch(e){failure(e);}
       }

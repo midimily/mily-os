@@ -7,11 +7,15 @@ import {tmpdir} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {root} from '../lib/foundation.mjs';
 
-const plans=process.argv[2]==='--plans';
+const pilot=process.argv[2]==='--pilot';
+const plans=pilot||process.argv[2]==='--plans';
 const diagnostics=plans||process.argv[2]==='--diagnostics';
 const agents = diagnostics||process.argv[2]==='--agents';
-const name = plans?'mily-os-agent-kit-e037':diagnostics?'mily-os-agent-kit-e036':agents ? 'mily-os-agent-kit-e035' : 'mily-os-monitoring-kit-e033';
+const name = pilot?'mily-os-pilot-kit-e039':plans?'mily-os-agent-kit-e037':diagnostics?'mily-os-agent-kit-e036':agents ? 'mily-os-agent-kit-e035' : 'mily-os-monitoring-kit-e033';
 const approved = [
+  ...(pilot ? ['tools/monitoring-kit/pilot-policy.mjs','tools/monitoring-kit/pilot-cli.mjs',
+    'docs/integration/E039_PILOT.md','docs/integration/e039/manifest.json',
+    'docs/integration/e039/wechat-execution.sample.json','docs/integration/e039/batch.example.json'] : []),
   ...(plans ? ['tools/monitoring-kit/plan.mjs','tools/monitoring-kit/plan-cli.mjs',
     'docs/integration/E037_TEST_PLANS.md','docs/integration/examples/vite-ai.queue-demo.json',
     'docs/integration/examples/wechat-demo.sample.json'] : []),
@@ -38,7 +42,7 @@ try {
   for (const entry of approved) {
     const input = resolve(root,entry);
     if (!lstatSync(input).isFile() || realpathSync(input) !== input) throw Error('Unsafe kit source');
-    const guide=plans?'E037_TEST_PLANS':diagnostics?'E037_DYNAMIC_PLAN':agents?'AGENT_REVIEW':'E033_STANDARD';
+    const guide=pilot?'E039_PILOT':plans?'E037_TEST_PLANS':diagnostics?'E037_DYNAMIC_PLAN':agents?'AGENT_REVIEW':'E033_STANDARD';
     const relative = entry === 'docs/integration/'+guide+'.md' ? 'README.md' : entry;
     const target = join(dir,relative);
     mkdirSync(dirname(target),{recursive:true});
@@ -109,10 +113,15 @@ try {
     writeFileSync(draft,JSON.stringify(cmd(['renew',result.proposed_plan,demo])));
     if(cmd(['confirm',draft,reply,demo]).plan_revision!==result.proposed_plan)throw Error('Renewal mismatch');
   }
+  if(pilot) {
+    const report=JSON.parse(execFileSync(process.execPath,['tools/monitoring-kit/pilot-cli.mjs','rehearse'],{cwd:dir}));
+    if(!report.simulated||report.productionReady||report.reported||report.events!==1||report.dailyPoints!==288)
+      throw Error('Unexpected E039 simulation');
+  }
   const target = join(stage,name+'.tar.gz');
   execFileSync('python3',[resolve(root,'scripts/release/archive.py'),stage,name,target]);
   const digest = sha(target);
-  const output = resolve(root,plans?'artifacts/e037-agent-kit':diagnostics?'artifacts/e036-agent-kit':agents?'artifacts/e035-agent-kit':'artifacts/e033-monitoring-kit');
+  const output = resolve(root,pilot?'artifacts/e039-pilot-kit':plans?'artifacts/e037-agent-kit':diagnostics?'artifacts/e036-agent-kit':agents?'artifacts/e035-agent-kit':'artifacts/e033-monitoring-kit');
   mkdirSync(output,{recursive:true});
   const archive = join(output,name+'-'+digest.slice(0,12)+'.tar.gz');
   try { copyFileSync(target, archive, constants.COPYFILE_EXCL); }

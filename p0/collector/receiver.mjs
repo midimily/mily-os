@@ -9,7 +9,8 @@ import {assessHealth} from '../../packages/monitoring-domain/src/health.ts';
 const digest=s=>createHash('sha256').update(s).digest('hex');
 export class HostReceiver {
  #db;
- constructor(path){this.#db=new DatabaseSync(path);try{const version=this.#db.prepare('PRAGMA user_version').get().user_version;demand(version===0||version===2,503,'unsupported_receiver_schema');this.#db.exec(`PRAGMA foreign_keys=ON; PRAGMA journal_mode=DELETE; PRAGMA synchronous=FULL; PRAGMA max_page_count=16384; PRAGMA busy_timeout=1000;
+ #onStored;
+ constructor(path,onStored){this.#onStored=onStored;this.#db=new DatabaseSync(path);try{const version=this.#db.prepare('PRAGMA user_version').get().user_version;demand(version===0||version===2,503,'unsupported_receiver_schema');this.#db.exec(`PRAGMA foreign_keys=ON; PRAGMA journal_mode=DELETE; PRAGMA synchronous=FULL; PRAGMA max_page_count=16384; PRAGMA busy_timeout=1000;
  CREATE TABLE IF NOT EXISTS installations(id TEXT PRIMARY KEY, business TEXT NOT NULL, environment TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE, enabled INTEGER NOT NULL, ttl INTEGER NOT NULL, UNIQUE(business,environment)) STRICT;
  CREATE TABLE IF NOT EXISTS samples(installation TEXT NOT NULL REFERENCES installations(id), stream TEXT NOT NULL, sequence INTEGER NOT NULL, observed INTEGER NOT NULL, received INTEGER NOT NULL, digest TEXT NOT NULL, body TEXT NOT NULL, PRIMARY KEY(installation,stream,sequence)) STRICT;
  CREATE INDEX IF NOT EXISTS samples_latest ON samples(installation,observed DESC,received DESC);
@@ -22,6 +23,10 @@ export class HostReceiver {
  revoke(id){identifier(id);this.#db.prepare('UPDATE installations SET enabled=0 WHERE id=?').run(id)}
  #installation(token){demand(typeof token==='string'&&/^mi_[A-Za-z0-9_-]{43}$/.test(token),401,'installation_invalid');const row=this.#db.prepare('SELECT * FROM installations WHERE token_hash=? AND enabled=1').get(digest(token));demand(row,401,'installation_invalid');return row}
  authenticate(token){return this.#installation(token).id}
+ activeId({businessId,environment}){
+  identifier(businessId);identifier(environment);
+  return this.#db.prepare('SELECT id FROM installations WHERE business=? AND environment=? AND enabled=1').get(businessId,environment)?.id??null;
+ }
  // Arrival order and effective observation order can differ after offline replay.
  arrivals({businessId,environment}){
   identifier(businessId);identifier(environment);
@@ -45,7 +50,12 @@ export class HostReceiver {
    demand(this.#db.prepare(`SELECT count(*) n FROM ${table} WHERE installation=?`).get(installation.id).n<5000,503,'receiver_capacity');
    this.#db.prepare(`INSERT INTO ${table} VALUES(?,?,?,?,?,?,?)`).run(installation.id,sample.stream_id,sample.sequence,sample.observed_at,now,sha,body);
   }
-  this.#db.exec('COMMIT');return{stream_id:sample.stream_id,sequence:sample.sequence,status:old?'duplicate':'stored'};
+  this.#db.exec('COMMIT');
+  if(!old&&this.#onStored)try{
+   const {id,business,environment}=installation;
+   this.#onStored({id,business,environment},application,sample,now);
+  }catch{/* A derived view cannot invalidate the primary receipt. */}
+  return{stream_id:sample.stream_id,sequence:sample.sequence,status:old?'duplicate':'stored'};
  }catch(e){this.#db.exec('ROLLBACK');throw e}
  }
  readApplication(scope,now=Date.now()){

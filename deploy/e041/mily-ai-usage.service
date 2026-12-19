@@ -1,0 +1,29 @@
+[Unit]
+Description=Mily read-only OpenAI cost summary
+After=local-fs.target
+
+[Service]
+Type=oneshot
+User=mily-analysis
+Group=mily-platform
+UMask=0077
+RuntimeDirectory=mily-ai-usage
+RuntimeDirectoryMode=0750
+RuntimeDirectoryPreserve=yes
+ExecStart=/usr/bin/python3 -I -B /opt/mily-os/RELEASE_ID/usage.py
+PrivateNetwork=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+InaccessiblePaths=-/srv
+ReadOnlyPaths=/var/lib/mily-analysis
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX
+MemoryMax=48M
+CPUQuota=15%
+TasksMax=8
+Nice=15
+TimeoutStartSec=12s
+LimitCORE=0

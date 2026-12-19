@@ -7,14 +7,14 @@ import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {EventEmitter} from 'node:events';
 import {Readable} from 'node:stream';
-import {CostLedger,MONTHLY_WARNING,MONTHLY_LIMIT,USD} from '../p0/analysis/cost.mjs';
+import {CostLedger,MONTHLY_WARNING,MONTHLY_LIMIT,USD,withinBudget} from '../p0/analysis/cost.mjs';
 import {readOperatorBudget} from '../p0/analysis/platform.mjs';
 import {relay,budgetRelay} from '../p0/platform/notifications.mjs';
 
 const jan=Date.UTC(2026,0,31,23,59,55),feb=Date.UTC(2026,1,1);
 const price={model:'fixture-2026-01-01',dailyCalls:50,inputCeiling:8192,
-  inputRate:7_500_000,outputRate:7_499_999,validUntil:Date.UTC(2030,0,1)};
-const forty={...price,inputRate:4_800_000,outputRate:2_650_000};
+  inputRate:750_000,outputRate:749_999,validUntil:Date.UTC(2030,0,1)};
+const four={...price,inputRate:480_000,outputRate:265_000};
 const id=n=>n.toString(16).padStart(64,'0');
 function setup(t,now=jan) {
   const dir=mkdtempSync(join(realpathSync(tmpdir()),'mily-budget-'));
@@ -33,11 +33,11 @@ function charge(db,n,scope,input,output,policy=price,at=jan) {
   return b.settle(id(n),{input,output});
 }
 
-test('the USD 60 warning uses settled spend across scopes, excluding holds down to one nano-dollar',t=>{
+test('the USD 6 warning uses settled spend across scopes, excluding holds down to one nano-dollar',t=>{
   const {open,warnings,dir}=setup(t);
   const a=open(),b=open();
-  assert.equal(MONTHLY_WARNING,60*USD);
-  assert.equal(MONTHLY_LIMIT,100*USD);
+  assert.equal(MONTHLY_WARNING,6*USD);
+  assert.equal(MONTHLY_LIMIT,10*USD);
   assert.equal(charge(a,1,'a',7999,1),MONTHLY_WARNING-1);
   const tiny=b.budget('b',{...price,inputRate:1,outputRate:1});
   tiny.reserve(id(2),jan);
@@ -52,13 +52,13 @@ test('the USD 60 warning uses settled spend across scopes, excluding holds down 
   tiny.settle(id(2),{input:1,output:0});
   const s=a.status();
   assert.equal(s.warningActive,true);
-  assert.equal(s.warningThresholdNanoUsd,60*USD);
-  assert.equal(s.remainingNanoUsd,40*USD);
+  assert.equal(s.warningThresholdNanoUsd,6*USD);
+  assert.equal(s.remainingNanoUsd,4*USD);
   assert.equal(s.warningDelivery.state,'pending');
   assert.equal(warnings.length,1);
   assert.throws(()=>tiny.settle(id(2),{input:1,output:0}),/not_reserved/);
   const restarted=open({existing:true});
-  assert.equal(charge(restarted,3,'c',8192,256,forty),40*USD);
+  assert.equal(charge(restarted,3,'c',8192,256,four),4*USD);
   assert.equal(b.status().remainingNanoUsd,0);
   assert.throws(()=>tiny.reserve(id(4),jan),/budget_exhausted/);
   assert.equal(warnings.length,1);
@@ -78,7 +78,7 @@ test('over-threshold settlement and queue insertion are atomic, and logging fail
   assert.equal(ledger.status().settledNanoUsd,0);
   assert.equal(count,0);
   raw.exec('DROP TRIGGER refuse');
-  assert.equal(b.settle(id(1),{input:8100,output:0}),60.75*USD);
+  assert.equal(b.settle(id(1),{input:8100,output:0}),6.075*USD);
   assert.equal(count,1);
   assert.equal(ledger.status().pending,false);
   assert.equal(ledger.status().warningActive,true);
@@ -95,7 +95,7 @@ test('a late settlement belongs to the reservation month, and a new UTC month ha
   assert.equal(ledger.status(jan).warningActive,true);
   assert.equal(ledger.status().warningActive,false);
   assert.equal(ledger.status().warningDelivery,null);
-  assert.equal(ledger.status().remainingNanoUsd,100*USD);
+  assert.equal(ledger.status().remainingNanoUsd,10*USD);
   assert.equal(await ledger.flushWarning(()=>true),null);
   charge(ledger,2,'a',8000,0,price,feb);
   assert.deepEqual(warnings.map(x=>x.month),['2026-01','2026-02']);
@@ -122,7 +122,7 @@ test('persisted warnings fail over independently with stable IDs and no business
   const send=async (channel,e)=>{
     seen.push(channel);
     assert.equal(e.target,'openai_budget');
-    assert.equal(e.reason,'monthly_spend_60_usd');
+    assert.equal(e.reason,'monthly_spend_6_usd');
     return channel==='backup';
   };
   const other=c.open();
@@ -186,8 +186,8 @@ test('upgrading an existing high-spend month records one warning and the operato
   assert.equal(result.status,0);
   assert.match(result.stdout,/已达预警线/);
   assert.match(result.stdout,/尚无预警记录/);
-  assert.match(result.stdout,/\$60\.00/);
-  assert.match(result.stdout,/\$40\.00/);
+  assert.match(result.stdout,/\$6\.00/);
+  assert.match(result.stdout,/\$4\.00/);
   assert.doesNotMatch(result.stdout,/private|fixture/);
   assert.equal(open({existing:true}).status().warningDelivery.state,'pending');
   assert.match(run().stdout,/尚无渠道回执/);
@@ -214,6 +214,13 @@ test('the default platform warning is visible once without channels, a model key
     }
   `,dir],{encoding:'utf8',timeout:10000});
   assert.equal(child.status,0);
-  assert.match(child.stdout,/^OpenAI 2026-01 UTC .*60 美元.*100 美元。\n$/);
+  assert.match(child.stdout,/^OpenAI 2026-01 UTC .*6 美元.*10 美元。\n$/);
   assert.doesNotMatch(child.stdout,/private-scope|fixture/);
+});
+
+test('a one nanodollar overrun blocks dispatch before the month is exhausted',()=>{
+  const terms={dailyCalls:1,dailyLimit:10000000,max:7296000};
+  const state={todayCalls:0,todayNanoUsd:0,remainingNanoUsd:7296000};
+  assert.equal(withinBudget(state,terms),true);
+  assert.equal(withinBudget({...state,remainingNanoUsd:7295999},terms),false);
 });

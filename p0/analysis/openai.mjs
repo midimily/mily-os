@@ -9,7 +9,7 @@ function requestBody(model,projection) {
   const {findings}=projection;
   if(!findings.length||findings.length>32||!findings.every(f=>/^[a-f0-9]{24}$/.test(f.ref)&&
       ['backlog','failed_outcomes','unknown_outcomes'].includes(f.code))) throw Error('invalid_projection');
-  return JSON.stringify({model,store:false,tools:[],max_output_tokens:OUTPUT_LIMIT,
+  return JSON.stringify({model,service_tier:'default',store:false,tools:[],max_output_tokens:OUTPUT_LIMIT,
     instructions:'Rank the supplied operational findings for investigation. Prioritize confirmed failures, then uncertain results and backlog. Return one to three distinct supplied refs. Never infer health.',
     input:JSON.stringify(findings.map(({ref,code})=>({ref,code}))),
     text:{format:{type:'json_schema',name:'investigation_order',strict:true,
@@ -29,7 +29,8 @@ async function readResponse(res,model) {
   }
   const data=parseJson(Buffer.concat(chunks));
   const u=data?.usage;
-  if(data?.model!==model||!Number.isSafeInteger(u?.input_tokens)||u.input_tokens<=0||
+  if(data?.model!==model||(data.service_tier!==undefined&&data.service_tier!=='default')||
+    !Number.isSafeInteger(u?.input_tokens)||u.input_tokens<=0||
     !Number.isSafeInteger(u.output_tokens)||u.total_tokens!==u.input_tokens+u.output_tokens)
     throw Error('unverified_usage');
   const usage={input:u.input_tokens,output:u.output_tokens};

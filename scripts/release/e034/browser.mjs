@@ -16,11 +16,16 @@ import {browserRun} from '../e033f/browser.mjs';
 import {readJson,root} from '../../lib/foundation.mjs';
 
 process.umask(0o077);
-const folder=realpathSync(process.argv[2]),app=join(folder,'E037/app');
-execFileSync('bash',[join(folder,'field.sh'),'verify'],{stdio:'inherit'});
-const index=JSON.parse(readFileSync(join(folder,'release-index.json')));
-assert.equal(hash(join(app,'release.json')),index.application);
-verifyRelease(app);
+const lab=process.argv[2]==='--e039-loopback';
+const folder=lab?null:realpathSync(process.argv[2]);
+let index,app;
+if(!lab) {
+  app=join(folder,process.argv[3]==='--business-v1'?'E038/app':'E042/app');
+  execFileSync('bash',[join(folder,'field.sh'),'verify'],{stdio:'inherit'});
+  index=JSON.parse(readFileSync(join(folder,'release-index.json')));
+  assert.equal(hash(join(app,'release.json')),index.application);
+  verifyRelease(app);
+}
 const dir=mkdtempSync(join(realpathSync(tmpdir()),'mily-e034-'));
 const domain='mily.midimily.com',port=8447,origin='https://'+domain+':'+port;
 const site={origin,port,listenHost:'127.0.0.1',kernelPort:3011,node:realpathSync(process.execPath),workerd:realpathSync(process.execPath)};
@@ -76,7 +81,7 @@ function call(path,expected,{token,body,session,headers={}}={}) {
   });
 }
 
-try {
+async function run() {
   put('config.json',site);
   for(const name of ['alpha-key.txt','revocation-key.txt'])put(name,randomBytes(32).toString('hex'));
   execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-days','1',
@@ -94,14 +99,27 @@ try {
   const session=login(subject),other=login('other');
   receiver=new HostReceiver(join(dir,'receiver.sqlite'));
   const config=readJson('config/products/vite-ai.plan.json').candidate;
-  const v1=receiver.provision({id:'baseline',...scopes[1],ttlMs:config.host.ttlMs});
+  const installation=process.argv[3]==='--business-v1'?'vite-ai-production-a':'baseline';
+  const v1=receiver.provision({id:installation,...scopes[1],ttlMs:config.host.ttlMs});
   const {taskKey,serviceUnit,healthProfile}=config.application;
-  receiver.configureApplication('baseline',{taskKey,serviceUnit,healthProfile,...config.policy});
+  receiver.configureApplication(installation,{taskKey,serviceUnit,healthProfile,...config.policy});
   const observed_at=Date.now();
   receiver.accept(v1,{...wire('host'),observed_at});
   const application=wire('application');
   receiver.acceptApplication(v1,{...application,observed_at,
     values:{...application.values,task:null,taskError:'not_configured'}});
+  if(lab){
+    const {build,exercise}=await import('../e039/browser.mjs');
+    const context=await build(dir);
+    app=context.app;
+    return exercise({context,call,start,stop,session,other,origin,ca,wire,v1});
+  }
+
+  if(process.argv[3]==='--business-v1'){
+    const {exerciseBusiness}=await import('../e039/business.mjs');
+    await start();
+    return exerciseBusiness({dir,call,origin,ca,session,wire,v1,releaseId:index.releaseId});
+  }
   const checkRoute=async expected=>{
     const code=execFileSync('curl',['-q','--noproxy','*','--resolve',domain+':8447:127.0.0.1',
       '--cacert',join(dir,'tls-cert.pem'),'-sS','--max-time','10','-o','/dev/null','-w','%{http_code}',
@@ -110,6 +128,11 @@ try {
   };
   await start();
   await checkRoute('403');
+  const billing='/monitor/api/platform/ai-usage';
+  await call(billing,403);
+  await call(billing,401,{headers:{'sec-fetch-site':'same-origin','x-mily-request':'monitor'}});
+  await call(billing,404,{session:other});
+  assert.deepEqual(await call(billing,200,{session}),{state:'unavailable'});
   const prod='/monitor/api/businesses/vite-ai/production/diagnostics';
   const test='/monitor/api/businesses/vite-ai/test/diagnostics';
   assert.equal((await call(test,200,{session})).extension,null);
@@ -124,7 +147,7 @@ try {
   const issuance=join(dir,'issuance'),resources=join(dir,'resources');
   for(const path of [issuance,resources])mkdirSync(path);
   const input=execFileSync(process.execPath,[join(folder,'issue.mjs'),join(root,'.local/e034-owner'),issuance,index.operatorKey]);
-  execFileSync(process.execPath,[join(folder,'E037/control.mjs'),'authorize-test',resources],{input});
+  execFileSync(process.execPath,[join(folder,'E042/control.mjs'),'authorize-test',resources],{input});
   registry=new PlatformRegistry(join(resources,'platform.sqlite'));
   const token=readFileSync(join(issuance,'collector-token'),'utf8');
   await start();
@@ -146,10 +169,44 @@ try {
   assert.equal(diag.lastRejection.status,400);
   assert.equal(diag.utcPoints.used,2);
   assert.ok(diag.series.every(c=>c.receivedAt&&!Object.hasOwn(c,'value')));
-  const browser=await browserRun({ca,origin,session,other,output:join(root,'.local/e037'),release:index,
+  const hostRoute='/monitor/api/businesses/vite-ai/production/trends/';
+  const testRoute='/monitor/api/businesses/vite-ai/test/trends/';
+  await call(hostRoute+'1h',403);
+  await call(hostRoute+'1h',401,{headers:{'sec-fetch-site':'same-origin','x-mily-request':'monitor'}});
+  await call(hostRoute+'2h',404,{session});
+  await call('/monitor/api/businesses/other/test/trends/1h',404,{session});
+  const stamp=Date.now();
+  for(let i=0;i<58;i++) {
+    if(i>=21&&i<=23)continue;
+    const item=wire('host');
+    item.sequence=2+i;
+    item.observed_at=stamp-(57-i)*60000;
+    item.values.cpu=(i===37?.88:.22+.12*Math.sin(i/3)+.07*Math.sin(i/1.1));
+    item.values.memory=.42+i/700;
+    item.values.disk=.74+i/1100;
+    assert.equal((await call('/collector/v1/host',200,{token:v1,body:item})).status,'stored');
+    if(!i)assert.equal((await call('/collector/v1/host',200,{token:v1,body:item})).status,'duplicate');
+  }
+  await stop();
+  await start();
+  for(const window of ['1h','24h','7d']) {
+    const view=await call(hostRoute+window,200,{session});
+    assert.equal(view.groups.length,3);
+    assert.equal(view.groups[0].series[0].points.reduce((n,p)=>n+(p?.count??0),0),55);
+    assert.equal((await call(testRoute+window,200,{session:other})).groups.length,0);
+    const allowed=await call(testRoute+window,200,{session});
+    const ratio=allowed.groups.flatMap(g=>g.series).find(s=>s.id==='ratio');
+    assert.deepEqual(ratio.points.filter(Boolean).map(p=>p.value),[.85]);
+  }
+  const browser=await browserRun({ca,origin,session,other,output:join(root,'.local/e042'),release:index,
     expire:()=>registry.revoke('vite-ai-test-e034','reader')});
   assert.equal((await call(test,200,{session})).extension,null);
-  console.log(JSON.stringify({release:index.releaseId,browser}));
+  assert.equal((await call(testRoute+'1h',200,{session})).groups.length,0);
+  console.log(JSON.stringify({release:index.releaseId,browser,trends:true}));
+}
+
+try {
+  await run();
 } finally {
   try {await stop();}
   finally {

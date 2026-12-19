@@ -170,3 +170,86 @@ code { font-size:12px; overflow-wrap:anywhere }
   .diag-plan { padding:12px }
   .diag-plan .diag-times dd { font-size:16px }
 }
+
+.trend-toolbar,.trend-periods,.trend-meta,.trend-axis,.trend-stats { display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px }
+.trend-toolbar,.trend-meta,.trend-axis { justify-content:space-between }
+.trend-toolbar { margin-bottom:14px }
+.trend-toolbar select { max-width:100% }
+.trend-periods { background:#e5edef; border-radius:10px; gap:2px; padding:4px }
+.trend-periods button { border:0; background:none; color:var(--muted); font-size:14px; font-weight:600; padding:6px 16px }
+.trend-periods [aria-pressed=true] { background:white; color:var(--teal); box-shadow:0 1px 3px #14303c1f }
+.trend-note,.trend-stats,.trend-axis { color:var(--muted); font-size:13px }
+.trend-grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr)); margin:16px 0 }
+.trend-meta { gap:8px }
+.trend-recent { text-align:right }
+.trend-recent strong { font-size:22px; line-height:1.3; display:block }
+.trend-failure { color:var(--danger); font-weight:600 }
+.trend-stats { margin:14px 0 6px }
+.trend-plot { cursor:crosshair; touch-action:pan-y }
+.trend-plot svg { width:100%; height:120px; display:block }
+.trend-point { background:#f2f7f7; border-radius:7px; padding:8px 10px; font-size:13px; margin-top:14px }
+.trend-blank { margin-top:20px; color:var(--muted); font-size:14px }
+@media(max-width:540px) {
+  .trend-periods { width:100% }
+  .trend-periods button { flex:1; padding-inline:6px }
+  .trend-recent strong { font-size:17px }
+  .trend-meta h2 { font-size:16px }
+  .trend-meta .caption { font-size:11px }
+  .trend-card { padding:16px }
+}
+
+#business-metrics { margin-bottom:22px }
+.business-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); gap:12px; margin:10px 0 }
+.business-grid article { padding:16px 18px }
+.business-grid h3 { margin:0; font-size:15px; font-weight:600 }
+.business-grid .line { justify-content:space-between; gap:6px }
+.business-grid .quality { font-size:12px; padding:2px 6px }
+.business-reading { font-size:24px; margin-top:12px; font-weight:650 }
+.business-grid .caption,.business-time { font-size:13px }
+.business-time { margin-top:auto; padding-top:12px; color:var(--muted) }
+.business-more { margin-left:auto; padding:5px 10px; font-size:14px; color:var(--teal) }
+
+/* Platform billing, deliberately separate from product health and test data. */
+#usage-panel { display:grid; gap:16px; grid-template-columns:minmax(0,1fr) }
+.usage-heading,.usage-budget,.usage-toggle { display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px }
+.usage-heading h2 { font-size:21px }
+.usage-toggle { margin-left:auto; gap:0 }
+.usage-toggle button { padding:6px 18px; font-size:14px; border-radius:8px 0 0 8px }
+.usage-toggle button+button { border-radius:0 8px 8px 0; margin-left:-1px }
+.usage-toggle button[aria-pressed=true] { background:var(--teal); color:white; border-color:var(--teal) }
+.usage-stats { display:grid; grid-template-columns:1.1fr 1.1fr .85fr 1fr; gap:20px }
+.usage-metric { display:grid; gap:6px; align-content:start }
+.usage-metric strong { font-size:clamp(21px,2.2vw,28px); line-height:1.35; letter-spacing:-.02em }
+.usage-metric:first-child strong { color:var(--teal) }
+.usage-budget { border-top:1px solid var(--line); padding-top:18px; margin-top:22px; color:var(--muted); font-size:14px }
+.usage-budget span:first-child { color:var(--ink); margin-right:auto; font-weight:600 }
+.usage-summary progress { display:block; width:100%; height:8px; margin:12px 0 4px; border:0; border-radius:8px; overflow:hidden; background:#e7eff0; accent-color:var(--teal) }
+.usage-summary progress::-webkit-progress-bar { background:#e7eff0 }
+.usage-summary progress::-webkit-progress-value { background:var(--teal) }
+.usage-summary .usage-alert { color:#8e5000; font-weight:600 }
+.usage-summary p { margin-top:14px }
+.usage-list table { width:100%; border-collapse:collapse; font-size:14px }
+.usage-list th,.usage-list td { text-align:right; padding:12px 0; border-bottom:1px solid var(--line) }
+.usage-list th:first-child { text-align:left; max-width:260px }
+.usage-list thead th { color:var(--muted); font-weight:500 }
+.usage-list h2 { margin-bottom:8px }
+.usage-list tbody tr:last-child > * { border:none; padding-bottom:0 }
+@media(max-width:1060px) { .usage-stats { grid-template-columns:1fr 1fr } }
+@media(max-width:780px) {
+ .usage-list table,.usage-list tbody,.usage-list tr,.usage-list th { display:block }
+ .usage-list thead { display:none }
+ .usage-list td { display:flex; justify-content:space-between; padding:4px 0; border:0 }
+ .usage-list td::before { content:attr(data-label); color:var(--muted) }
+ .usage-list tr+tr { border-top:1px solid var(--line); margin-top:10px }
+ .usage-list tbody tr th:first-child { padding:10px 0; border:none; max-width:none }
+ .usage-heading .usage-toggle { margin:0 }
+}
+@media(max-width:560px) {
+ .usage-stats { gap:18px 10px }
+ .usage-metric strong { font-size:18px }
+ .usage-metric .muted { font-size:12px }
+ .usage-heading h2 { flex-basis:100% }
+ .usage-heading .usage-toggle { margin-left:auto }
+ .usage-toggle button { padding:5px 11px }
+ .usage-budget span:first-child { flex-basis:100% }
+}

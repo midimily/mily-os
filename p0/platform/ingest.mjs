@@ -104,7 +104,7 @@ export class MetricStore {
     }
   }
 
-  accept(binding,batch,now) {
+  accept(binding,batch,now,updated) {
     if (!clock(now)) throw Error('invalid_clock');
     checkBinding(binding);
     validateBatch(binding.manifest,binding.planRevision,batch);
@@ -129,7 +129,7 @@ export class MetricStore {
       const definitions=new Map(binding.manifest.definitions.map(d=>[d.id,d]));
       for (const event of batch.events) {
         const ttl=lifetime(binding,definitions.get(event.definition_id));
-        this.#update(scope,receipt,event,ttl,now);
+        if(this.#update(scope,receipt,event,ttl,now))updated?.push(event);
       }
       db.prepare('INSERT INTO e033_receipts VALUES(?,?,?,?,?)').run(...stream,sequence,digest);
       // Retain the head (the durable high-water mark) even after older receipts roll off.
@@ -167,6 +167,7 @@ export class MetricStore {
     this.#db.prepare(`INSERT OR REPLACE INTO e033_latest
       (scope,plan,series,definition,watermark,received,ttl,skew,evidence,sample) VALUES(?,?,?,?,?,?,?,?,?,?)`)
       .run(scope,plan,series,event.definition_id,watermark,now,ttl,Number(skew),evidence,sample);
+    return !skew;
   }
 
   carry(previous,next) {

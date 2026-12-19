@@ -83,7 +83,7 @@ function streamCard(s) {
   card.append(details);
   return card;
 }
-function extensionCard(x) {
+function extensionCard(x,environment) {
   const card=node('article','card diag-wide');
   card.append(heading('扩展指标 · v2',x?'独立统计':'暂无可见计划'));
   if(!x) {
@@ -95,7 +95,7 @@ function extensionCard(x) {
     if(x.plan) {
       const p=x.plan,plan=node('section','diag-plan');
       const title=node('div','line');
-      title.append(node('strong',null,'生效清单 '+p.revision),node('span','count','test'));
+      title.append(node('strong',null,'生效清单 '+p.revision),node('span','count',environment));
       const stats=node('dl','diag-times');
       stats.append(row('获准序列',p.series+' / '+p.seriesLimit),row('计划点数 / 日',p.dailyPoints.toLocaleString('zh-CN')),
         row('计划余量 / 日',(q.limit-p.dailyPoints).toLocaleString('zh-CN')));
@@ -124,6 +124,57 @@ function extensionCard(x) {
   }
   return card;
 }
+const advice={
+  pulse:['平台自检缺少按期提交的证据','核对平台自检时间与存储压力。先排查观测中断，再判断业务是否异常。'],
+  source:['采集来源不可用','核对当前环境的安装登记、授权与适配状态。'],
+  service_failure:['主服务检查失败','先核对失败项的时间与证据，再对照主服务进程和探测结果。'],
+  host_failure:['主机资源检查失败','对照历史趋势和对应阈值，确认资源压力是否持续。'],
+  task_failure:['关键任务检查失败','按任务心跳、最近成功和积压情况核对执行进度。'],
+  clock:['观测时间异常','核对采集机和平台的时钟。时间异常的记录不能证明当前状态。'],
+  expired:['观测已过期','对照观测和入库时间，检查采集调度与队列。补传旧记录不会延长有效期。'],
+  absent:['缺少上报记录','核对采集端双路回执、当前安装身份和最近入库时间。'],
+  unknown:['采集结果未知','展开证据查看缺失原因，确认采集权限与来源可用性。'],
+  task_off:['关键任务摘要尚未接入','先由项目侧核对摘要的生成成本和时效。没有摘要时，无法判断任务是否成功。'],
+  probe_off:['主服务探测未启用','核对本地探测的成本与启用条件。进程运行和存活探测都不能代替就绪检查。'],
+  quota:['扩展指标日配额已用尽','核对采集周期、重试和补传数量。日配额在 UTC 零点更新。'],
+  extension:['扩展指标缺少完整观测','核对对应序列的计划版本、首报期限、样本数和有效期。']
+};
+function displayInsights(root,data){
+  const {mode,findings}=data.diagnosis;
+  if(mode!=='local')throw Error('unknown_mode');
+  const title=node('section','card diag-wide');
+  title.append(heading('智能诊断中心','本地规则'),
+    node('p','explanation',data.scope.businessId+' / '+data.scope.environment+' · 基线 '+data.coverage.fresh+
+      ' / 12 有效 · '+findings.length+' 条建议'),
+    node('p','caption','按检查失败、证据缺失和待接入项目排序。未调用 OpenAI，未执行任何变更。'));
+  const open=new Set([...root.querySelectorAll('details[open]')].map(d=>d.dataset.key));
+  const cards=findings.map(({priority,code,refs})=>{
+    const [subject,action]=advice[code],card=node('article','card diag-wide insight');
+    const proofs=refs.map(ref=>code==='extension'?data.extension.series[ref]:
+      data.streams.flatMap(s=>s.checks).find(c=>c.checkId===ref));
+    const labelsForRefs=refs.map((ref,i)=>code==='extension'?proofs[i].name:
+      ({host:'主机资源',application:'主服务与任务'}[ref]??names[ref]));
+    card.append(heading(subject,['','优先核查','核对证据','补充接入'][priority],priority===1?'fail':'unknown'));
+    if(refs.length)card.append(node('p','caption',labelsForRefs.join(' · ')));
+    card.append(node('p','explanation',action));
+    if(proofs.some(Boolean)){
+      const details=node('details');
+      details.dataset.key=code+'-'+refs.join('-');
+      details.open=open.has(details.dataset.key);
+      details.append(node('summary',null,'查看判断依据'));
+      proofs.forEach((c,i)=>{
+        details.append(node('p','caption',labelsForRefs[i]+' · '+(labels[c.state??diagnosis(c)]??'未知')),proof(c));
+      });
+      card.append(details);
+    }else if(code==='pulse')card.append(node('p','caption','最近自检提交 '+time(data.platform.pulse.committedAt)));
+    else if(code==='quota')card.append(node('p','caption','已用 '+data.extension.utcPoints.used+' 点'));
+    else card.append(node('p','caption',labels[data.streams.find(s=>s.kind===refs[0]).state]??'状态未知'));
+    return card;
+  });
+  if(!cards.length)title.append(node('p','explanation','当前可见证据未触发诊断规则。未覆盖的业务结果仍然未知。'));
+  root.replaceChildren(title,...cards,node('p','fineprint','评估于 '+time(data.evaluatedAt)+' · 每 60 秒更新 · 仅分析当前授权范围内的证据。'));
+}
+
 function display(root,data) {
   const open=new Set([...root.querySelectorAll('details[open]')].map(el=>el.dataset.key));
   const {health,coverage,streams,platform:{pulse,archive}}=data;
@@ -138,7 +189,7 @@ function display(root,data) {
     node('p','explanation','独立 SQLite 自检最近提交 '+time(pulse.committedAt)+' · 本业务滚动归档 '+
       (archive?archive.files+' 份':'未采集')),
     node('p','caption','每 30 秒提交，90 秒过期。仅反映 Web 进程内的检查，归档文件数无法证明可恢复。'));
-  root.replaceChildren(head,...streams.map(streamCard),extensionCard(data.extension),system,
+  root.replaceChildren(head,...streams.map(streamCard),extensionCard(data.extension,data.scope.environment),system,
     node('p','fineprint','评估于 '+time(data.evaluatedAt)+' · 浏览器本地时间 · 每 60 秒更新。仅列本次启动后已验明身份的拒绝记录。采集端原因未知。'));
   for(const detail of root.querySelectorAll('details'))detail.open=open.has(detail.dataset.key);
 }
@@ -165,7 +216,7 @@ export function deadlines(data,b) {
   if(limits.some(t=>!Number.isSafeInteger(t)||t<=now))throw Error('expired');
   return Math.min(...limits)-now;
 }
-export function watchDiagnostics(root,b,request,denied) {
+export function watchDiagnostics(root,b,request,denied,insights=false) {
   let stopped=false,poll,expiry;
   const controller=new AbortController();
   root.textContent='正在读取接入记录…';
@@ -178,7 +229,7 @@ export function watchDiagnostics(root,b,request,denied) {
       const left=deadlines(data,b)-Math.ceil(Math.max(performance.now()-start,Date.now()-wall));
       if(left<=0)throw Error('expired');
       clearTimeout(expiry);
-      display(root,data);
+      (insights?displayInsights:display)(root,data);
       expiry=setTimeout(()=>{if(!stopped)root.textContent='证据或授权已到期，正在重新核对…';},Math.min(left,2147483647));
       delay=Math.min(delay,Math.max(1000,left));
     } catch(error) {

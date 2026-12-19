@@ -11,6 +11,15 @@ HOST = 'mily.midimily.com:8447'
 ORIGIN = 'https://'+HOST
 # Pinned public artifacts, independent of the installed index.
 VERSIONS = {
+    'E042': ('e042-90577ec204895ece92b71553', 'alpha-e042-f2f5b90f63d2ab117ce5cb19',
+             '54fa8014575d562ad1462e3a2b8919309c9fb78ce15b9cfebd79195c3fdc8c35',
+             '96d5130390af7e2d6632ddff75a027df73772f2cb8b61d536efef977a6c1687f'),
+    'E041': ('e041-d28893078c0d57e2c3b3dc33', 'alpha-e041-c5a0cb1ab9771508feb9cc26',
+             '41077f0dbc607f2204abf95d0ba917c8c1f92c7876013ce2b5341e23350dc528',
+             '57eafd19dd09357b56bcc30a56d00b06163bb363452b3436b52395f6fdc4e19d'),
+    'E038': ('e038-d7ab1f6d10314276799f3974', 'alpha-e038-bb8bf6cf65857fe57dff9e73',
+             'a19c0c13e153b5631b2cd2c0f08581dab401cbdf15324ddbf0581c449bae87c7',
+             '77c9ec658ea891b2f08f76edf12d41f6e3c19851f363131e813141793bdeef28'),
     'E037': ('e037-09abad1b0313dddacd1786fa', 'alpha-e037-9b4a0e6e35c9c8320705f1fd',
              'ec0f4ab1fa9eb8b8bebca40a04ece6633a50004c5c80939b7e1794b2744f3f7f',
              '655cfda91534f1071bd6d23b6e06d11eae5451476cebe577f51eae0bbe0b474c'),
