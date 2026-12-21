@@ -8,7 +8,7 @@ import stat
 import subprocess
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
@@ -323,6 +323,31 @@ def display_a(peer,entry,decision):
     review_windows.show_pool(decision["pool"])
 
 
+def arrival_notes(report):
+    """Only B's committed arrivals can date the end of a rolling-window gap."""
+    arrivals=report["operating"].get("arrivalGaps",{})
+    if arrivals.get("resolution")!="committed_arrivals":
+        return []
+    lines=[]
+    ends=[]
+    def stamp(ms):
+        return datetime.fromtimestamp(ms/1000,timezone(timedelta(hours=8))).strftime("%m-%d %H:%M:%S")
+    for kind,title in (("host","主机"),("application","应用")):
+        event=arrivals[kind]
+        if event is None:
+            continue
+        end,span=integer(event["endMs"]),integer(event["durationMs"])
+        require(TTL<=span<end<=report["observedAt"])
+        ends.append(end)
+        lines.append(f"B {title}最近一次达到 180 秒的入库间隔 {span/1000:.3f} 秒，"
+                     f"结束于 {stamp(end)}.{end%1000:03d} UTC+8。")
+    if ends:
+        # The worker includes endMs == cutoff. Show the first strictly later second.
+        after=(max(ends)//1000+1)*1000+observe.DAY
+        lines.append(f"若无新超时，本轮已知间隔到 {stamp(after)} UTC+8 均已移出全天窗口。仍须核对采样、进程及归档。")
+    return lines
+
+
 def display(report,blocked,decision):
     if report:
         op=report["operating"]
@@ -336,6 +361,13 @@ def display(report,blocked,decision):
         if op.get("minimumFurtherMinutes"):
             print("满 24 小时至少还需",op["minimumFurtherMinutes"],"分钟，届时仍需核实采样与轮换。")
         print("B 观察缺口",", ".join(report["gaps"]) or "无")
+        for line in arrival_notes(report):
+            print(line)
+        rotations=report["rotations"]
+        if rotations.get("archiveFiles") and len(rotations["currentRun"])<2:
+            print("B 归档文件共",rotations["archiveFiles"],"份，本轮双路轮换日志不齐。文件数量不能证明逐路成功。")
+            if report.get("release")==observe.DIAGNOSIS_RELEASE:
+                print("可单独只读核对 B 归档及日志范围 · pnpm --silent platform:e044:archives")
         for k,title in [("host","主机"),("application","应用")]:
             stream=report["streams"][k]
             rotation=report["rotations"]["currentRun"].get(k)

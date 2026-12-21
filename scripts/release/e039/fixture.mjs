@@ -22,8 +22,8 @@ export function issuer(){
   };
 }
 
-export async function pair(dir,testManifest) {
-  const owner=issuer(),production=owner.issue(),destination=join(dir,'resources-production');
+export async function pair(dir,testManifest,lifetime) {
+  const owner=issuer(),production=owner.issue({lifetime}),destination=join(dir,'resources-production');
   const test=installTest(dir);
   if(testManifest){
     const db=new PlatformRegistry(join(dir,'resources/platform.sqlite'));

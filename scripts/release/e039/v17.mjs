@@ -51,8 +51,14 @@ export function prepareSender(dir,packaged=false) {
 }
 
 export async function relay(cwd,config,respond,day=false) {
-  const proc=spawn('python3',['-I','-B',join(root,'scripts/release/e039/v17.py'),...(day?['--day']:[])],{
-    cwd,stdio:['pipe','pipe','inherit'],env:{PATH:process.env.PATH,LANG:'C.UTF-8'},timeout:day?120000:15000});
+  return offlineRelay(cwd,config,respond,day?'v17-day':'v17');
+}
+
+export async function offlineRelay(cwd,config,respond,mode) {
+  assert(['v17','v17-day','v18'].includes(mode));
+  const script=mode==='v18'?'e045/sender.py':'e039/v17.py';
+  const proc=spawn('python3',['-I','-B',join(root,'scripts/release',script),...(mode==='v17-day'?['--day']:[])],{
+    cwd,stdio:['pipe','pipe','inherit'],env:{PATH:process.env.PATH,LANG:'C.UTF-8'},timeout:mode==='v17'?15000:120000});
   const lines=createInterface({input:proc.stdout});
   const done=once(proc,'close');
   const reply=data=>proc.stdin.write(JSON.stringify(data)+'\n');

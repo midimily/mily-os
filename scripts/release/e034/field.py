@@ -13,17 +13,24 @@ import subprocess as sp
 import sys
 
 HERE=Path(__file__).resolve().parent
-ARCHIVE='mily-os-platform_0.1.0-alpha.1-test.e042_debian12_amd64.tar.gz'
+DUAL=False  # fixed by signed build
+COMBINED=False  # fixed by signed build
+WINDOW_ONLY=False  # fixed by the separate Mac window kit
+EDITION='E047' if COMBINED else 'E045' if DUAL else 'E042'
+TAG=EDITION.lower()
+ARCHIVE='mily-os-platform_0.1.0-alpha.1-test.'+TAG+'_debian12_amd64.tar.gz'
 PIN='37b38a64f4b6767cfc8730b487ee3963b07b2a8c2effc0dda7cab27834910160'
 OPENSSL='/opt/homebrew/opt/openssl@3/bin/openssl'
 if not Path(OPENSSL).is_file():
     OPENSSL=shutil.which('openssl')
 ACTIONS=('verify','limit','usage-status','upload','preview','apply','status','rollback','recover','publish','trends','backup','cold-seal','cold-check','restore-check','authorize-test','rotate-test','disable-test','review-test','approve-test')
+PILOT=('authorize-production','rotate-production','revoke-production') if DUAL else ()
+ACTIONS+=PILOT
 
 
 def require(ok):
     if not ok:
-        raise ValueError('Invalid E042 input or signature')
+        raise ValueError('Invalid '+EDITION+' input or signature')
 
 
 def verified():
@@ -34,12 +41,21 @@ def verified():
         sp.run([OPENSSL,'pkeyutl','-verify','-pubin','-inkey',key,'-rawin','-in',HERE/name,
                 '-sigfile',HERE/(name+'.sig')],check=True,stdout=sp.DEVNULL)
     info=json.loads((HERE/'release-index.json').read_bytes())
-    require(info['archive']==ARCHIVE and info['role']=='platform' and info['version']=='0.1.0-alpha.1-test.e042'
-            and info['from']=='e038-d7ab1f6d10314276799f3974'
+    if WINDOW_ONLY:
+        require(DUAL and info.get('firstWindowMinutes')==30 and
+                info['releaseId']=='e045-df40dd6ab274bb70ce35dc7b' and
+                info['sha256']=='6cd00e2c43c228fefa5ebc974c87f2072420a07ef5d18ec7751aa82dbea51cc7' and
+                hashlib.sha256((HERE/'E045_FIRST_WINDOW.md').read_bytes()).hexdigest()==info['windowGuideSha256'])
+    if DUAL:
+        require(info['productionOperatorKey']=='172c2adc4cbbf732bb8661c06f9ea0e9331dd581bf436ee4e570e1cf82f05d77'
+                and info['productionOperatorKey']!=info['operatorKey'] and info['productionDefault']=='off'
+                and info['productionManifest']=='38559f7201f59fcd869ada8ca2f63d9fea5458dd483d36f7b3c178cffebcd66e')
+    require(info['archive']==ARCHIVE and info['role']=='platform' and info['version']=='0.1.0-alpha.1-test.'+TAG
+            and info['from']==('e045-df40dd6ab274bb70ce35dc7b' if COMBINED else 'e042-90577ec204895ece92b71553' if DUAL else 'e038-d7ab1f6d10314276799f3974')
             and info['baseInventory']=='d82e8271148524a2d5c4ca9f63534b80bcd832a4f750e9e7807ea22b1bc4dc09'
             and re.fullmatch('[0-9a-f]{64}',info['operatorKey']) and info['productionReady'] is False
-            and re.fullmatch('e042-[a-f0-9]{24}',info['releaseId']) and re.fullmatch('[a-f0-9]{64}',info['inventory'])
-            and set(info['operator'])=={'field.sh','field.py','hosts.json','issue.mjs','limit.py','patch.json'})
+            and re.fullmatch(TAG+'-[a-f0-9]{24}',info['releaseId']) and re.fullmatch('[a-f0-9]{64}',info['inventory'])
+            and set(info['operator'])=={'field.sh','field.py','hosts.json','issue.mjs','limit.py','patch.json'}|({'owner.mjs'} if DUAL else set())|({'window.mjs'} if COMBINED else set()))
     for name,h in {ARCHIVE:info['sha256'],**info['operator']}.items():
         require(hashlib.sha256((HERE/name).read_bytes()).hexdigest()==h)
     hosts=json.loads((HERE/'hosts.json').read_bytes())
@@ -72,7 +88,7 @@ dest=/opt/mily-os/{info['releaseId']}
         key=base64.b64encode((HERE/'test-signing-public.pem').read_bytes()).decode()
         sig=base64.b64encode((HERE/(ARCHIVE+'.sig')).read_bytes()).decode()
         code+=f"""(
-tmp=$(mktemp -d /opt/mily-os/.e042.XXXXXXXX)
+tmp=$(mktemp -d /opt/mily-os/.{TAG}.XXXXXXXX)
 trap 'rm -rf -- "$tmp"' EXIT
 cd "$tmp"
 cat > input.tar.gz
@@ -84,7 +100,7 @@ openssl pkeyutl -verify -pubin -inkey pub -rawin -in input.tar.gz -sigfile sig >
 if [[ ! -e "$dest" && ! -L "$dest" ]]; then
   umask 022
   tar --no-same-owner -xzf input.tar.gz
-  mv -T -n E042 "$dest"
+  mv -T -n {EDITION} "$dest"
   umask 077
 fi
 )
@@ -99,7 +115,10 @@ openssl pkeyutl -verify -pubin -inkey test-signing-public.pem -rawin -in SHA256S
 """
     if action in ('rollback','recover'):
         # Allow recovery even if a candidate application asset has been lost.
-        code+="""for f in upgrade.py core.py index.json mily-ai-usage.timer mily-ai-usage.service; do
+        files='upgrade.py core.py index.json mily-ai-usage.timer mily-ai-usage.service'
+        if DUAL:
+            files+=' worker.py instance.py pilot.mjs'
+        code+='for f in '+files+"""; do
   awk -v name="$f" '$2==name' SHA256SUMS | sha256sum --strict -c - >/dev/null
 done
 """
@@ -109,7 +128,7 @@ sha256sum --strict -c SHA256SUMS >/dev/null
 test "$(find . -type f | wc -l)" -eq $(($(wc -l < SHA256SUMS)+2))
 """
     if action=='upload':
-        return code+'echo "Verified E042 at $dest"\n'
+        return code+'echo "Verified '+EDITION+' at $dest"\n'
     if action=='publish':
         return code+'''/usr/bin/python3 -I -B ./upgrade.py apply
 /usr/bin/python3 -I -B ./upgrade.py status
@@ -147,14 +166,62 @@ def probe(info, receipt):
         conn.close()
 
 
+def pilot_id():
+    import getpass
+    require(sys.stdin.isatty())
+    receipt=getpass.getpass('本机生产回执编号（不回显） > ')
+    require(re.fullmatch('[a-f0-9]{32}',receipt))
+    return receipt
+
+
+def probe_production():
+    receipt=pilot_id()
+    folder=HERE.parents[1]/'.local/e045-owner'/receipt
+    file=folder/'collector-token'
+    for p in (folder.parent,folder,file):
+        s=p.lstat()
+        require(p.resolve(strict=True)==p and s.st_uid==os.getuid() and not s.st_mode&0o077 and
+                (p.is_dir() if p!=file else p.is_file() and s.st_nlink==1 and s.st_size==64))
+    token=file.read_text()
+    require(re.fullmatch('[0-9a-f]{64}',token))
+    conn=http.client.HTTPSConnection('mily.midimily.com',8447,timeout=12)
+    try:
+        conn.request('GET','/v2/plans/active',headers={'Authorization':'Bearer '+token})
+        response=conn.getresponse()
+        if response.status in (401,403):
+            print(json.dumps(dict(authenticatedPlan=False,status=response.status,reported=False)))
+            sys.exit(2)
+        require(response.status==200)
+        result=sp.check_output(['node',HERE/'owner.mjs','confirm',receipt],input=response.read(4097),timeout=20)
+        print(result.decode())
+    finally:
+        conn.close()
+
+
 def main(args):
     os.umask(0o077)
+    window=WINDOW_ONLY
+    if COMBINED:
+        require(not WINDOW_ONLY and args[:1]!=['authorize-production'])
+        if args==['window-30']:
+            require(HERE.name=='e047-platform' and sys.stdin.isatty() and sys.stdout.isatty())
+            args=['authorize-production']
+            window=True
+    if WINDOW_ONLY:
+        require(len(args)==1 and args[0] in ('verify','status','probe-production','revoke-production','window-30'))
+        if args==['window-30']:
+            require(HERE.name=='e045-window' and sys.stdin.isatty() and sys.stdout.isatty())
+            args=['authorize-production']
+    if DUAL and args==['probe-production']:
+        verified()
+        return probe_production()
     if not args or args[0] not in (*ACTIONS,'probe-test') or len(args)!={'approve-test':3,'review-test':2,'restore-check':2,'cold-seal':2,'cold-check':3,'probe-test':2}.get(args[0],1):
-        sys.exit('Use bash field.sh '+' | '.join(ACTIONS)+' | probe-test RECEIPT | review-test DRAFT | approve-test DRAFT REVIEW_ID')
+        names=['window-30' if COMBINED and n=='authorize-production' else n for n in ACTIONS]
+        sys.exit('Use bash field.sh '+' | '.join(names)+' | probe-test RECEIPT | review-test DRAFT | approve-test DRAFT REVIEW_ID')
     action=args[0]
     info,host=verified()
     if action=='verify':
-        print('Verified E042 offline',info['releaseId'],info['sha256'])
+        print('Verified',EDITION+'-C 30 min hold' if WINDOW_ONLY else EDITION,'offline',info['releaseId'],info['sha256'])
         return
     if action=='probe-test':
         return probe(info,args[1])
@@ -175,20 +242,46 @@ def main(args):
         payload=sp.check_output(['node',HERE/'issue.mjs',home,dest,info['operatorKey'],*decision],timeout=20)
         require(0<len(payload)<=(135168 if action=='approve-test' else 4096))
         print('Private Mac receipt (pending until probe-test succeeds):',receipt,flush=True)
+    elif action in PILOT:
+        require(sys.stdin.isatty() and sys.stdout.isatty() and HERE.parent.name=='artifacts')
+        if action=='revoke-production':
+            require(input('仅撤销公众号生产读写身份，输入 REVOKE-E039 > ')=='REVOKE-E039')
+        else:
+            if window:
+                print('仅限双方书面批准的公众号首批。签发起 30 分钟，mily-os 短暂停写。到期不会停 vite-ai 定时器。')
+                print('须已核对 mily-os 收数、容量、恢复、test 和 vite-ai 的只读来源、自然负载、压力退让及停用人。')
+                require(input('已有双方专项批准且已核对现场，输入 WINDOW-30 vite-ai/production > ')==
+                        'WINDOW-30 vite-ai/production')
+            else:
+                print('仅限双方已批准且准入证据已核实的 E039 公众号单项，签发有效期 30 天，mily-os 将短暂停写。')
+                require(input('确认双方已批准，输入 '+action+' vite-ai/production > ')==action+' vite-ai/production')
+            receipt=secrets.token_hex(16)
+            old=[pilot_id()] if action=='rotate-production' else []
+            signer='window.mjs' if COMBINED and window else 'owner.mjs'
+            payload=sp.check_output(['node',HERE/signer,action,receipt,*old],timeout=20)
+            require(0<len(payload)<=4096)
+            if window:
+                approval=json.loads(payload)['approval']
+                require(approval['expiresAt']-approval['issuedAt']==1800000)
+                from datetime import datetime, timezone
+                print('试运行授权到期 UTC',datetime.fromtimestamp(approval['expiresAt']/1000,timezone.utc).isoformat())
+            print('仅本机保管待核对编号，probe-production 成功前勿交接',receipt,flush=True)
     elif action in ('upload','publish'):
         payload=(HERE/ARCHIVE).read_bytes()
     code=remote(action,info,' '.join(args[1:]) if action in ('restore-check','cold-seal','cold-check') else None)
-    print('E042 B',host,action,flush=True)
+    print(EDITION,'mily-os',host,'window-30' if window and action=='authorize-production' else action,flush=True)
     cmd=['ssh','-T','-o','StrictHostKeyChecking=yes','-o','ClearAllForwardings=yes',
          '-o','ConnectTimeout=12','-o','ServerAliveInterval=15','root@'+host,
          '/bin/bash -c '+shlex.quote(code)]
     sp.run(cmd,input=payload,check=True)
     if action in ('authorize-test','rotate-test','approve-test'):
         print('Confirm the test plan with bash field.sh probe-test '+receipt,flush=True)
+    if action in PILOT:
+        print('请用 bash field.sh probe-production 单独复核。撤权后旧身份应被拒。')
 
 
 if __name__=='__main__':
     try:
         main(sys.argv[1:])
     except Exception as exc:
-        sys.exit('E042 stopped. Check status before retrying. '+type(exc).__name__)
+        sys.exit(EDITION+' stopped. Check status before retrying. '+type(exc).__name__)

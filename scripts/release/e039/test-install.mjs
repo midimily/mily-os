@@ -37,10 +37,10 @@ export function installTest(dir) {
   const installed=stage(store,permit(first.bytes,pem),pem,initial,'authorize-test');
   assert.equal(installed.test,'approved');
 
-  function change(active,manifest,renew=false){
+  function change(active,manifest,renew=false,peerDraft=null){
     const prior=renew?createProposal('test',baseline,manifest):initial;
     assert.equal(matchReceipt(prior,active).state,'active');
-    const draft=prepare(active.plan_revision,renew?null:baseline,manifest);
+    const draft=peerDraft??prepare(active.plan_revision,renew?null:baseline,manifest);
     assert.equal(draft.proposal.manifest_sha256,reviewedTestManifest);
     const review=processPlan(store,pem,draft,'review-test');
     assert.equal(review.activated,false);
@@ -60,7 +60,7 @@ export function installTest(dir) {
     renameSync(store,old);
     try{renameSync(copy,store);}catch(e){renameSync(old,store);throw e;}
     return {testPlan:review.planRevision,testToken:next.token,testRevision:review.revision,
-      todayUsed:review.todayUsed,proposal:renew?prior:draft.proposal};
+      todayUsed:review.todayUsed,proposal:renew?prior:draft.proposal,...(peerDraft?{review}:{})};
   }
   return {testKey:pem,testRevision:'1.1.0',testPlan:installed.planRevision,testToken:first.token,change};
 }

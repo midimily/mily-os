@@ -146,6 +146,14 @@ class Cold(unittest.TestCase):
         return cold.project(json.dumps(event or self.event).encode(),
                             'cold-check' if expected else 'cold-seal', TX, NOW,expected)
 
+    def test_six_databases_require_receiver_release(self):
+        self.event['platform']['verifiedDatabases']+=['resources/platform.sqlite','resources-production/platform.sqlite']
+        self.assertRaises(ValueError,self.project)
+        with patch.object(a.obs,'RELEASE',a.obs.RECEIVER_RELEASE):
+            self.assertEqual(len(self.project()['witness']['databases']),6)
+            self.event['platform']['verifiedDatabases'].append('unexpected.sqlite')
+            self.assertRaises(ValueError,self.project)
+
     def test_create_only_receipt(self):
         result=self.project()
         self.assertEqual(result['offsite'],'not_checked')

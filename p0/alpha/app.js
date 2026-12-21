@@ -18,7 +18,7 @@ function clear(){
 function hide(){clear();$('picker').hidden=true;$('environment').textContent='';$('environment').hidden=true;$('list').onchange=null;
  $('resources').hidden=true;
  $('usage').hidden=true;
- for(const id of ['product','host','application','synthetic','resources','diagnostics','insights','trends','usage'])$(id).onclick=null;
+ for(const id of ['product','host','application','synthetic','resources','diagnostics','insights','trends','usage','rollout'])$(id).onclick=null;
  $('list').replaceChildren();$('businesses').hidden=true;$('identity').textContent='';for(const id of ['login-form','logout','logout-all','retry','leave'])$(id).hidden=true}
 function changed(){preferred=undefined;localStorage.setItem('mily.alpha.session.changed',crypto.randomUUID())}
 async function action(fn){if(busy)return;busy=true;document.querySelectorAll('button,select').forEach(b=>b.disabled=true);try{await fn()}finally{busy=false;document.querySelectorAll('button,select').forEach(b=>b.disabled=false)}}
@@ -31,7 +31,7 @@ function choose(b, kind='product'){
  if(kind==='resources'&&$('resources').hidden)kind='product';
  $('usage').hidden=b.platformUsage!==true;
  if(kind==='usage'&&$('usage').hidden)kind='product';
- $('scope-note').hidden=['resources','diagnostics','insights','usage'].includes(kind);
+ $('scope-note').hidden=['resources','diagnostics','insights','usage','rollout'].includes(kind);
  preferredView=kind;
  $('environment').textContent=b.environment;$('environment').hidden=false;
  preferred=b.id+'/'+b.environment;
@@ -47,10 +47,10 @@ function choose(b, kind='product'){
   stopProduct=watchTrends($('trend-panel'),b,(range,signal)=>api(path+range,'GET',undefined,{},signal),denied);
   return;
  }
- if(kind==='diagnostics'||kind==='insights'){
+ if(kind==='diagnostics'||kind==='insights'||kind==='rollout'){
   ++generation;clear();$('diagnostic-panel').hidden=false;
   const path='businesses/'+encodeURIComponent(b.id)+'/'+encodeURIComponent(b.environment)+'/diagnostics';
-  stopProduct=watchDiagnostics($('diagnostic-panel'),b,signal=>api(path,'GET',undefined,{},signal),denied,kind==='insights');
+  stopProduct=watchDiagnostics($('diagnostic-panel'),b,signal=>api(path,'GET',undefined,{},signal),denied,kind==='insights',kind==='rollout');
   return;
  }
  if(kind==='resources'){
@@ -84,9 +84,9 @@ function selectBusiness(businesses){
    ??options.find(o=>o.value.endsWith('/production'))??options[0];
  list.value=selected.value;
  $('businesses').hidden=false;$('picker').hidden=false;
- list.onchange=()=>choose(businesses[list.selectedIndex]);
+ list.onchange=()=>choose(businesses[list.selectedIndex],preferredView==='rollout'?'rollout':'product');
  for(const button of document.querySelectorAll('nav button'))button.onclick=()=>choose(businesses[list.selectedIndex],button.id);
- choose(businesses[list.selectedIndex],selected.value===preferred&&['resources','diagnostics','insights','trends','usage'].includes(preferredView)?preferredView:'product');
+ choose(businesses[list.selectedIndex],selected.value===preferred&&['resources','diagnostics','insights','trends','usage','rollout'].includes(preferredView)?preferredView:'product');
 }
 async function load(){const g=++generation;hide();session=undefined;if(sessionStorage.getItem(pending)){$('status').textContent='全部设备退出尚未确认，请重试。';$('retry').hidden=false;return}
  try{const s=await api('session'),{businesses}=await api('businesses');if(g!==generation)return;session=s;$('identity').textContent=`当前账号：${s.subject}`;$('status').textContent='已连接监控会话';$('logout').hidden=false;$('logout-all').hidden=false;if(!document.hidden)selectBusiness(businesses);

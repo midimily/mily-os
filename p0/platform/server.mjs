@@ -2,9 +2,11 @@
 // model adapter or HTTP provisioning operations are part of this application.
 import {startWeb} from '../alpha/web-service.mjs';
 import {createServer,createLoopbackServer} from '../../deploy/e033f/https-guard.mjs';
-import {openResources} from './runtime.mjs';
+import {openResources,openDualResources} from './runtime.mjs';
 import {read,config} from '../alpha/release.mjs';
 
 const c=config(read('config.json'));
 startWeb(c.listenHost==='127.0.0.1'?createLoopbackServer:createServer,
-  args=>openResources(args,MILY_OPERATOR_PUBLIC_KEY));
+  args=>typeof MILY_PRODUCTION_PUBLIC_KEY==='undefined'
+    ?openResources(args,MILY_OPERATOR_PUBLIC_KEY)
+    :openDualResources(args,MILY_OPERATOR_PUBLIC_KEY,MILY_PRODUCTION_PUBLIC_KEY));

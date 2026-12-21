@@ -39,8 +39,8 @@ def private(path, folder=False):
     return path
 
 
-def directory(src):
-    folder = src/'resources'
+def directory(src, name='resources'):
+    folder = src/name
     if not os.path.lexists(folder):
         return None
     private(folder, True)
@@ -103,6 +103,43 @@ def control(action, payload, stage=None):
         cmd.append(stage)
     result = subprocess.run(cmd, input=payload, stdout=subprocess.PIPE, timeout=30, check=True)
     return json.loads(result.stdout)
+
+
+def pilot(src, action, payload, service, migration):
+    def invoke(stage=None):
+        cmd=[ROOT/'bin/node',HERE/'pilot.mjs',action,src]
+        if stage:
+            cmd.append(stage)
+        result=subprocess.run(cmd,input=payload,stdout=subprocess.PIPE,timeout=30,check=True)
+        return json.loads(result.stdout)
+    if action=='production-status' or action.startswith('validate-'):
+        return invoke()
+    with migration.stopped(src), tempfile.TemporaryDirectory(dir=BASE,prefix='e045-switch-') as tmp:
+        folder=directory(src,'resources-production')
+        stage=Path(tmp)/'resources-production'
+        state=invoke(stage)
+        require(directory(Path(tmp),'resources-production')==stage,'Incomplete production registry')
+        for p in stage.iterdir():
+            service.sync(p)
+        service.sync(stage)
+        if folder:
+            service.exchange(stage,folder)
+        else:
+            stage.rename(src/'resources-production')
+            service.sync(src)
+        return state
+
+
+def isolate_production(dest):
+    folder=directory(dest,'resources-production')
+    if not folder:
+        return
+    (folder/'activation.json').unlink(missing_ok=True)
+    with closing(sqlite3.connect(folder/'platform.sqlite')) as db:
+        db.execute('PRAGMA trusted_schema=OFF')
+        with db:
+            db.execute('DELETE FROM e033_roles')
+        require(not db.execute('SELECT 1 FROM e033_roles').fetchone(),'Restored production role still active')
 
 
 # E031 keeps up to ten private compressed batches per channel outside the instance.
@@ -186,8 +223,8 @@ def restore_check(tx, service, migration):
         shutil.copytree(saved, dest, symlinks=True)
         require(service.inventory(dest)==expected, 'Restore inventory mismatch')
         service.validate(migration, dest, ROOT)
-        for name in ('identity.sqlite','monitoring.sqlite','receiver.sqlite','trends.sqlite','resources/platform.sqlite'):
-            if name not in expected and name.startswith(('trends','resources/')):
+        for name in ('identity.sqlite','monitoring.sqlite','receiver.sqlite','trends.sqlite','resources/platform.sqlite','resources-production/platform.sqlite'):
+            if name not in expected and name.startswith(('trends','resources/','resources-production/')):
                 continue
             file=private(dest/name)
             with closing(sqlite3.connect(file.as_uri()+'?mode=ro',uri=True,timeout=1)) as db:
@@ -212,6 +249,7 @@ def restore_check(tx, service, migration):
             (dest/'resources/activation.json').unlink(missing_ok=True)
             control('disable-test', b'', dest/'resources')
             require(test_state(dest)['test']=='disabled', 'Unexpected restored authorization')
+        isolate_production(dest)
         service.validate(migration, dest, ROOT)
         require(service.inventory(saved)==expected, 'Backup changed while restoring')
         return dict(transaction=tx, restoreVerified=True, isolated=True, started=False, dataRestored=False,
@@ -327,6 +365,14 @@ def run(action, tx, payload):
     service = load(HERE/'instance.py')
     migration = load(ROOT/'migrate.py')
     src = private(private(BASE, True)/'instance', True)
+    if action in ('production-status','authorize-production','rotate-production','revoke-production',
+                  'validate-authorize-production','validate-rotate-production','validate-revoke-production'):
+        if action not in ('production-status','revoke-production','validate-revoke-production'):
+            with closing(sqlite3.connect(private(src/'identity.sqlite').as_uri()+'?mode=ro',uri=True)) as db:
+                require(db.execute("""SELECT 1 FROM grants JOIN users USING(subject) WHERE subject='operator'
+                    AND business_id='vite-ai' AND environment='production' AND enabled=1""").fetchone(),
+                    'Missing operator production grant')
+        return pilot(src,action,payload,service,migration)
     if action=='trends':
         return trend_report(src,int(time.time()*1000))
     if action=='restore-check':

@@ -23,7 +23,12 @@ export async function buildRecoveryTool(outfile) {
     outfile,bundle:true,format:'esm',platform:'node',target:'node24'});
 }
 
-export async function buildApp(dir,pem,{labProductionKey}={}) {
+export async function buildApp(dir,pem,{labProductionKey,productionKey}={}) {
+  if(productionKey){
+    const issuer=createPublicKey(productionKey);
+    assert(!labProductionKey&&issuer.asymmetricKeyType==='ed25519'&&!issuer.equals(createPublicKey(pem)));
+    assert.equal(productionKey,issuer.export({type:'spki',format:'pem'}));
+  }
   if(labProductionKey)assert.equal(createPublicKey(labProductionKey).asymmetricKeyType,'ed25519');
   assert.equal(createPublicKey(pem).asymmetricKeyType,'ed25519');
   assert.equal(pem,createPublicKey(pem).export({type:'spki',format:'pem'}));
@@ -43,6 +48,7 @@ export async function buildApp(dir,pem,{labProductionKey}={}) {
   const server=await build({...opts,entryPoints:[labProductionKey?'scripts/release/e039/loopback.mjs':'p0/platform/server.mjs'],platform:'node',target:'node24',
     outfile:join(dir,'server.mjs'),alias:{jose:backend.resolve('jose')},
     define:{MILY_OPERATOR_PUBLIC_KEY:JSON.stringify(pem),
+      ...(productionKey?{MILY_PRODUCTION_PUBLIC_KEY:JSON.stringify(productionKey)}:{}),
       ...(labProductionKey?{MILY_LAB_PUBLIC_KEY:JSON.stringify(labProductionKey)}:{})}});
   const browser=await build({...opts,entryPoints:['p0/alpha/app.js'],platform:'browser',target:'es2022',
     outfile:join(dir,'app.js'),alias:{'p0-password':join(checkout,'packages/workshop-frontend/src/passwordHash.ts')}});
@@ -65,7 +71,8 @@ export async function buildApp(dir,pem,{labProductionKey}={}) {
   const inventory=Object.fromEntries(files(dir).sort().map(f=>[relative(dir,f),hash(f)]));
   const buildId='alpha-e033f-'+sha(JSON.stringify(inventory)).slice(0,24);
   const release={...old,buildId,sourceHashes,files:inventory,webBuild:{baseManifest:pin,operatorKey:sha(pem),
-    dependencies:sha(JSON.stringify(dependencies.sort())),environment:labProductionKey?'e039-loopback':'test'}};
+    dependencies:sha(JSON.stringify(dependencies.sort())),environment:labProductionKey?'e039-loopback':productionKey?'dual':'test',
+    ...(productionKey?{productionOperatorKey:sha(productionKey)}:{})}};
   writeFileSync(join(dir,'release.json'),JSON.stringify(release,null,2)+'\n',{flag:'wx'});
   return verifyRelease(dir);
 }

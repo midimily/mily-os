@@ -40,15 +40,39 @@ export async function browserRun({ca,origin,session,other,expire,release,output=
     };
     await login(other);
     assert(await page.locator('#resources').isHidden());
-    if(/e04[12]$/.test(release?.version)){
+    if(/e04[127]$/.test(release?.version)){
       await page.selectOption('#list','vite-ai/production');
       assert(await page.locator('#usage').isHidden());
     }
     await login(session);
-    if(release&&/e0(3[678]|4[12])$/.test(release.version)) {
+    if(release?.version.endsWith('.e047')){
+      const panel=page.locator('#diagnostic-panel');
+      const show=async()=>{
+        await page.click('#rollout');
+        await panel.locator('.roll-head').waitFor();
+        await panel.getByText(release.releaseId,{exact:true}).waitFor();
+        assert.match(await panel.innerText(),/vite-ai · 发送/);
+        assert.match(await panel.innerText(),/mily-os · 接收/);
+      };
+      await show();
+      assert.match(await panel.innerText(),/1\.1\.0/);
       await page.selectOption('#list','vite-ai/production');
-      if(/e04[12]$/.test(release.version))await (await import('../e041/browser.mjs')).checkUsage(page,output);
-      if(/e0(38|4[12])$/.test(release.version)) {
+      await panel.getByRole('heading',{name:'当前环境暂无可见计划',exact:true}).waitFor();
+      assert.doesNotMatch(await panel.innerText(),/1\.1\.0|清单 SHA|审批提醒|剩余点数|vite-ai \/ test/);
+      for(const width of [1280,390]){
+        await page.setViewportSize({width,height:844});
+        const height=await page.evaluate(()=>document.documentElement.scrollHeight);
+        await page.setViewportSize({width,height});
+        await page.evaluate(()=>window.scrollTo(0,0));
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.querySelectorAll('.roll-head').length===1));
+        await page.screenshot({path:join(output,'progress-'+width+'.png')});
+      }
+      await page.setViewportSize({width:1280,height:850});
+    }
+    if(release&&/e0(3[678]|4[127])$/.test(release.version)) {
+      await page.selectOption('#list','vite-ai/production');
+      if(/e04[127]$/.test(release.version))await (await import('../e041/browser.mjs')).checkUsage(page,output);
+      if(/e0(38|4[127])$/.test(release.version)) {
         await page.locator('#trends').click();
         const trends=page.locator('#trend-panel');
         const chart=trends.locator('[role=slider]').first();
@@ -73,7 +97,7 @@ export async function browserRun({ca,origin,session,other,expire,release,output=
         await page.selectOption('#list','vite-ai/production');
         await page.setViewportSize({width:1280,height:850});
       }
-      if(release.version.endsWith('e042')){
+      if(/e04[257]$/.test(release.version)){
         await page.locator('#insights').click();
         const center=page.locator('#diagnostic-panel');
         await center.getByText('智能诊断中心').waitFor();
@@ -101,7 +125,7 @@ export async function browserRun({ca,origin,session,other,expire,release,output=
       await page.selectOption('#list','vite-ai/test');
       await page.locator('#diagnostics').click();
       await panel.getByText(/2 \/ 2000 点/).waitFor();
-      if(/e0(3[78]|4[12])$/.test(release.version)) {
+      if(/e0(3[78]|4[127])$/.test(release.version)) {
         await panel.getByText('生效清单 1.1.0').waitFor();
         await panel.getByText('变更明细与版本核对').click();
         await panel.getByText(/清单 SHA-256 c7703d85/).waitFor();

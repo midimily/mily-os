@@ -1,7 +1,7 @@
 // Exercise the 1.1.0 -> 1.2.0 switch in a disposable local registry with fresh lab keys.
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {mkdtempSync,realpathSync,rmSync,writeFileSync} from 'node:fs';
+import {mkdtempSync,readFileSync,realpathSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -27,7 +27,8 @@ try {
   }
   const before=probe(test.testToken);
   assert.equal(before.revision,'1.1.0');
-  const draft=prepare(before.plan_revision,baseline,target);
+  const peer=process.argv[3]==='--peer';
+  const draft=peer?JSON.parse(readFileSync(0,'utf8')):prepare(before.plan_revision,baseline,target);
   const path=join(dir,'draft.json');
   function inspect(q) {
     writeFileSync(path,JSON.stringify(q),{mode:0o600});
@@ -44,10 +45,11 @@ try {
     assert.equal(reject.status,1);
     assert.equal(reject.stdout,'');
   }
-  const next=test.change(before,target);
+  const next=test.change(before,target,false,draft);
   const after=probe(next.testToken);
   assert.equal(after.revision,'1.2.0');
   assert.equal(after.plan_revision,next.testPlan);
+  assert.equal(after.plan_revision,result.proposedPlan);
   assert.equal(after.manifest_sha256,result.target);
   assert.equal(after.base_sha256,before.manifest_sha256);
   assert.throws(()=>probe(test.testToken),/unauthorized/);
@@ -57,7 +59,8 @@ try {
   assert.throws(()=>probe(next.testToken),/unauthorized/);
   console.log(JSON.stringify({offline:true,temporaryRegistry:true,scope:'vite-ai/test',
     change:'1.1.0 -> 1.2.0',renewal:'matched',oldIdentity:'rejected',crossScope:'rejected',
-    invalidDraftsRejected:5,series:result.series,dailyPoints:result.dailyPoints,productionV2:false,reported:false}));
+    invalidDraftsRejected:5,series:result.series,dailyPoints:result.dailyPoints,productionV2:false,reported:false,
+    ...(peer?{before,review:next.review,after}:{})}));
 } finally {
   rmSync(dir,{recursive:true,force:true});
 }

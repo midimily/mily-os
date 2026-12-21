@@ -19,7 +19,16 @@ BUILT = '2026-12-18T07:27:00.588Z'
 PILOT_RELEASE = RELEASE
 COST_RELEASE = 'e041-d28893078c0d57e2c3b3dc33'
 DIAGNOSIS_RELEASE = 'e042-90577ec204895ece92b71553'
+RECEIVER_RELEASE = 'e045-df40dd6ab274bb70ce35dc7b'
 SCOPE = 'vite-ai/production'
+
+
+def select_receiver_release():
+    global BUNDLE, FIELD_SHA, RELEASE, BUILT
+    BUNDLE = ROOT/'artifacts/e045-platform'
+    FIELD_SHA = 'e1338c56823d5f41bb7ada910940a2434644b92353d07b23b88139dcb322f4d5'
+    RELEASE = RECEIVER_RELEASE
+    BUILT = '2026-12-21T03:18:04.722Z'
 
 
 def select_diagnosis_release():
@@ -251,10 +260,31 @@ def journal(data, now, since, gaps):
                 withoutArchive=None if state=='unknown' else evidence['withoutArchive'])
 
 
+def production_scope(item, now):
+    require(item['authenticatedProductionPlan']=='not_checked')
+    data=item['pilot']
+    state=data['production']
+    require(state in ('absent','configured','expired','revoked'))
+    result=dict(state=state,authenticatedPlan='not_checked')
+    if state in ('configured','expired'):
+        require(data['revision']=='1.0.0' and count(data['used'])+count(data['remaining'])==320
+                and 0<count(data['issuedAt'])<=count(data['committedAt'])<=now
+                and data['issuedAt']<count(data['expiresAt'])<=data['issuedAt']+30*DAY
+                and (state=='configured')==(data['expiresAt']>now)
+                and count(data['generation'])>0)
+        received=data['lastReceivedMs']
+        require(received is None or 0<count(received)<=now)
+        result.update({k:data[k] for k in ('revision','issuedAt','committedAt','expiresAt','generation','used','remaining','lastReceivedMs')})
+    return result
+
+
 def assess(raw, local_ms):
     require(0<len(raw)<=65536)
     lines = [json.loads(line,object_pairs_hook=unique) for line in raw.splitlines() if line.strip()]
-    require(len(lines)==8)
+    dual=RELEASE==RECEIVER_RELEASE
+    require(len(lines)==8+int(dual))
+    if dual:
+        pilot=production_scope(lines.pop(4),count(lines[-1]['now']))
     first,identity,page,product,access,retention,data,last = lines
     now = count(last['now'])
     elapsed = now-count(first['now'])
@@ -298,16 +328,18 @@ def assess(raw, local_ms):
     rotation['archiveFiles'] = count(store['archiveFiles'])
     if not rotation['archiveFiles'] and any(r['archived'] for r in rotation['currentRun'].values()):
         gaps.append('archive_files_missing')
-    if RELEASE==DIAGNOSIS_RELEASE and now-since<DAY:
+    if RELEASE in (DIAGNOSIS_RELEASE,RECEIVER_RELEASE) and now-since<DAY:
         # A retained 24 h graph can span a deployment. Only this invocation counts.
         operating['minimumFurtherMinutes']=max(operating.get('minimumFurtherMinutes',0),
                                                 (DAY-(now-since)+59999)//60000)
     return dict(format=1,release=RELEASE,scope=SCOPE,observedAt=now,serviceMinutes=(now-since)//60000,
-                **({'serviceStartedAtMs':since} if RELEASE==DIAGNOSIS_RELEASE else {}),
+                **({'serviceStartedAtMs':since} if RELEASE in (DIAGNOSIS_RELEASE,RECEIVER_RELEASE) else {}),
                 identity=identity_mode,restarts=restarts,streams=streams,availableMiB=disk,
                 operating=operating,rotations=rotation,test=test_scope(access,now),gaps=gaps,
                 evidence='review_needed' if gaps else 'observed',capacityValidated=False,
-                productionHealth='unknown',productionV2=False,login='not_checked')
+                productionHealth='unknown',login='not_checked',
+                productionV2=None if dual and pilot['state']=='configured' else False,
+                **({'pilot':pilot} if dual else {}))
 
 
 def start_note(report):
@@ -362,7 +394,10 @@ def describe(report):
 
 
 def main(args):
-    if args[:1] in (['--e041'],['--e042']):
+    if args[:1]==['--e045']:
+        select_receiver_release()
+        args=args[1:]
+    elif args[:1] in (['--e041'],['--e042']):
         if args[0]=='--e042':
             select_diagnosis_release()
         else:
@@ -393,7 +428,7 @@ def fetch(code):
 
 def save(report):
     # Retain only the projected report. No raw SSH result, identifiers or credentials.
-    out = ROOT/'.local/e039/observations'
+    out = ROOT/('.local/e045/observations' if RELEASE==RECEIVER_RELEASE else '.local/e039/observations')
     out.mkdir(parents=True,exist_ok=True,mode=0o700)
     require(out.resolve()==out and out.stat().st_uid==os.getuid() and not out.stat().st_mode & 0o077)
     name = datetime.fromtimestamp(report['observedAt']/1000,timezone.utc).strftime('%Y%m%dT%H%M%SZ.json')

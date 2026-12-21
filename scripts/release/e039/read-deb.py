@@ -1,4 +1,4 @@
-"""Read three bounded, regular files from the already authenticated ViteAI Debian archive."""
+"""Read allowlisted regular files from an already authenticated ViteAI Debian archive."""
 import base64
 import io
 import json
@@ -11,7 +11,8 @@ def require(ok):
         raise ValueError('unexpected_deb_layout')
 
 
-def read(blob):
+def parts(blob):
+    sections = {}
     buf = io.BytesIO(blob)
     require(buf.read(8)==b'!<arch>\n')
     for name in ('debian-binary','control.tar.gz','data.tar.gz'):
@@ -21,10 +22,19 @@ def read(blob):
         require(0<length<=1024*1024)
         part = buf.read(length)
         require(len(part)==length and (length%2==0 or buf.read(1)==b'\n'))
+        sections[name]=part
         if name=='debian-binary':
             require(part==b'2.0\n')
     require(not buf.read(1))
+    return sections
+
+
+def read(blob, v18=False):
+    part=parts(blob)['data.tar.gz']
     allow = {'./usr/lib/viteai-v17/'+n:n for n in ('agent.py','sources.py','manifest.json')}
+    if v18:
+        allow = {'./usr/lib/viteai-e039/'+n:n for n in
+                 ('binding.py','sender.py','source.py','wechat.sql','grants.sql','manifest.json','operator.pem')}
     result = {}
     with tarfile.open(fileobj=io.BytesIO(part),mode='r:gz') as tar:
         for entry in tar:
@@ -37,4 +47,5 @@ def read(blob):
 
 
 if __name__=='__main__':
-    print(json.dumps(read(sys.stdin.buffer.read(1024*1024+1))))
+    require(sys.argv[1:] in ([], ['--v18']))
+    print(json.dumps(read(sys.stdin.buffer.read(1024*1024+1), sys.argv[1:]==['--v18'])))

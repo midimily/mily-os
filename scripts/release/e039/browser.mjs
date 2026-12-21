@@ -10,12 +10,14 @@ import {releaseMetadata,stampPage} from '../web-version.mjs';
 import {root} from '../../lib/foundation.mjs';
 
 export async function build(dir) {
-  const packaged=process.argv[3]==='--v17-deb';
+  const firstDir=process.argv[3]==='--e045-first'?dir:undefined;
+  const dual=Boolean(firstDir)||process.argv[3]==='--e045-dual';
+  const packaged=dual||process.argv[3]==='--v17-deb';
   const sender=packaged||process.argv[3]==='--v17'?prepareSender(dir,packaged):null;
-  const fixture=await pair(dir,packaged?undefined:sender?manifest:process.argv[3]),app=join(dir,'loopback-app');
-  const release=await buildApp(app,fixture.testKey,{labProductionKey:fixture.owner.pem});
-  assert.equal(release.webBuild.environment,'e039-loopback');
-  const metadata=releaseMetadata({version:'0.1.0-alpha.1-test.e039',build:release.buildId,mode:'loopback'});
+  const fixture=await pair(dir,packaged?undefined:sender?manifest:process.argv[3],firstDir?1800000:undefined),app=join(dir,'loopback-app');
+  const release=await buildApp(app,fixture.testKey,dual?{productionKey:fixture.owner.pem}:{labProductionKey:fixture.owner.pem});
+  assert.equal(release.webBuild.environment,dual?'dual':'e039-loopback');
+  const metadata=releaseMetadata({version:'0.1.0-alpha.1-test.'+(dual?'e045':'e039'),build:release.buildId,mode:'loopback'});
   const index=join(app,'index.html');
   const html=stampPage(readFileSync(index,'utf8'),metadata).replace('米立 AI <span class="alpha">ALPHA',
     '米立 AI <span class="alpha">隔离演练');
@@ -23,7 +25,7 @@ export async function build(dir) {
   release.platformRelease=metadata;
   release.files['index.html']=createHash('sha256').update(html).digest('hex');
   writeFileSync(join(app,'release.json'),JSON.stringify(release,null,2)+'\n');
-  return {...fixture,app,sender,packaged};
+  return {...fixture,app,sender,packaged,dual,firstDir,releaseId:metadata.releaseId};
 }
 
 export async function exercise({context,call,start,stop,session,other,origin,ca,wire,v1}) {
@@ -32,7 +34,8 @@ export async function exercise({context,call,start,stop,session,other,origin,ca,
   const prod='/monitor/api/businesses/vite-ai/production/',test='/monitor/api/businesses/vite-ai/test/';
   const batch='/collector/v2/batches',plan='/v2/plans/active';
   await start();
-  assert.equal((await call(plan,200,{token})).environment,'production');
+  const prodPlan=await call(plan,200,{token});
+  assert.equal(prodPlan.environment,'production');
   const readTest=()=>call(plan,200,{token:testToken});
   async function transition(previous,renew) {
     const oldToken=testToken;
@@ -56,10 +59,10 @@ export async function exercise({context,call,start,stop,session,other,origin,ca,
     active=await transition(active,false);
     assert.equal(active.revision,'1.2.0');
   }
-  const body=sample(revision);
+  const body=context.firstDir?await (await import('../e045/https-first.mjs')).submitFirst(context,prodPlan):sample(revision);
   const extended=context.testRevision==='1.2.0';
   await call(batch,409,{token:testToken,body});
-  assert.equal((await call(batch,200,{token,body})).status,'stored');
+  if(!context.firstDir)assert.equal((await call(batch,200,{token,body})).status,'stored');
   if(context.sender){
     await exerciseSender(context.sender,active,readTest,async(packet,first)=>{
       if(first)await call(batch,409,{token,body:packet});
@@ -111,7 +114,7 @@ export async function exercise({context,call,start,stop,session,other,origin,ca,
   const spki=createHash('sha256').update(new X509Certificate(ca).publicKey.export({type:'spki',format:'der'})).digest('base64');
   const browser=await frontend('playwright').chromium.launch({channel:'chrome',headless:true,args:['--no-proxy-server',
     '--host-resolver-rules=MAP mily.midimily.com 127.0.0.1, MAP * ~NOTFOUND','--ignore-certificate-errors-spki-list='+spki]});
-  const out=join(root,'.local/e039');
+  const out=join(root,context.dual?'.local/e045':'.local/e039');
   mkdirSync(out,{recursive:true});
   try{
     const ctx=await browser.newContext({viewport:{width:1280,height:850},locale:'zh-CN'});
@@ -128,7 +131,36 @@ export async function exercise({context,call,start,stop,session,other,origin,ca,
     assert(await page.locator('#resources').isHidden());
     const preview=page.locator('#business-metrics');
     assert(await preview.isHidden());
+    if(context.firstDir){
+      await page.click('#rollout');
+      await page.locator('.roll-head').waitFor();
+      assert.doesNotMatch(await page.locator('#diagnostic-panel').innerText(),/公众号执行队列|审批提醒|1\.0\.0/);
+    }
     await login(session);
+    if(context.firstDir){
+      const progress=page.locator('#diagnostic-panel');
+      await page.click('#rollout');
+      await progress.getByText('公众号执行队列',{exact:true}).waitFor();
+      assert.match(await progress.innerText(),/1\.0\.0/);
+      assert.match(await progress.innerText(),/部分有效/);
+      for(const label of ['vite-ai · 发送','mily-os · 接收','本轮授权到期','剩余点数'])assert((await progress.innerText()).includes(label));
+      assert.doesNotMatch(await progress.innerText(),/审批提醒|朋友圈|undefined/);
+      await page.screenshot({path:join(out,'rollout-desktop.png'),fullPage:true});
+      await page.setViewportSize({width:390,height:844});
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      await page.setViewportSize({width:390,height:await page.evaluate(()=>document.documentElement.scrollHeight)});
+      await page.evaluate(()=>window.scrollTo(0,0));
+      await page.screenshot({path:join(out,'rollout-mobile.png')});
+      await page.setViewportSize({width:390,height:844});
+      await page.selectOption('#list','vite-ai/test');
+      await progress.getByText('审批提醒',{exact:true}).waitFor();
+      assert.match(await progress.innerText(),/1\.2\.0/);
+      assert.doesNotMatch(await progress.innerText(),/vite-ai \/ production/);
+      await page.setViewportSize({width:1280,height:850});
+      await page.selectOption('#list','vite-ai/production');
+      await page.click('#product');
+      assert.equal(await progress.textContent(),'');
+    }
     await preview.getByText('公众号执行队列',{exact:true}).waitFor();
     assert.equal(await preview.locator('article').count(),1);
     assert.match(await preview.innerText(),/积压 2 条/);
@@ -147,8 +179,17 @@ export async function exercise({context,call,start,stop,session,other,origin,ca,
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       await page.setViewportSize({width:1280,height:850});
     }
+    const display=context.firstDir?page.waitForResponse(r=>r.url()===origin+prod+'resources'):null;
     await page.selectOption('#list','vite-ai/production');
     await preview.getByText('公众号执行队列',{exact:true}).waitFor();
+    if(display){
+      const {visible}=await import('../alpha/wechat-watch.mjs');
+      const projected=await visible(page,await display,context.production.grant.approval,context.releaseId);
+      assert.equal(projected.observedAt,body.events[0].sample.observed_at);
+      assert.equal(projected.reading[0],'积压 2 条');
+      context.firstReceipt.productVisible=true;
+    }
+    if(context.dual)await page.screenshot({path:join(out,'overview-pilot.png'),fullPage:true});
     await preview.getByRole('button').click();
     assert(await preview.isHidden());
     assert.equal(await preview.textContent(),'');
@@ -190,8 +231,8 @@ export async function exercise({context,call,start,stop,session,other,origin,ca,
   await call(plan,401,{token});
   await call(plan,200,{token:testToken});
   assert.equal((await call(prod+'trends/1h',200,{session})).groups.length,3);
-  console.log(JSON.stringify({exercise:'E039',loopback:true,testRevision:context.testRevision,dual:true,desktop:true,mobile:true,
+  console.log(JSON.stringify({exercise:context.dual?'E045':'E039',loopback:true,testRevision:context.testRevision,dual:true,desktop:true,mobile:true,
     ...(packaged?{debSha,change:'1.1.0->1.2.0',renewed:true,oldCredentialsRefused:true}:{}),
     sender:context.sender?'v1.7-test-recovered':'synthetic',shadow:context.sender?'local-only':'not_checked',
-    restart:'duplicate',productionRevoked:true,v1:'stored',test:'active',productionReady:false}));
+    firstReceipt:context.firstReceipt,restart:'duplicate',productionRevoked:true,v1:'stored',test:'active',productionReady:false}));
 }

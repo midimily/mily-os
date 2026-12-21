@@ -34,7 +34,7 @@ def host():
         folder=Path(tmp).resolve()
         with tarfile.open(path/field.ARCHIVE) as archive:
             archive.extractall(folder,filter='data')
-        previous=root/'artifacts/e038-platform'
+        previous=root/('artifacts/e045-platform' if info['releaseId'].startswith('e047-') else 'artifacts/e042-platform' if info['releaseId'].startswith('e045-') else 'artifacts/e038-platform')
         prior=load('prior',previous/'field.py')
         assert prior.verified()[0]['releaseId']==info['from']
         with tarfile.open(previous/prior.ARCHIVE) as archive:
@@ -49,6 +49,8 @@ def host():
             root/'.local/e034-owner',renewed,info['operatorKey']]))
         drill=sys.argv[2:]==['--e043']
         if drill:
+            if info['releaseId'].startswith(('e045-','e047-')):
+                sp.run(['node',here.parents[1]/'e045/recovery-fixture.mjs'],cwd=folder,check=True)
             rehearsal=here.parents[1]/'e043'
             sp.run(['node',rehearsal/'build-fixture.mjs',folder/'fixture.mjs'],check=True)
             extras.extend([(rehearsal/'rehearsal.py','rehearsal.py'),
@@ -60,7 +62,7 @@ def host():
             # as the reviewed request. The guest checks it again after real writes.
             seed=folder/'seed'
             seed.mkdir(mode=0o700)
-            control=['node',path/'E042/control.mjs']
+            control=['node',path/info['releaseId'][:4].upper()/'control.mjs']
             sp.run([*control,'authorize-test',seed],input=raw,check=True,stdout=sp.DEVNULL)
             draft=folder/'draft.json'
             examples=root/'docs/integration/examples'
@@ -115,8 +117,10 @@ def guest():
     full=load('full','full.py')
     rotation=load('rotate','rotate.py')
     release,app,tls,src=base.prepare(root,lab,phase)
+    dual=(root/'E045').is_dir()
+    before,after=('E045','E047') if (root/'E047').is_dir() else ('E042','E045') if dual else ('E038','E042')
     if phase=='new':
-        usage=load('usage','E042/usage.py')
+        usage=load('usage',after+'/usage.py')
         with closing(sqlite3.connect('example.sqlite')) as con:
             con.execute('CREATE TABLE analysis_cost(day,model,pending,amount,input_rate,output_rate,input,output,limit_input)')
             con.execute("INSERT INTO analysis_cost VALUES(date('now'),'fixture-2026-03-17',0,444000,750,4500,202,65,8192)")
@@ -124,16 +128,16 @@ def guest():
         usage.export(root/'example.sqlite',usage.OUT)
     if phase=='old':
         app.rename(root/'e025-app')
-        (root/'E038/app').rename(app)
+        (root/before/'app').rename(app)
     elif phase=='new':
         app.rename(root/'prior-app')
-        (root/'E042/app').rename(app)
+        (root/after/'app').rename(app)
     else:
-        app.rename(root/'E042/app')
+        app.rename(root/after/'app')
         (root/'prior-app').rename(app)
-    index=json.loads((root/('E042' if phase=='new' else 'E038')/'index.json').read_text())
-    upgrade=load('upgrade','E042/upgrade.py')
-    worker=load('worker','E042/worker.py')
+    index=json.loads((root/(after if phase=='new' else before)/'index.json').read_text())
+    upgrade=load('upgrade',after+'/upgrade.py')
+    worker=load('worker',after+'/worker.py')
     worker.ROOT,worker.BASE=release,src.parent
     def service_module(path):
         mod=load('staged',path)
@@ -161,6 +165,14 @@ def guest():
     assert step in (0,60)
     rounds=3 if step else 16
     if phase=='new':
+        if dual:
+            assert index['productionDefault']=='off' and work('production-status')=={'production':'absent'}
+            try:
+                work('validate-authorize-production',Path('secret/approval').read_bytes())
+            except sp.CalledProcessError:
+                assert work('production-status')=={'production':'absent'}
+            else:
+                raise AssertionError('Accepted test grant as production')
         if step:
             (src/'resources').mkdir(mode=0o700)
             for name in ['platform.sqlite','activation.json']:
@@ -237,7 +249,7 @@ def guest():
             assert get('production/diagnostics')['diagnosis']['mode']=='local'
             assert index['releaseId'].encode() in html and index['builtAt'].encode() in html
         else:
-            assert b'e042-' not in html and index['releaseId'].encode() in html
+            assert (after.lower()+'-').encode() not in html and index['releaseId'].encode() in html
         assert hashlib.sha256(api('/app.js')[2]).hexdigest()==json.loads((app/'release.json').read_text())['files']['app.js']
         if phase=='old':
             v1(1)
@@ -297,10 +309,13 @@ def guest():
             v1(rounds+2)
         else:
             assert last()==rounds+2
-            assert api('/monitor/api/platform/ai-usage',cookie=cookie)[0]==404
+            assert api('/monitor/api/platform/ai-usage',cookie=cookie)[0]==(200 if dual else 404)
             history=get('production/trends/1h')['groups'][0]['series'][4]['points']
             assert sum(p['count'] for p in history if p)==rounds+2
-            assert api(api_root+'test/resources',cookie=cookie)[0]==404
+            assert api(api_root+'test/resources',cookie=cookie)[0]==(200 if dual else 404)
+            if dual:
+                assert get('production/diagnostics')['extension'] is None
+                assert get('test/diagnostics')['extension']['plan']['revision']==('1.1.1' if step else '1.1.0')
             v1(rounds+3)
             assert retention()['guards']
         print(json.dumps(dict(phase=phase,build=ready['buildId'],login=200,v1Sequence=last(),restart=restart)))
@@ -361,10 +376,18 @@ def guest():
                 assert diagnostics()['utcPoints']['used']==preview['todayUsed']+1
                 print(json.dumps(dict(dynamicPlan='1.1.1',oldKey=401,carried=2,added=1,replay='duplicate')))
             lab.exercise(src,tls/'tls-cert.pem',account,token,[],on_session=after_change)
+        # Only seed a separate synthetic store after web shutdown for the cold rehearsal.
+        fixture=dual and (root/'rehearsal.py').is_file()
+        if fixture:
+            (src/'resources-production').mkdir(mode=0o700)
+            for name in ('activation.json','platform.sqlite'):
+                dest=src/'resources-production'/name
+                dest.write_bytes((root/'synthetic/resources-production'/name).read_bytes())
+                dest.chmod(0o600)
         tx='d'*32
         assert work('backup')['backupVerified']
         restored=work('restore-check')
-        assert restored['restoreVerified'] and len(restored['verifiedDatabases'])==5
+        assert restored['restoreVerified'] and len(restored['verifiedDatabases'])==5+int(fixture)
         assert restored['credentials']=='sessions_tickets_and_collectors_disabled'
         assert restored['archivesVerified']==2 and all(restored['lastReceived'].values())
         print(json.dumps(restored))
@@ -372,14 +395,22 @@ def guest():
             assert not step
             load('rehearsal','rehearsal.py').exercise(root,release,tls,src,worker,base,lab,full,account,
                 token,cookie,extra,restored,usage,index['buildId'])
+        if fixture:
+            assert 'resources-production/platform.sqlite' in restored['verifiedDatabases']
+            assert (src/'resources-production/activation.json').is_file()
+            (src/'resources-production').rename(root/'unused-fixture')
         archive=next((worker.BASE/('e029-'+tx)/'archives').glob('*.gz'))
         with archive.open('ab') as f: f.write(b'damaged')
         try: work('restore-check')
         except RuntimeError as e: assert 'compressed file changed' in str(e)
         else: raise RuntimeError('Accepted corrupted archive')
         assert work('status')['series']==(3 if step else 2)
-        assert work('disable-test')['test']=='disabled' and work('status')['series']==(3 if step else 2)
-        print(json.dumps(dict(backup=True,isolatedRestore=True,rotatedKey=not step,v2Disabled=True,evidenceKept=True,replay='duplicate')))
+        if dual:
+            assert work('status')['test']=='configured'
+        else:
+            assert work('disable-test')['test']=='disabled' and work('status')['series']==(3 if step else 2)
+        print(json.dumps(dict(backup=True,isolatedRestore=True,rotatedKey=not step,v2Disabled=not dual,
+                              productionV2=False,evidenceKept=True,replay='duplicate')))
     events=dict(line.split() for line in (group/'memory.events').read_text().splitlines())
     assert events['oom']==events['oom_kill']=='0'
     print(json.dumps(dict(phase=phase,peak=int((group/'memory.peak').read_text()),events=events)))

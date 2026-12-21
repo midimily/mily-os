@@ -9,7 +9,9 @@ import sys
 from zipfile import ZipFile
 
 HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE))
 sys.path.insert(0,str(HERE.parent/'e039'))
+import archives
 import approval
 import continuous as joint
 import observe as obs
@@ -137,6 +139,16 @@ def local_evidence(peer,pilot):
     return b,summary
 
 
+def archive_snapshot():
+    paths=sorted((obs.ROOT/'.local/e044/archives').glob('*.json'))
+    if not paths:
+        return None
+    saved=json.loads(peer_kit.private_file(paths[-1]),object_pairs_hook=obs.unique)
+    check=archives.evidence(saved)
+    require(paths[-1].stem==str(check['observedAt']) and check['observedAt'] <= joint.now_ms()+5000)
+    return check
+
+
 def main(args):
     require(len(args)<=1)
     obs.select_diagnosis_release()
@@ -158,6 +170,7 @@ def main(args):
     b,pair=local_evidence(peer,pilot)
     result=dict(format='mily.e044.review.v1',offline=True,reviewKit=joint.VERSION,alphaZip=peer_kit.ALPHA_ZIP,
                 reviewZip=peer_kit.REVIEW_ZIP,contract=plan,bObservation=b,jointReview=pair,isolatedPerformance=lab,
+                archiveCheck=archive_snapshot(),
                 requiredReceipts=['1.1.0 active-before','1.2.0 active-after'],activated=False,reported=False,
                 productionV2=False,productionHealth='unknown',performanceProven=False)
     raw=(json.dumps(result,ensure_ascii=False,indent=2)+'\n').encode()
@@ -173,7 +186,7 @@ def main(args):
     except FileExistsError:
         require(peer_kit.private_file(path)==raw)
     print(json.dumps(dict(file=str(path),sha256=digest,contract=plan,bIssues=b['issues'],test=b['test'],
-                          jointReview=pair,offline=True,activated=False,reported=False,productionV2=False)))
+                          archiveCheck=result['archiveCheck'],jointReview=pair,offline=True,activated=False,reported=False,productionV2=False)))
 
 
 if __name__=='__main__':

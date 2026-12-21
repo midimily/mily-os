@@ -42,6 +42,8 @@ def exercise(root, release, tls, src, worker, base, lab, full, account, token, c
         with closing(sqlite3.connect(isolated/(file+'.sqlite'))) as db:
             db.executescript(sql)
     assert worker.test_state(isolated)['test']=='disabled'
+    if (isolated/'resources-production').exists():
+        worker.isolate_production(isolated)
     service.validate(migration,isolated,release)
     inventory = service.inventory(isolated)
     # A bounded authenticated fixture, with external references supplied separately.
@@ -95,6 +97,13 @@ def exercise(root, release, tls, src, worker, base, lab, full, account, token, c
             assert db.execute('SELECT count(*) FROM e033_roles').fetchone()==(0,)
             assert db.execute('SELECT count(*) FROM e033_pulse').fetchone()==(0,)
             assert db.execute('SELECT count(*) FROM e033_latest').fetchone()==(2,)
+        if 'resources-production/platform.sqlite' in event['verifiedDatabases']:
+            assert not (dest/'resources-production/activation.json').exists()
+            with closing(sqlite3.connect(dest/'resources-production/platform.sqlite')) as db:
+                assert db.execute('SELECT count(*) FROM e033_roles').fetchone()==(0,)
+                assert db.execute('SELECT count(*) FROM e033_latest').fetchone()==(1,)
+                assert db.execute('SELECT points FROM e033_usage').fetchone()==(1,)
+                print(json.dumps(dict(productionGrantDisabled=True,retainedPilotPoints=1)))
         with closing(sqlite3.connect(dest/'receiver.sqlite')) as db:
             assert not db.execute('SELECT 1 FROM installations WHERE enabled!=0').fetchone()
             # Only a newly issued fixture token can advance the two v1 channels.
@@ -135,6 +144,13 @@ def exercise(root, release, tls, src, worker, base, lab, full, account, token, c
             return elapsed(start)
         assert cookie
         resume_ms = lab.exercise(dest,tls/'tls-cert.pem',account,new_token,[cookie],on_session=resumed)
+        if 'resources-production/platform.sqlite' in event['verifiedDatabases']:
+            assert not (dest/'resources-production/activation.json').exists()
+            with closing(sqlite3.connect(dest/'resources-production/platform.sqlite')) as db:
+                assert db.execute('SELECT count(*) FROM e033_roles').fetchone()==(0,)
+                assert db.execute('SELECT count(*) FROM e033_latest').fetchone()==(1,)
+                assert db.execute('SELECT points FROM e033_usage').fetchone()==(1,)
+                print(json.dumps(dict(productionGrantDisabled=True,retainedPilotPoints=1)))
         with closing(sqlite3.connect(dest/'receiver.sqlite')) as db:
             for table in ('samples','application_samples'):
                 assert db.execute('SELECT max(sequence) FROM '+table+' WHERE stream=?',('b'*32,)).fetchone()==(19,)

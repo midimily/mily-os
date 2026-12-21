@@ -59,11 +59,14 @@ def project(raw, action, tx, now, expected=None):
     event = decode(raw)
     data, costs = event['platform'],event['costs']
     require(event['cold']==action and event['cutover'] is False and event['rpo']==event['rto']=='not_verified')
+    allowed=[DATABASES,DATABASES+['resources/platform.sqlite']]
+    if obs.RELEASE==obs.RECEIVER_RELEASE:
+        allowed+= [dbs+['resources-production/platform.sqlite'] for dbs in allowed]
     require(data['transaction']==tx and data['isolated'] is data['restoreVerified'] is True
             and data['started'] is data['dataRestored'] is False
             and data['credentials']=='sessions_tickets_and_collectors_disabled'
             and re.fullmatch(PIN,data['inventory']) and obs.count(data['archivesVerified'])<=20
-            and data['verifiedDatabases'] in (DATABASES,DATABASES+['resources/platform.sqlite']))
+            and data['verifiedDatabases'] in allowed)
     require(re.fullmatch(PIN,costs['pin']) and (expected is None or expected==costs['pin'])
             and costs['ledger']=='matched_at_check' and costs['limitNanoUsd']==LIMIT
             and costs['latestOffsite']=='not_checked' and costs['promoted'] is costs['outbound'] is False
@@ -116,6 +119,11 @@ def recall(folder, tx):
 
 
 def main(args):
+    global PINS
+    if args[:1]==['--e045']:
+        obs.select_receiver_release()
+        PINS=obs.ROOT/'.local/e045/cold'
+        args=args[1:]
     field, info = obs.verified_operator()
     if args == ['list']:
         rows = decode(obs.fetch(list_command(field,info)))
@@ -147,6 +155,11 @@ def main(args):
         keep(PINS,result['witness'])
     else:
         require(result['witness']==previous)
+        if obs.RELEASE==obs.RECEIVER_RELEASE:
+            folder=PINS.parent/'verified'
+            private_dir(folder)
+            with (folder/(str(result['observedAt'])+'.json')).open('x') as f:
+                json.dump(result,f,separators=(',',':'))
     print('Mac 首次回执', (PINS/(tx+'.json')).relative_to(obs.ROOT))
     print('B 隔离核对完成。未接管，未验证异地取回。')
     print(json.dumps(result,separators=(',',':')))

@@ -3,6 +3,7 @@
 先读 `README.md`、`docs/foundation/README.md` 和当前阶段任务；历史草案不代表实现现状。
 
 - 使用 pnpm。基础检查是 `pnpm check`；上游基线另用 `pnpm upstream:check`；`pnpm readiness --strict` 只报告真实阶段就绪条件。
+- 用户界面、维护输出和新文档使用系统名称。监控平台称为 `mily-os`，微搭 AI 称为 `vite-ai`。其他接入项目使用其业务标识。旧协议的主机标记仅供兼容读取。
 - 工作台内核拟继承 cloudflare-os，保持其源码、许可和历史可追溯。参考仓库默认只读，不能覆盖或搬移用户已有文件。
 - 当前两包为独立的监控基础模块，不能借用 `cloudflare:workers`、模型SDK、网络、数据库或运行时框架。后续接入服务通过领域契约依赖它们。
 - 未导入的上游包不创建同名空实现。迁移内核、RPC或Gatekeeper时先阅读上游对应 `AGENTS.md` 和技能。

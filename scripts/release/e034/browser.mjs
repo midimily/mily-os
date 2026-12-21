@@ -1,4 +1,4 @@
-// Run the exact signed B application locally, using a disposable identity and empty databases.
+// Run the exact signed mily-os application locally, using a disposable identity and empty databases.
 import assert from 'node:assert/strict';
 import {execFileSync,fork} from 'node:child_process';
 import {randomBytes} from 'node:crypto';
@@ -18,9 +18,10 @@ import {readJson,root} from '../../lib/foundation.mjs';
 process.umask(0o077);
 const lab=process.argv[2]==='--e039-loopback';
 const folder=lab?null:realpathSync(process.argv[2]);
+const edition=folder?.endsWith('/e047-platform')?'E047':folder?.endsWith('/e045-platform')?'E045':'E042';
 let index,app;
 if(!lab) {
-  app=join(folder,process.argv[3]==='--business-v1'?'E038/app':'E042/app');
+  app=join(folder,process.argv[3]==='--business-v1'?'E038/app':edition+'/app');
   execFileSync('bash',[join(folder,'field.sh'),'verify'],{stdio:'inherit'});
   index=JSON.parse(readFileSync(join(folder,'release-index.json')));
   assert.equal(hash(join(app,'release.json')),index.application);
@@ -147,7 +148,7 @@ async function run() {
   const issuance=join(dir,'issuance'),resources=join(dir,'resources');
   for(const path of [issuance,resources])mkdirSync(path);
   const input=execFileSync(process.execPath,[join(folder,'issue.mjs'),join(root,'.local/e034-owner'),issuance,index.operatorKey]);
-  execFileSync(process.execPath,[join(folder,'E042/control.mjs'),'authorize-test',resources],{input});
+  execFileSync(process.execPath,[join(folder,edition+'/control.mjs'),'authorize-test',resources],{input});
   registry=new PlatformRegistry(join(resources,'platform.sqlite'));
   const token=readFileSync(join(issuance,'collector-token'),'utf8');
   await start();
@@ -198,7 +199,7 @@ async function run() {
     const ratio=allowed.groups.flatMap(g=>g.series).find(s=>s.id==='ratio');
     assert.deepEqual(ratio.points.filter(Boolean).map(p=>p.value),[.85]);
   }
-  const browser=await browserRun({ca,origin,session,other,output:join(root,'.local/e042'),release:index,
+  const browser=await browserRun({ca,origin,session,other,output:join(root,'.local/'+edition.toLowerCase()),release:index,
     expire:()=>registry.revoke('vite-ai-test-e034','reader')});
   assert.equal((await call(test,200,{session})).extension,null);
   assert.equal((await call(testRoute+'1h',200,{session})).groups.length,0);

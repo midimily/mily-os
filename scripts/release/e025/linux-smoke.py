@@ -21,6 +21,7 @@ import subprocess as sp
 import sys
 import tarfile
 import time
+import tempfile
 
 OLD_ID = 'e024-a3973327e68936685c942f8c'
 DOMAIN = 'mily.midimily.com'
@@ -78,7 +79,7 @@ def run_lab(root, files, profile, *, background=None, phase_input=None):
            '--cpus=1', '--pids-limit=256',
            '--mount', 'type=volume,src=' + volume + ',dst=/lab,volume-nocopy']
 
-    if any(str(dest) in ('E041/usage.py','E042/usage.py') for _,dest in files):
+    if any(str(dest) in ('E041/usage.py','E042/usage.py','E045/usage.py','E047/usage.py') for _,dest in files):
         run.extend(['--tmpfs','/run/mily-ai-usage:rw,nosuid,nodev,noexec,size=1m,uid=1000,gid=1000,mode=0750'])
     def limited(mib):
         return [*run, '--memory=' + str(mib) + 'm', '--memory-swap=' + str(mib + 512) + 'm']
@@ -182,11 +183,25 @@ def exercise(instance, ca, account, token, cookies, on_session=None):
         finally:
             conn.close()
 
-    service = sp.Popen([cfg['node'], app / 'cli.mjs', 'serve', instance], stdout=sp.PIPE,
-                       stdin=sp.DEVNULL, stderr=sp.DEVNULL)
+    started=time.monotonic()
+    with tempfile.TemporaryFile(dir='/tmp') as errors:
+        service = sp.Popen([cfg['node'], app / 'cli.mjs', 'serve', instance], stdout=sp.PIPE,
+                           stdin=sp.DEVNULL, stderr=errors)
+        diagnostic=os.dup(errors.fileno())
     try:
         check(select.select([service.stdout], [], [], 90)[0], 'Timed out before ready')
         ready = json.loads(service.stdout.readline() or b'{}')
+        if not ready:
+            # Only fixed failure categories from the synthetic guest, never a raw log.
+            status=service.wait(timeout=10)
+            log=os.pread(diagnostic,8192,0)
+            codes=['EADDRINUSE','ENOENT','EACCES','Release checksum mismatch','Unsupported release',
+                   'Service exited','Service startup timeout','Out of memory','Segmentation fault',
+                   'uncaught target signal','clock','SQLite','database','lock','TLS','migration','Service startup timeout']
+            print(json.dumps(dict(exit=status,causes=[k for k in codes if k.encode() in log])))
+        identity=ready.get('identityFailure')
+        print(json.dumps(dict(startupMs=round((time.monotonic()-started)*1000),
+            identityFailure=identity if identity in (None,'spawn_error','startup_timeout','process_exit') else 'other')))
         check(ready.get('event') == 'ready' and ready.get('origin') == cfg['origin'], 'Startup failure')
         check(ready.get('identityAvailable') is True, 'Identity unavailable')
         # Kernel binding stays private throughout. Verify the actual Linux socket.
@@ -229,6 +244,7 @@ def exercise(instance, ca, account, token, cookies, on_session=None):
                           'sampleSequence': seq, 'staleCookiesRejected': len(cookies)}))
         return cookie
     finally:
+        os.close(diagnostic)
         if service.poll() is None:
             service.terminate()
             check(service.wait(timeout=30) == 0, 'Service shutdown failed')

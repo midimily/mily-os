@@ -19,7 +19,21 @@ process.umask(0o077);
 const sha=x=>createHash('sha256').update(x).digest('hex');
 const json=x=>JSON.stringify(x,null,2)+'\n';
 const bytes=p=>readFileSync(regular(resolve(p)));
-const out=resolve(process.argv[2]??'artifacts/e042-platform'),dir=join(out,'E042');
+const finalKit=process.argv[2]==='--e047';
+const dual=finalKit||process.argv[2]==='--e045';
+const edition=finalKit?'E047':dual?'E045':'E042',tag=edition.toLowerCase();
+const out=resolve(process.argv[dual?3:2]??'artifacts/'+tag+'-platform'),dir=join(out,edition);
+function operatorSource(file){
+  const raw=bytes(file);
+  if(!dual)return raw;
+  const marker='DUAL=False  # fixed by signed build';
+  assert.equal(raw.toString().split(marker).length,2);
+  const text=raw.toString().replace(marker,'DUAL=True');
+  if(!finalKit)return text;
+  const combined='COMBINED=False  # fixed by signed build';
+  assert.equal(text.split(combined).length,2);
+  return text.replace(combined,'COMBINED=True');
+}
 const key=createPrivateKey(bytes(privateFile(resolve('.local/release-signing/test-ed25519-private.pem'))));
 const pub=createPublicKey(key);
 assert.equal(sha(pub.export({type:'spki',format:'der'})),'37b38a64f4b6767cfc8730b487ee3963b07b2a8c2effc0dda7cab27834910160');
@@ -31,16 +45,16 @@ for(const line of sums.toString().trimEnd().split('\n')){
   const [h,file]=line.split('  ');
   assert.equal(sha(bytes(join(base,file))),h,file);
 }
-const previous=resolve('artifacts/e038-platform/E038');
+const previous=resolve(finalKit?'artifacts/e045-platform/E045':dual?'artifacts/e042-platform/E042':'artifacts/e038-platform/E038');
 const priorSums=bytes(join(previous,'SHA256SUMS'));
-assert.equal(sha(priorSums),'77434d3e86169a1920b5302e4314907396894fa25f2713c53d74fdac733f7037');
+assert.equal(sha(priorSums),finalKit?'0857cf4824fa8575df62c6de44bd0459981348d3fab9493d6c7f46faf58e9d7f':dual?'0814b9fdcf6124075767b3944c479fabaa8c8090791d1ebf3fb8e5d88b4865ab':'77434d3e86169a1920b5302e4314907396894fa25f2713c53d74fdac733f7037');
 assert(verify(null,priorSums,pub,bytes(join(previous,'SHA256SUMS.sig'))));
 for(const line of priorSums.toString().trimEnd().split('\n')){
   const [digest,name]=line.split('  ');
   assert.equal(sha(bytes(join(previous,name))),digest,name);
 }
-const prior=readJson('artifacts/e038-platform/E038/index.json');
-assert.equal(prior.releaseId,'e038-d7ab1f6d10314276799f3974');
+const prior=readJson(join(previous,'index.json'));
+assert.equal(prior.releaseId,finalKit?'e045-df40dd6ab274bb70ce35dc7b':dual?'e042-90577ec204895ece92b71553':'e038-d7ab1f6d10314276799f3974');
 assert.equal(prior.manifest,manifest);
 assert.equal(prior.plan,pin);
 const home=resolve('.local/e034-owner'),ownerFile=join(home,'owner.pem');
@@ -60,9 +74,15 @@ function signed(path){
   assert(verify(null,data,pub,sig));
   put(path+'.sig',sig);
 }
-const app=join(dir,'app'),release=await buildApp(app,owner);
+const productionKey=dual?(await import('../e045/peer.mjs')).readCandidate(owner).toString():undefined;
+if(finalKit){
+  assert.equal(sha(productionKey),prior.productionOperatorKey);
+  assert.equal(hash('docs/integration/e039/manifest.json'),prior.productionManifest);
+  assert.equal(prior.productionDefault,'off');
+}
+const app=join(dir,'app'),release=await buildApp(app,owner,{productionKey});
 release.webBuild.usageProjection=1;
-release.buildId=release.buildId.replace('alpha-e033f-','alpha-e042-');
+release.buildId=release.buildId.replace('alpha-e033f-','alpha-'+tag+'-');
 const old=verifyRelease(previous+'/app');
 assert.deepEqual(release.compatibility,old.compatibility);
 for(const [file,h] of Object.entries(old.files)){
@@ -75,14 +95,25 @@ await build({...opts,entryPoints:['deploy/e042/cold-cli.mjs'],target:'node24',ou
 await build({...opts,entryPoints:['deploy/e034/control.mjs'],target:'node24',outfile:join(dir,'control.mjs'),
   define:{MILY_OPERATOR_PUBLIC_KEY:JSON.stringify(owner),MILY_TEST_PROPOSAL:JSON.stringify(proposal)}});
 await build({...opts,entryPoints:['scripts/release/e034/issue.mjs'],target:'node22',outfile:join(out,'issue.mjs')});
+if(dual){
+  const pilot=createProposal('production','-',resolve('docs/integration/e039/manifest.json'));
+  const define={MILY_OPERATOR_PUBLIC_KEY:JSON.stringify(owner),MILY_PRODUCTION_PUBLIC_KEY:JSON.stringify(productionKey),
+    MILY_PRODUCTION_PROPOSAL:JSON.stringify(pilot)};
+  await build({...opts,entryPoints:['deploy/e045/control.mjs'],target:'node24',outfile:join(dir,'pilot.mjs'),define});
+  await build({...opts,entryPoints:['scripts/release/e045/owner.mjs'],target:'node22',outfile:join(out,'owner.mjs'),
+    define:finalKit?{...define,MILY_RENEW_ONLY:'true'}:define});
+  if(finalKit)await build({...opts,entryPoints:['scripts/release/e045/owner.mjs'],target:'node22',outfile:join(out,'window.mjs'),
+    define:{...define,MILY_FIRST_WINDOW:'true'}});
+}
 for(const [name,source] of Object.entries({'core.py':base+'/upgrade.py','instance.py':base+'/instance.py',
   'inspect.py':base+'/inspect.py','upgrade.py':'deploy/e034/upgrade.py','worker.py':'deploy/e034/worker.py'}))
-  put(join(dir,name),bytes(source));
+  put(join(dir,name),name==='upgrade.py'?operatorSource(source):bytes(source));
 for(const name of ['usage.py','mily-ai-usage.timer','mily-ai-usage.service'])
   put(join(dir,name),bytes('deploy/e041/'+name));
 put(join(dir,'test-signing-public.pem'),publicPem);
-const archive='mily-os-platform_0.1.0-alpha.1-test.e042_debian12_amd64.tar.gz';
-const inputs={version:'0.1.0-alpha.1-test.e042',role:'platform',from:prior.releaseId,buildId:release.buildId,
+const archive='mily-os-platform_0.1.0-alpha.1-test.'+tag+'_debian12_amd64.tar.gz';
+const inputs={version:'0.1.0-alpha.1-test.'+tag,role:'platform',from:prior.releaseId,buildId:release.buildId,
+  ...(dual?{productionOperatorKey:sha(productionKey),productionDefault:'off',productionManifest:hash('docs/integration/e039/manifest.json')} : {}),
   baseInventory:prior.baseInventory,origin:prior.origin,template:sha(json(release)),
   operatorKey:sha(owner),manifest,plan:pin,environment:'test',arch:'amd64',debian:'12',
   tooling:Object.fromEntries(files(dir).sort().filter(f=>dirname(f)===dir).map(f=>[relative(dir,f),hash(f)])),
@@ -104,10 +135,10 @@ for(const file of files(dir)){
   chmodSync(file,0o644);
   for(let p=dirname(file);p!==out;p=dirname(p))chmodSync(p,0o755);
 }
-execFileSync('python3',['-I','-B','scripts/release/archive.py',out,'E042',join(out,archive)]);
+execFileSync('python3',['-I','-B','scripts/release/archive.py',out,edition,join(out,archive)]);
 signed(join(out,archive));
 put(join(out,'test-signing-public.pem'),publicPem);
-put(join(out,'field.py'),bytes('scripts/release/e034/field.py'));
+put(join(out,'field.py'),operatorSource('scripts/release/e034/field.py'));
 put(join(out,'field.sh'),bytes('scripts/release/e029/field.sh'));
 put(join(out,'hosts.json'),json({B:'64.176.43.239'}));
 // Only the two changed R3 inputs travel with the Mac kit. No runtime or private ledger.
@@ -120,7 +151,7 @@ assert.equal(sha(cost),'58a390a3aa6109dccb09e0613b0644fdb99d12eff79b6b591b9868ba
 put(join(out,'limit.py'),bytes('scripts/release/e041/remote.py'));
 put(join(out,'patch.json'),json([Buffer.from(json({manifest:sha(sumsR3)})).toString('base64'),
   sumsR3.toString('base64'),cost.toString('base64')]));
-const operator=Object.fromEntries(['issue.mjs','field.py','field.sh','hosts.json','limit.py','patch.json'].map(f=>[f,hash(join(out,f))]));
+const operator=Object.fromEntries(['issue.mjs','field.py','field.sh','hosts.json','limit.py','patch.json',...(dual?['owner.mjs']:[]),...(finalKit?['window.mjs']:[])].map(f=>[f,hash(join(out,f))]));
 const index={...identity,archive,sha256:hash(join(out,archive)),inventory:sha(checks),operator};
 put(join(out,'release-index.json'),json(index));
 signed(join(out,'release-index.json'));

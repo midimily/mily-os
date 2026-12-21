@@ -1,10 +1,32 @@
 # 米立AI · mily-os
 
-米立AI是面向内部运维的多业务智能监控维护系统，计划基于 cloudflare-os 二次开发，运行于独立的 VPS B。本阶段唯一真实交接对象为运行于 VPS A 的微搭AI（vite-ai）。
+米立AI是面向内部运维的多业务智能监控维护系统，计划基于 cloudflare-os 二次开发，部署在独立主机上。本阶段与微搭 AI（vite-ai）进行生产交接。
 
 米立AI负责接入标准、通用工具、授权接收、监控与告警、集中式只读 AI。微搭AI在自己的仓库独立实现和维护业务采集与上报。双方按同一组版本完成 P6 联调、验收与交接后，米立AI进入 Beta。生产操作由人工审阅执行。
 
 ## 当前状态
+
+**公众号队列维护入口**　在原 Mac 用 `pnpm --silent platform:wechat` 离线验签。维护人使用 `pnpm --silent platform:wechat run` 按现场状态继续准备、合并升级或已批准的限时试运行。窗口内自动比对三轮网页展示和发送回执，常驻需另批。[操作卡与紧急停发](docs/releases/WECHAT_TRIAL.md)。
+
+**2026-12-21 · [mily-os E047 合并发布](docs/acceptance/E047_ALPHA_2026-12-21.md)**　mily-os 于 17:40 切换到 E047。5 个数据库、8 份归档和费用账本已隔离复核，生产 v1 双路有新数据，测试 1.2.0 读回成功。公众号首报与全天稳定性分别核对，首报无需等到次日。原 Mac 用 `pnpm --silent platform:alpha` 查看进度。[发布与回退手册](docs/releases/VPS_E047.md)。
+
+## 历史记录
+
+**2026-12-21 16:00 · [Alpha 发布进度](docs/acceptance/ALPHA_PROGRESS_2026-12-21.md)**　原 Mac 运行 `pnpm --silent platform:alpha` 汇总本机双机回执。A 因 I/O 保护暂停，B 继续运行 E045，待核对升级副本。网站新增发布进度页已通过隔离回环，尚未上线。生产 v2 仍关闭。
+
+**2026-12-21 · [E046 Alpha 发布核对](docs/acceptance/E046_ALPHA_2026-12-21.md)**　B 端沿用 E045，无需重启。两路自然归档和 test 1.2.0 的历史读回已核实。A 端旧回执触发存储保护，待 v1.1 现场复查和 B 端隔离恢复。原 Mac 运行 `pnpm --silent platform:e046:alpha` 可生成双机离线报告。生产 v2 保持关闭。[发布与冷恢复手册](docs/releases/E046_ALPHA.md)。
+
+**2026-12-21 12:45 · [E045-B 现场升级确认](docs/acceptance/E045_FIELD_2026-12-21.md)** B 已启用目标版本，74 秒内生产 v1 双路均有新增，test 1.2.0 登记保留。生产 v2 仍关闭。原 Mac 可用 `pnpm --silent platform:e045:joint check` 只读核对轮换、备份候选时间和测试计划。以下记录保留各次取证时的结论。
+
+**2026-12-21 · [E045-C 公众号执行队列首批核对](docs/releases/E045_FIRST_WINDOW.md)** 沿用 E045-B。微搭 AI v1.8.1 实际发送模块与双环境回环联调通过。B 升级后可用 `pnpm --silent platform:e045:window check` 只读核对双路新增入库。30 分钟试运行方案待双方专项确认，生产 v2 保持关闭。见[验收记录](docs/acceptance/E045_FIRST_2026-12-21.md)。
+
+**2026-12-21 · [E045-B 与微搭 AI v1.8.1 完整复核](docs/acceptance/E045_PAIR_2026-12-21.md)** 双方签名、单项清单和生产审批公钥匹配。13 个 Debian 文件已比对。新增纯离线发布预检 `pnpm --silent platform:e045:preflight`。P0 仍在补证，P1 三项提前核验。B 未实装 E045，生产准入保持 `hold`。
+
+**2026-12-21 · [E045-B 生产接收候选版](docs/releases/VPS_E045.md)** 已签名并完成隔离验收。[微搭 AI v1.8.1](docs/integration/E045_RECEIVER_REVIEW.md) 的生产公钥已匹配。首项限公众号执行队列，每 UTC 日计划 288 / 320 点。测试 1.2.0、生产 v1 和生产单项分开核对。尚未发布，生产 v2 维持关闭。见[低配、归档及准入记录](docs/acceptance/P0_E045B_2026-12-21.md)。以下按时间保留历史结论。
+
+**2026-12-21 · [E045-A 公众号执行队列生产准入评审](docs/integration/E045_SENDER_REVIEW.md)**。微搭 AI v1.8 签名、单项清单与隔离轮换撤权复核通过。该包固定了 E042 的测试审批公钥，需用独立生产候选公钥重打包。维持 `hold`，未签发生产授权、交付令牌或启用生产 v2。
+
+**2026-12-21 · [E044-G 四项测试首批可见](docs/integration/E044_TEST_HANDOFF.md)**。`vite-ai/test` 已切换至 1.2.0。09:49 首批四项合成样例均已在页面显示，均为部分有效。生产 v1 基础检查 7/12 有效，生产 v2 保持关闭。B 当前进程于 09:48 启动，全天连续性待复查。已见 6 份归档，其中 4 份做过文件与行摘要核验。[研发台账](docs/progress/ENGINEERING_LOG.md)。
 
 **2026-12-19 · [E044 双机复查与测试授权](docs/integration/E044_TEST_HANDOFF.md)**。B 已确认实装 E042。Mac 维护工具适配微搭 AI v1.3，1.2.0 四项清单在隔离环境完成切换演练。22:23 已完成 v1.3 首轮双机复查，应用序号均为 3499。存储保护跳采一次，审批常驻待核。test 未登记，全天与双路自然归档待核。生产 v2 继续关闭。[验收记录](docs/acceptance/P0_E044_2026-12-19.md)。
 

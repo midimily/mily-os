@@ -50,7 +50,7 @@ export async function stagePilot({source,destination,pem,grant,action}) {
   const registry=new PlatformRegistry(path,{productionApproval:a});
   try {
     if(action==='enroll'){
-      const proposal=createProposal('production','-',manifest);
+      const proposal=typeof MILY_PRODUCTION_PROPOSAL==='undefined'?createProposal('production','-',manifest):MILY_PRODUCTION_PROPOSAL;
       check(proposal.manifest_sha256===pilotManifest);
       const keys=registry.enroll(pilotPolicy());
       const pending=registry.propose(keys.publisher,proposal);

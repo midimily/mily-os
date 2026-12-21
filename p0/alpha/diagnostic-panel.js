@@ -1,4 +1,5 @@
 import {groups} from './product.mjs';
+import {displayRollout} from './release-panel.js';
 
 const names={cpu:'CPU',memory:'内存',disk:'根分区',inode:'Inode',uptime:'运行时长',
   service:'主服务进程',live:'存活探测 live',ready:'就绪探测 ready',
@@ -216,7 +217,7 @@ export function deadlines(data,b) {
   if(limits.some(t=>!Number.isSafeInteger(t)||t<=now))throw Error('expired');
   return Math.min(...limits)-now;
 }
-export function watchDiagnostics(root,b,request,denied,insights=false) {
+export function watchDiagnostics(root,b,request,denied,insights=false,rollout=false) {
   let stopped=false,poll,expiry;
   const controller=new AbortController();
   root.textContent='正在读取接入记录…';
@@ -229,7 +230,7 @@ export function watchDiagnostics(root,b,request,denied,insights=false) {
       const left=deadlines(data,b)-Math.ceil(Math.max(performance.now()-start,Date.now()-wall));
       if(left<=0)throw Error('expired');
       clearTimeout(expiry);
-      (insights?displayInsights:display)(root,data);
+      (rollout?displayRollout:insights?displayInsights:display)(root,data);
       expiry=setTimeout(()=>{if(!stopped)root.textContent='证据或授权已到期，正在重新核对…';},Math.min(left,2147483647));
       delay=Math.min(delay,Math.max(1000,left));
     } catch(error) {

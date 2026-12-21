@@ -57,6 +57,7 @@ def export(version, receipt, field, info, directory):
                 and path.stat().st_size==len(raw) and path.read_bytes()==raw)
     print(json.dumps(dict(file=str(path),sha256=sha,revision=version,reported=False)),file=sys.stderr)
     print(raw.decode(),end='')
+    return path
 
 
 def main(args):

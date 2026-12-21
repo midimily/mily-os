@@ -5,7 +5,7 @@
       "id": "target_os",
       "requiredBy": "P0",
       "type": "string",
-      "description": "VPS B或等价隔离Linux测试机的OS版本",
+      "description": "mily-os 主机或等价隔离 Linux 测试机的 OS 版本",
       "value": null
     },
     {
@@ -54,7 +54,7 @@
       "id": "metric_transport",
       "requiredBy": "P3",
       "type": "string",
-      "description": "A/B私网拉取或仅出站的约束",
+      "description": "vite-ai 与 mily-os 私网拉取或仅出站的约束",
       "value": null
     },
     {
@@ -82,7 +82,7 @@
       "id": "watchdog_service",
       "requiredBy": "P0",
       "type": "string",
-      "description": "独立于A/B的失联检测方案",
+      "description": "独立于 vite-ai 和 mily-os 的失联检测方案",
       "value": null
     },
     {
