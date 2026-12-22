@@ -6,11 +6,17 @@
 
 ## 当前状态
 
-**公众号队列维护入口**　在原 Mac 用 `pnpm --silent platform:wechat` 离线验签。维护人使用 `pnpm --silent platform:wechat run` 按现场状态继续准备、合并升级或已批准的限时试运行。窗口内自动比对三轮网页展示和发送回执，常驻需另批。[操作卡与紧急停发](docs/releases/WECHAT_TRIAL.md)。
+**2026-12-22 17:11 · [mily-os E050 已上线](docs/acceptance/E050_RELEASE_2026-12-22.md)**　新版监控总览、服务心跳和移动导航已发布。公网三项资源与签名包一致，保留 vite-ai 生产授权和 AI 定时器。[发布与回退](docs/releases/VPS_E050.md)
 
-**2026-12-21 · [mily-os E047 合并发布](docs/acceptance/E047_ALPHA_2026-12-21.md)**　mily-os 于 17:40 切换到 E047。5 个数据库、8 份归档和费用账本已隔离复核，生产 v1 双路有新数据，测试 1.2.0 读回成功。公众号首报与全天稳定性分别核对，首报无需等到次日。原 Mac 用 `pnpm --silent platform:alpha` 查看进度。[发布与回退手册](docs/releases/VPS_E047.md)。
+**2026-12-22 · [mily-os E049 生产记录](docs/acceptance/E049_ALPHA_2026-12-22.md)**　公众号队列跨升级持续入库，智能诊断每 5 分钟在平台分析一次。vite-ai 企微机器人已独立登记并核对两轮生产入库，[生产记录](docs/acceptance/E049_BOT_2026-12-22.md) · [维护与回退](docs/releases/VPS_E049_BOT.md) · [模型维护](docs/releases/VPS_E049.md)
+
+**2026-12-22 · [mily-os E048 已上线](docs/acceptance/E048_ALPHA_2026-12-22.md)**　登录后可在账号旁修改密码。vite-ai 公众号执行队列已启用生产定时上报，第 2 代授权的首个入库回执为序号 4。计划每 5 分钟采集，授权在 2027-01-21 09:45:06（UTC+8）到期，需提前轮换。日常在产品总览查看接收时间，无需再次首签或启用。
+
+原 Mac 用 `pnpm --silent platform:alpha` 查看离线进度。需要核对发送与接收时用 `pnpm --silent platform:steady verify`。参见[公众号维护手册](docs/releases/VPS_E048.md)及[其余三项生产接入要求](docs/integration/E048_VITE_AI_NEXT.md)。
 
 ## 历史记录
+
+**2026-12-21 · [mily-os E047 合并发布](docs/acceptance/E047_ALPHA_2026-12-21.md)**　mily-os 于 17:40 切换到 E047。5 个数据库、8 份归档和费用账本已隔离复核，生产 v1 双路有新数据，测试 1.2.0 读回成功。公众号首报与全天稳定性分别核对，首报无需等到次日。原 Mac 用 `pnpm --silent platform:alpha` 查看进度。[发布与回退手册](docs/releases/VPS_E047.md)。
 
 **2026-12-21 16:00 · [Alpha 发布进度](docs/acceptance/ALPHA_PROGRESS_2026-12-21.md)**　原 Mac 运行 `pnpm --silent platform:alpha` 汇总本机双机回执。A 因 I/O 保护暂停，B 继续运行 E045，待核对升级副本。网站新增发布进度页已通过隔离回环，尚未上线。生产 v2 仍关闭。
 

@@ -15,6 +15,11 @@ export async function browserRun({ca,origin,session,other,expire,release,output=
   try {
     const context=await browser.newContext({viewport:{width:1280,height:850},locale:'zh-CN'});
     const page=await context.newPage(),errors=[];
+    const dashboard=release?.version.endsWith('e050');
+    async function navigate(id){
+      if(dashboard&&!await page.isVisible('#'+id))await page.click('#more');
+      await page.click('#'+id);
+    }
     page.setDefaultTimeout(7000);
     page.on('pageerror',error=>errors.push(error.message));
     async function checkFooter() {
@@ -29,6 +34,7 @@ export async function browserRun({ca,origin,session,other,expire,release,output=
     if(release) {
       await page.goto(origin);
       await page.locator('#login-form').waitFor();
+      if(dashboard||/e04[89]$/.test(release.version))assert(await page.locator('#change-password').isHidden());
       await checkFooter();
       await page.locator('footer').screenshot({path:join(output,'footer.png')});
     }
@@ -40,12 +46,34 @@ export async function browserRun({ca,origin,session,other,expire,release,output=
     };
     await login(other);
     assert(await page.locator('#resources').isHidden());
-    if(/e04[127]$/.test(release?.version)){
+    if(dashboard||/e04[12789]$/.test(release?.version)){
       await page.selectOption('#list','vite-ai/production');
       assert(await page.locator('#usage').isHidden());
     }
     await login(session);
-    if(release?.version.endsWith('.e047')){
+    if(dashboard||/e04[89]$/.test(release?.version)){
+      for(const width of [1280,390]){
+        await page.setViewportSize({width,height:844});
+        if(dashboard)await page.click('#account summary');
+        await page.click('#change-password');
+        const modal=page.locator('#password-dialog');
+        await modal.waitFor();
+        assert(await modal.evaluate(e=>e.scrollWidth<=e.clientWidth&&e.getBoundingClientRect().right<=innerWidth));
+        assert((await page.locator('#password-user').inputValue()).length>0);
+        await page.screenshot({path:join(output,'password-'+width+'.png')});
+        await page.fill('#current-password','synthetic-old-value');
+        await page.fill('#new-password','synthetic-new-value');
+        await page.fill('#repeat-password','synthetic-mismatch');
+        await page.click('#password-save');
+        await page.getByText('两次输入的新密码不一致。').waitFor();
+        await page.keyboard.press('Escape');
+        await modal.waitFor({state:'hidden'});
+        for(const field of ['current-password','new-password','repeat-password'])
+          assert.equal(await page.locator('#'+field).inputValue(),'');
+      }
+      await page.setViewportSize({width:1280,height:850});
+    }
+    if(dashboard||/e04[789]$/.test(release?.version)){
       const panel=page.locator('#diagnostic-panel');
       const show=async()=>{
         await page.click('#rollout');
@@ -69,10 +97,10 @@ export async function browserRun({ca,origin,session,other,expire,release,output=
       }
       await page.setViewportSize({width:1280,height:850});
     }
-    if(release&&/e0(3[678]|4[127])$/.test(release.version)) {
+    if(dashboard||release&&/e0(3[678]|4[12789])$/.test(release.version)) {
       await page.selectOption('#list','vite-ai/production');
-      if(/e04[127]$/.test(release.version))await (await import('../e041/browser.mjs')).checkUsage(page,output);
-      if(/e0(38|4[127])$/.test(release.version)) {
+      if(dashboard||/e04[12789]$/.test(release.version))await (await import('../e041/browser.mjs')).checkUsage(page,output);
+      if(dashboard||/e0(38|4[12789])$/.test(release.version)) {
         await page.locator('#trends').click();
         const trends=page.locator('#trend-panel');
         const chart=trends.locator('[role=slider]').first();
@@ -97,12 +125,16 @@ export async function browserRun({ca,origin,session,other,expire,release,output=
         await page.selectOption('#list','vite-ai/production');
         await page.setViewportSize({width:1280,height:850});
       }
-      if(/e04[257]$/.test(release.version)){
+      if(dashboard||/e04[25789]$/.test(release.version)){
         await page.locator('#insights').click();
         const center=page.locator('#diagnostic-panel');
-        await center.getByText('智能诊断中心').waitFor();
+        await center.getByText(dashboard?'本地检查':'智能诊断中心').waitFor();
         assert.match(await center.innerText(),/未调用 OpenAI/);
         await center.getByText('关键任务摘要尚未接入').waitFor();
+        if(dashboard||release.version.endsWith('e049')){
+          const {exerciseRobotCard}=await import('../e049/browser-bot.mjs');
+          await exerciseRobotCard(page,origin,dashboard);
+        }
         await center.locator('summary').first().click();
         await page.screenshot({path:join(output,'insights.png'),fullPage:true});
         await page.setViewportSize({width:390,height:844});
@@ -112,7 +144,7 @@ export async function browserRun({ca,origin,session,other,expire,release,output=
         await page.selectOption('#list','vite-ai/production');
         await page.setViewportSize({width:1280,height:850});
       }
-      await page.locator('#diagnostics').click();
+      await navigate('diagnostics');
       const panel=page.locator('#diagnostic-panel');
       await panel.locator('.diag-head').waitFor();
       assert.match(await panel.innerText(),/7 \/ 12 有效/);
@@ -123,9 +155,9 @@ export async function browserRun({ca,origin,session,other,expire,release,output=
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
       await page.screenshot({path:join(output,'diagnostic-mobile.png'),fullPage:true});
       await page.selectOption('#list','vite-ai/test');
-      await page.locator('#diagnostics').click();
+      await navigate('diagnostics');
       await panel.getByText(/2 \/ 2000 点/).waitFor();
-      if(/e0(3[78]|4[127])$/.test(release.version)) {
+      if(dashboard||/e0(3[78]|4[12789])$/.test(release.version)) {
         await panel.getByText('生效清单 1.1.0').waitFor();
         await panel.getByText('变更明细与版本核对').click();
         await panel.getByText(/清单 SHA-256 c7703d85/).waitFor();
@@ -153,7 +185,7 @@ export async function browserRun({ca,origin,session,other,expire,release,output=
       await page.locator('#refresh').click();
       await page.waitForFunction(()=>typeof window.resumeTest==='function');
       await page.selectOption('#list','vite-ai/production');
-      await page.locator('#diagnostics').click();
+      await navigate('diagnostics');
       await panel.getByText(/暂无可见计划/).waitFor();
       await page.evaluate(()=>window.resumeTest());
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve())));
@@ -162,7 +194,7 @@ export async function browserRun({ca,origin,session,other,expire,release,output=
       await page.selectOption('#list','vite-ai/test');
     }
     const open=async()=>{
-      await page.locator('#resources').click();
+      await navigate('resources');
       await page.getByText('85.00%',{exact:true}).waitFor();
       assert.equal(await page.locator('.resource-card').count(),2);
     };
@@ -190,7 +222,7 @@ export async function browserRun({ca,origin,session,other,expire,release,output=
         return Response.json(saved);
       };
     });
-    await page.locator('#resources').click();
+    await navigate('resources');
     await page.waitForFunction(()=>window.captured===200);
     await page.selectOption('#list','vite-ai/production');
     await page.evaluate(()=>window.release());
@@ -198,6 +230,11 @@ export async function browserRun({ca,origin,session,other,expire,release,output=
     await checkFooter();
     if(release) {
       assert.match(await page.locator('.score strong').innerText(),/7\s*\/\s*12/);
+      if(dashboard){
+        await page.click('.counter.unknown');
+        await page.locator('.service .beats i').first().waitFor();
+        assert.equal(await page.locator('.service .beats i').count(),180);
+      }
       assert.match(await page.locator('.explanation').innerText(),/未启用 ready.*4 项结果未知/);
       await page.screenshot({path:join(output,'overview.png'),fullPage:true});
     }

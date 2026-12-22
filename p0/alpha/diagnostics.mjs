@@ -1,4 +1,6 @@
 import {prioritize} from '../platform/diagnosis.mjs';
+import {readCycle} from '../platform/cycle-bridge.mjs';
+import {canViewUsage} from '../platform/usage.mjs';
 import {DatabaseSync} from 'node:sqlite';
 import {lstatSync,mkdtempSync,opendirSync,realpathSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -71,7 +73,13 @@ export function readDiagnostics({store,receiver,pulse,resources,rejections},toke
   const platform={pulse:pulse.report(now),archive:archiveEvidence(scope,rows?.installationId)};
   const sessionUntil=store.describeSession(token).expiresAt*1000;
   const extension=resources?.diagnostics(token,scope,now)??null;
-  const authorizationExpiresAt=Math.min(sessionUntil,extension?.authorizationExpiresAt??sessionUntil);
+  let robot;
+  if(canViewUsage(fence.subject,fence.business)&&extension?.planRevision){
+    platform.analysis=readCycle(resources,extension,now);
+    robot=resources?.botEvidence?.(now);
+    platform.robot=robot?.point??null;
+  }
+  const authorizationExpiresAt=Math.min(sessionUntil,extension?.authorizationExpiresAt??sessionUntil,robot?.until??sessionUntil);
   store.finishBusinessMonitoringRead(token,fence);
   demand(authorizationExpiresAt>Date.now(),403,'access_expired');
   return {scope,evaluatedAt:now,authorizationExpiresAt,health:snapshot.health,coverage:snapshot.coverage,

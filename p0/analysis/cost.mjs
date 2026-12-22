@@ -45,7 +45,9 @@ export function reservationTerms(policy) {
   // Use operator-approved worst-case rates incl. any applicable surcharges.
   requireCost(typeof model==='string'&&/^[a-z0-9.-]{2,72}-\d{4}-\d{2}-\d{2}$/.test(model)&&
     [inputRate,outputRate,inputCeiling,dailyCalls,validUntil].every(n=>uint(n)&&n>0)&&
-    dailyCalls<=50&&inputCeiling>=8192,'invalid_price_policy');
+    (dailyCalls<=50||(policy.mode==='five_minute'&&dailyCalls===288&&
+      model==='gpt-5.4-nano-2026-03-17'&&inputRate===200&&outputRate===1250&&inputCeiling===8192))&&
+    inputCeiling>=8192,'invalid_price_policy');
   const dailyLimit=policy.dailyLimitNanoUsd??MONTHLY_LIMIT;
   requireCost(uint(dailyLimit)&&dailyLimit<=MONTHLY_LIMIT,'invalid_daily_cap');
   const max=inputRate*inputCeiling+outputRate*OUTPUT_LIMIT;

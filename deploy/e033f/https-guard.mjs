@@ -118,6 +118,7 @@ function checkedServer(options, handler, bindHost) {
     }
   }, (req, res) => {
     const login = req.method === 'POST' && req.url === '/monitor/api/login';
+    const auth = login || (req.method === 'POST' && req.url === '/monitor/api/password');
     if (login) res.once('finish', () => audit(res.statusCode === 200 ? 'login_success' : 'login_failure', res.statusCode));
     const refuse = status => {
       res.writeHead(status, {'Cache-Control': 'no-store', Connection: 'close',
@@ -136,9 +137,9 @@ function checkedServer(options, handler, bindHost) {
     const collector = req.method === 'POST' && ['/collector/v1/host', '/collector/v1/application'].includes(req.url);
     const batch = req.method === 'POST' && req.url === '/collector/v2/batches';
     if (!/^\d{1,4}$/.test(length)) return refuse(400);
-    if (Number(length) > (batch ? BATCH_BYTES : collector ? 4096 : login ? 512 : 0))
+    if (Number(length) > (batch ? BATCH_BYTES : collector ? 4096 : auth ? 512 : 0))
       return refuse(batch ? 413 : 400);
-    if (login) {
+    if (auth) {
       if (req.headers.origin !== origin || req.headers['sec-fetch-site'] !== 'same-origin' ||
           req.headers['x-mily-request'] !== 'monitor') return refuse(403);
       if (!allowLogin(req.socket.remoteAddress)) return refuse(429);

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {rolloutState} from '../p0/alpha/release-panel.js';
 import {release} from '../scripts/release/e046/review.mjs';
-import {candidate,dayEvidence,delivery,rotationProof,round} from '../scripts/release/alpha/round.mjs';
+import {accountRelease,candidate,cycleRelease,dashboardRelease,dayEvidence,delivery,rotationProof,round,steadyEvidence} from '../scripts/release/alpha/round.mjs';
 import {next,render} from '../scripts/release/alpha/page.mjs';
 import {displayProgress,route} from '../scripts/release/alpha/wechat-flow.mjs';
 
@@ -217,6 +217,19 @@ test('a full graph cannot substitute for one process, resources and committed ar
   assert.equal(dayEvidence(independent,t-1).state,'unknown');
 });
 
+test('E050 cannot reuse E049 arrival evidence or belong to the test scope',()=>{
+  const f=field(false),older=field(true);
+  for(const row of [f.b,f.archives,f.joint])row.release=dashboardRelease;
+  for(const row of [older.b,older.archives,older.joint])row.release=cycleRelease;
+  const empty={at:null,issues:['source_missing']};
+  const r=round(empty,f,[],[older],now);
+  assert.equal(r.release,dashboardRelease);
+  assert.equal(r.proof,null);
+  assert.equal(r.decision,'hold');
+  f.b.scope='vite-ai/test';
+  assert.equal(round(empty,f,[],[],now).receiver,null);
+});
+
 test('candidate progress cannot inherit a previous release, or grant visibility from another scope',()=>{
   const f=field(false);
   for(const row of [f.b,f.archives,f.joint])row.release=candidate;
@@ -229,6 +242,36 @@ test('candidate progress cannot inherit a previous release, or grant visibility 
   assert.match(render(r),/mily-os · 接收/);
   f.b.scope='vite-ai/test';
   assert.equal(round(empty,f,[],[],now).receiver,null);
+});
+
+test('steady operator evidence is bound to one production sample and never promotes historical load evidence',()=>{
+  const f=field(false),b=f.b;
+  for(const item of [b,f.joint,f.archives])item.release=accountRelease;
+  b.productionV2=null;
+  b.pilot={state:'configured',revision:'1.0.0',generation:2,issuedAt:now-800000,
+    committedAt:now-780000,expiresAt:now-800000+30*86400000,used:1,remaining:319,lastReceivedMs:now-80000};
+  const pair={at:now,release:b.release,scope:b.scope,metric:'wechat-execution',generation:2,
+    expiresAt:b.pilot.expiresAt,sequence:4,observedAt:now-81000,receivedAt:now-80000,
+    acknowledgedAt:now-79800,timer:'active',queued:0,productionHealth:'unknown'};
+  const r=round({at:null,issues:['source_missing']},f,[],[],now);
+  r.steady=steadyEvidence(b,pair,now);
+  assert.equal(r.steady.recent,true);
+  assert.match(render(r),/已核对序号 4/);
+  assert.doesNotMatch(render(r),/常驻需另行批准|限时首报|人工停发|等待本代首报/);
+  assert.equal(r.decision,'hold');
+  assert.equal(r.pairedAtRead,false);
+  assert.equal(r.day.state,'collecting');
+  r.at=now+600000;
+  r.steady=steadyEvidence(b,pair,r.at);
+  assert.match(render(r),/历史入库记录/);
+  assert.equal(next(r)[2],'');
+  for(const patch of [{release:candidate},{scope:'vite-ai/test'},{generation:1},{metric:'approval-notice'},
+    {at:now+1},{expiresAt:now},{sequence:3},{sequence:'4'},{timer:'inactive'},{queued:1},
+    {receivedAt:now-81000},{acknowledgedAt:now-65000},{observedAt:now-900000},{productionHealth:'ok'}])
+    assert.equal(steadyEvidence(b,{...pair,...patch},now),null);
+  assert.equal(steadyEvidence(b,pair,pair.expiresAt),null);
+  assert.equal(steadyEvidence({...b,serviceStartedAtMs:now-1000},pair,now),null);
+  assert.equal(steadyEvidence({...b,pilot:{state:'revoked'}},pair,now),null);
 });
 
 test('first window and renewal count only committed in-generation receipts, revocation needs verification',()=>{

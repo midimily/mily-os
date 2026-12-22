@@ -79,7 +79,7 @@ def run_lab(root, files, profile, *, background=None, phase_input=None):
            '--cpus=1', '--pids-limit=256',
            '--mount', 'type=volume,src=' + volume + ',dst=/lab,volume-nocopy']
 
-    if any(str(dest) in ('E041/usage.py','E042/usage.py','E045/usage.py','E047/usage.py') for _,dest in files):
+    if any(str(dest) in ('E041/usage.py','E042/usage.py','E045/usage.py','E047/usage.py','E048/usage.py','E049/usage.py','E050/usage.py') for _,dest in files):
         run.extend(['--tmpfs','/run/mily-ai-usage:rw,nosuid,nodev,noexec,size=1m,uid=1000,gid=1000,mode=0750'])
     def limited(mib):
         return [*run, '--memory=' + str(mib) + 'm', '--memory-swap=' + str(mib + 512) + 'm']

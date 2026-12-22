@@ -130,8 +130,8 @@ def pilot(src, action, payload, service, migration):
         return state
 
 
-def isolate_production(dest):
-    folder=directory(dest,'resources-production')
+def isolate_production(dest,name='resources-production'):
+    folder=directory(dest,name)
     if not folder:
         return
     (folder/'activation.json').unlink(missing_ok=True)
@@ -223,8 +223,8 @@ def restore_check(tx, service, migration):
         shutil.copytree(saved, dest, symlinks=True)
         require(service.inventory(dest)==expected, 'Restore inventory mismatch')
         service.validate(migration, dest, ROOT)
-        for name in ('identity.sqlite','monitoring.sqlite','receiver.sqlite','trends.sqlite','resources/platform.sqlite','resources-production/platform.sqlite'):
-            if name not in expected and name.startswith(('trends','resources/','resources-production/')):
+        for name in ('identity.sqlite','monitoring.sqlite','receiver.sqlite','trends.sqlite','resources/platform.sqlite','resources-production/platform.sqlite','resources-bot/platform.sqlite'):
+            if name not in expected and name.startswith(('trends','resources/','resources-production/','resources-bot/')):
                 continue
             file=private(dest/name)
             with closing(sqlite3.connect(file.as_uri()+'?mode=ro',uri=True,timeout=1)) as db:
@@ -250,6 +250,7 @@ def restore_check(tx, service, migration):
             control('disable-test', b'', dest/'resources')
             require(test_state(dest)['test']=='disabled', 'Unexpected restored authorization')
         isolate_production(dest)
+        isolate_production(dest,'resources-bot')
         service.validate(migration, dest, ROOT)
         require(service.inventory(saved)==expected, 'Backup changed while restoring')
         return dict(transaction=tx, restoreVerified=True, isolated=True, started=False, dataRestored=False,
@@ -365,6 +366,14 @@ def run(action, tx, payload):
     service = load(HERE/'instance.py')
     migration = load(ROOT/'migrate.py')
     src = private(private(BASE, True)/'instance', True)
+    if action=='bot-status':
+        require(not payload, 'Unexpected robot input')
+        result=json.loads(subprocess.check_output([ROOT/'bin/node',HERE/'bot-cli.mjs','status',src],
+                          input=b'',timeout=35))
+        require(result['state'] in ('absent','configured','expired','revoked'), 'Unknown robot state')
+        window=result.get('window')
+        return dict(state=result['state'],generation=result.get('generation'),issuedAt=result.get('issuedAt'),
+                    expiresAt=result.get('expiresAt'),lastReceivedMs=window and window['received'])
     if action in ('production-status','authorize-production','rotate-production','revoke-production',
                   'validate-authorize-production','validate-rotate-production','validate-revoke-production'):
         if action not in ('production-status','revoke-production','validate-revoke-production'):

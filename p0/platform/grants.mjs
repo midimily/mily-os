@@ -2,7 +2,7 @@
 // A restored database has audit records but no live credentials.
 import {createHash,randomBytes} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
-import {pilotPolicy} from './production.mjs';
+import {pilotPolicy,botPolicy} from './production.mjs';
 
 export const roles=['publisher','reviewer','collector','reader','analyst'];
 const DAY=86400000;
@@ -44,7 +44,7 @@ export class Grants {
     ensure(Number.isSafeInteger(ttlMs)&&ttlMs>=60000&&ttlMs<=90*DAY,'invalid_grant_ttl');
     // The offline installer may import only a verifier. The collector
     // credential itself never needs to travel to the platform during setup.
-    if(offlineDigest!==undefined)ensure((policy.environment==='test'||isDeepStrictEqual(policy,pilotPolicy()))&&
+    if(offlineDigest!==undefined)ensure((policy.environment==='test'||isDeepStrictEqual(policy,pilotPolicy())||isDeepStrictEqual(policy,botPolicy()))&&
       ['reader','collector'].includes(role)&&
       /^[0-9a-f]{64}$/.test(offlineDigest),'invalid_offline_grant');
     const key=offlineDigest===undefined?randomBytes(32).toString('hex'):undefined;

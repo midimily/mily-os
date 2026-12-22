@@ -22,7 +22,7 @@ function size(path) {
 }
 export function operatingSample(receiver,run,release) {
   const id=safe(()=>receiver.activeId(production));
-  const stores=['resources','resources-production'].map(d=>size(d+'/platform.sqlite')).filter(n=>n!==null);
+  const stores=['resources','resources-production','resources-bot'].map(d=>size(d+'/platform.sqlite')).filter(n=>n!==null);
   return {run,release,memory:memory('memory.current'),swap:memory('memory.swap.current'),webRss:process.memoryUsage.rss(),
     available:safe(()=>Number(readFileSync('/proc/meminfo','utf8').match(/^MemAvailable:\s+(\d+) kB/m)[1])*1024),
     receiver:size('receiver.sqlite'),resources:stores.length?stores.reduce((a,b)=>a+b,0):null,history:size('trends.sqlite'),

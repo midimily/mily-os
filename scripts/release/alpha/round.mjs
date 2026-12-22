@@ -7,6 +7,9 @@ import {root} from '../../lib/foundation.mjs';
 import {latestReceipt,jointState,reviewField,pendingPhases} from '../e045/admission.mjs';
 import {review,release as previous} from '../e046/review.mjs';
 
+export const cycleRelease='e049-8991974bfd505950d7657794';
+export const dashboardRelease='e050-c6ef1ebff0667346cead9d03';
+export const accountRelease='e048-fe5c42ec7f1aa9ae3a5bf0b8';
 export const candidate='e047-08cae2ee82922ed28e1018b5';
 const scope='vite-ai/production';
 const channels=['host','application'];
@@ -37,7 +40,7 @@ export function history(dir=join(root,'.local/e045')){
 }
 
 function bound({b,archives:a},now){
-  return b?.format===1&&[previous,candidate].includes(b.release)&&b.scope===scope&&a?.release===b.release&&a.scope===scope&&
+  return b?.format===1&&[previous,candidate,accountRelease,cycleRelease,dashboardRelease].includes(b.release)&&b.scope===scope&&a?.release===b.release&&a.scope===scope&&
     dateOk(b.serviceStartedAtMs)&&dateOk(b.observedAt)&&b.observedAt>=b.serviceStartedAtMs&&b.observedAt<=now&&
     b.serviceStartedAtMs===a.serviceStartedAtMs&&b.observedAt===a.observedAt&&b.restarts===0&&
     b.serviceMinutes===Math.floor((b.observedAt-b.serviceStartedAtMs)/60000)&&
@@ -142,7 +145,7 @@ export function rotationProof(latest,prior,now){
 export function dayEvidence(field,now){
   const {b,archives,cold,sealed}=field;
   const op=b?.operating;
-  if(![previous,candidate].includes(b?.release)||b.scope!==scope||b.format!==1||!dateOk(b.observedAt)||
+  if(![previous,candidate,accountRelease,cycleRelease,dashboardRelease].includes(b?.release)||b.scope!==scope||b.format!==1||!dateOk(b.observedAt)||
      !dateOk(b.serviceStartedAtMs)||
      b.observedAt>now||b.observedAt<b.serviceStartedAtMs||!Array.isArray(b.gaps)||
      b.serviceMinutes!==Math.floor((b.observedAt-b.serviceStartedAtMs)/60000))return {state:'unknown'};
@@ -168,7 +171,7 @@ export function dayEvidence(field,now){
 // current generation and occur before expiry, including after a renewal.
 export function delivery(b){
   const p=b?.pilot;
-  if(!p||![previous,candidate].includes(b.release)||b.scope!==scope||!dateOk(b.observedAt))return {state:'unknown'};
+  if(!p||![previous,candidate,accountRelease,cycleRelease,dashboardRelease].includes(b.release)||b.scope!==scope||!dateOk(b.observedAt))return {state:'unknown'};
   if(['absent','revoked'].includes(p.state)&&b.productionV2===false)return {state:p.state};
   if(!['configured','expired'].includes(p.state)||p.revision!=='1.0.0'||
       !Number.isSafeInteger(p.generation)||p.generation<1||
@@ -183,11 +186,30 @@ export function delivery(b){
     last:received?p.lastReceivedMs:null,expires:p.expiresAt,used:p.used,remaining:p.remaining};
 }
 
+// The local verifier compares the two clocks at capture time. A saved pair
+// describes just that sample, never the current state of the sender or its load.
+export function steadyEvidence(b,pair,now){
+  const x=delivery(b);
+  if(x.state!=='configured'||x.trial||!x.received||!pair||now>=x.expires||
+     !dateOk(now)||pair.release!==b.release||pair.scope!==scope||pair.metric!=='wechat-execution'||
+     pair.generation!==x.generation||pair.expiresAt!==x.expires||pair.receivedAt!==x.last||
+     pair.timer!=='active'||pair.queued!==0||pair.productionHealth!=='unknown'||
+     !Number.isSafeInteger(pair.sequence)||pair.sequence<=3)return null;
+  const {at,sequence,observedAt,receivedAt,acknowledgedAt}=pair;
+  if(![at,observedAt,acknowledgedAt,b.serviceStartedAtMs].every(dateOk)||
+     b.serviceStartedAtMs>receivedAt||observedAt<b.pilot.committedAt||
+     observedAt>acknowledgedAt||observedAt>receivedAt+5000||acknowledgedAt>=x.expires||
+     Math.abs(acknowledgedAt-receivedAt)>=15000||acknowledgedAt>at+5000||
+     at>now||at-observedAt>=600000||at-acknowledgedAt>=600000)return null;
+  return {at,sequence,observedAt,receivedAt,acknowledgedAt,
+    recent:now-observedAt<600000&&now-acknowledgedAt<600000&&now-receivedAt<600000};
+}
+
 function candidateReview(source,field,gates,now){
   const {b,archives,cold,sealed,joint}=field;
   const afterWindow=delivery(b).state==='expired';
-  const issues=reviewField(candidate,b,archives,cold,now,sealed,afterWindow);
-  const test=jointState(candidate,field,now);
+  const issues=reviewField(b.release,b,archives,cold,now,sealed,afterWindow);
+  const test=jointState(b.release,field,now);
   if(test!=='verified')issues.push('test_readback');
   if(test==='unpaired'||joint.retentionTimer!=='active'||joint.issues.length)issues.push('joint_incomplete');
   const w=cold?.witness;
@@ -213,8 +235,8 @@ function candidateReview(source,field,gates,now){
 export function round(source,field,gates,prior,now){
   const {b,joint}=field;
   const day=dayEvidence(field,now);
-  const release=b?.release===candidate?candidate:previous;
-  const report=release===candidate&&day.state!=='unknown'?candidateReview(source,field,gates,now):review(source,field,gates,now);
+  const release=[candidate,accountRelease,cycleRelease,dashboardRelease].includes(b?.release)?b.release:previous;
+  const report=release!==previous&&day.state!=='unknown'?candidateReview(source,field,gates,now):review(source,field,gates,now);
   const r=report.receiver;
   const checked=r.at!==null&&r.at<=now;
   const proof=checked?rotationProof(field,prior,now):null;

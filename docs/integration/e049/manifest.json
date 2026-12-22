@@ -1,0 +1,36 @@
+{
+  "manifest_version": 1,
+  "project_key": "vite-ai",
+  "revision": "1.0.0",
+  "owner": "product-maintainers",
+  "resources": [
+    {
+      "key": "wecom-bot-notify",
+      "kind": "task",
+      "feature": "wecom-bot",
+      "applies_when": "bot_notify_enabled"
+    }
+  ],
+  "definitions": [
+    {
+      "id": "bot_delivery",
+      "version": "1.0.0",
+      "resource": "wecom-bot-notify",
+      "template": "ratio.v1",
+      "source_alias": "bot_delivery_windows",
+      "interval_seconds": 300,
+      "window_seconds": 300,
+      "display_name": "企微机器人自动通知投递率",
+      "count_unit": "group_delivery",
+      "numerator": "sent",
+      "denominator": [
+        "sent",
+        "failed",
+        "unknown"
+      ],
+      "dimensions": {},
+      "data_class": "operational_aggregate",
+      "sample": "bot-delivery.sample.json"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 // collector and storage contract. This local candidate carries no signing key.
 import assert from 'node:assert/strict';
 import {createHash,createPublicKey} from 'node:crypto';
-import {copyFileSync,mkdirSync,writeFileSync} from 'node:fs';
+import {copyFileSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {dirname,join,relative,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -23,7 +23,7 @@ export async function buildRecoveryTool(outfile) {
     outfile,bundle:true,format:'esm',platform:'node',target:'node24'});
 }
 
-export async function buildApp(dir,pem,{labProductionKey,productionKey}={}) {
+export async function buildApp(dir,pem,{labProductionKey,productionKey,account=false}={}) {
   if(productionKey){
     const issuer=createPublicKey(productionKey);
     assert(!labProductionKey&&issuer.asymmetricKeyType==='ed25519'&&!issuer.equals(createPublicKey(pem)));
@@ -44,6 +44,26 @@ export async function buildApp(dir,pem,{labProductionKey,productionKey}={}) {
     mkdirSync(dirname(target),{recursive:true});
     copyFileSync(join(base,file),target);
     assert.equal(hash(target),h);
+  }
+  // Keep the same capnp module list, storage contract, runtimes and CLI. Only the
+  // private identity entrypoint is rebuilt from the pinned upstream checkout.
+  if(account){
+    const kernel=readJson('.local/p0/alpha-build.json');
+    assert.equal(kernel.baseline,old.baseline);
+    assert.equal(readJson(join(kernel.output,'result.json')).passed,true);
+    assert.deepEqual(Object.keys(kernel.patchHashes).sort(),Object.keys(old.patchHashes).sort());
+    for(const [file,h] of Object.entries(kernel.patchHashes)){
+      assert.equal(hash(resolve(root,file)),h,file);
+      if(file!=='p0/upstream-alpha/identity.ts')assert.equal(old.patchHashes[file],h,file);
+    }
+    for(const f of Object.keys(old.files).filter(f=>f.startsWith('bundle/')&&f!=='bundle/README.md')){
+      const built=join(kernel.output,f);
+      if(f==='bundle/server.js'){
+        assert(readFileSync(built,'utf8').includes('/password-check'));
+        copyFileSync(built,join(dir,f));
+      }else assert.equal(hash(built),old.files[f],f);
+    }
+    old.patchHashes=kernel.patchHashes;
   }
   const server=await build({...opts,entryPoints:[labProductionKey?'scripts/release/e039/loopback.mjs':'p0/platform/server.mjs'],platform:'node',target:'node24',
     outfile:join(dir,'server.mjs'),alias:{jose:backend.resolve('jose')},
@@ -70,7 +90,7 @@ export async function buildApp(dir,pem,{labProductionKey,productionKey}={}) {
   }
   const inventory=Object.fromEntries(files(dir).sort().map(f=>[relative(dir,f),hash(f)]));
   const buildId='alpha-e033f-'+sha(JSON.stringify(inventory)).slice(0,24);
-  const release={...old,buildId,sourceHashes,files:inventory,webBuild:{baseManifest:pin,operatorKey:sha(pem),
+  const release={...old,buildId,sourceHashes,files:inventory,webBuild:{baseManifest:pin,...(account?{passwordChange:1}:{}),operatorKey:sha(pem),
     dependencies:sha(JSON.stringify(dependencies.sort())),environment:labProductionKey?'e039-loopback':productionKey?'dual':'test',
     ...(productionKey?{productionOperatorKey:sha(productionKey)}:{})}};
   writeFileSync(join(dir,'release.json'),JSON.stringify(release,null,2)+'\n',{flag:'wx'});

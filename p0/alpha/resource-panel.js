@@ -1,3 +1,4 @@
+import {icon} from './icons.js';
 // Render only the server-authorized projection. Never combine v2 series with
 // the 12 v1 checks, infer health from a ratio, or carry data across sessions.
 const labels={fresh:'数据完整',partial:'部分有效',missing:'尚无证据',expired:'已过期',
@@ -38,6 +39,14 @@ function stat(list,label,value) {
   item.append(el('dt',null,label),el('dd',null,value??'未知'));
   list.append(item);
 }
+const seriesKey=c=>JSON.stringify([c.resourceKey,c.definitionId,c.definitionVersion,c.dimensions]);
+function focusSeries(root,target){
+  if(!target)return;
+  const detail=[...root.querySelectorAll('details')].find(d=>d.dataset.series===target);
+  if(!detail)return;
+  detail.querySelector('summary').focus({preventScroll:true});
+  detail.closest('article').scrollIntoView({block:'center'});
+}
 function card(c) {
   const part=el('article','card resource-card');
   const line=el('div','line');
@@ -69,7 +78,7 @@ function card(c) {
     part.append(el('p','resource-empty',reason[c.quality]));
   }
   const evidence=el('details');
-  evidence.dataset.series=JSON.stringify([c.resourceKey,c.definitionId,c.definitionVersion,c.dimensions]);
+  evidence.dataset.series=seriesKey(c);
   evidence.append(el('summary',null,'查看证据与有效期'),el('p','caption','观测 '+time(c.observedAt)+
     ' · 接收 '+time(c.receivedAt)+' · 到期 '+time(c.expiresAt)),el('code',null,c.evidenceId??'暂无证据编号'));
   part.append(evidence);
@@ -87,10 +96,10 @@ function render(root,data,checks) {
   const partial=checks.filter(x=>x.quality==='partial').length;
   const header=el('section','card resource-heading');
   const summary=el('div');
-  summary.append(el('h2',null,'已授权资源'),el('p','caption',data.scope.businessId+' / '+data.scope.environment+
-    ' · 业务健康未知 · 业务指标与 12 项基础检查分开统计。'));
+  summary.append(el('h2',null,'当前指标计划'),el('p','caption',data.scope.businessId+' / '+data.scope.environment+
+    ' · 业务健康未知'));
   if(data.scope.environment==='production'&&checks.some(c=>c.definitionId==='wechat_execution'))
-    summary.append(el('p','caption','积压仅统计已到期、可执行的非模拟任务。队列为空也不能证明文章已发表。'));
+    summary.append(el('p','caption','仅统计到期任务，零积压不代表已发表。'));
   header.append(summary);
   const stats=el('dl','resource-counts');
   stat(stats,'资源',groups.size);
@@ -129,32 +138,68 @@ export function businessReading(c) {
     '心跳 '+time(v.lastHeartbeatAt),'最近成功 '+time(v.lastSuccessAt)];
 }
 
-export function renderBusiness(root,data,checks,openDetails) {
-  const top=el('div','line');
-  const title=el('h2',null,'业务指标');
-  const more=el('button','business-more','查看全部指标与证据');
-  more.type='button';
-  more.onclick=openDetails;
-  const quality=checks.filter(c=>['partial','fresh'].includes(c.quality)).length;
-  top.append(title,el('span','caption',quality+' / '+checks.length+' 项有数据 · 独立于 12 项基础检查'),more);
-  const grid=el('div','business-grid');
-  for(const c of checks.slice(0,4)) {
-    const part=el('article','card resource-card');
-    const row=el('div','line');
-    row.append(el('h3',null,c.name),el('span','quality q-'+c.quality,labels[c.quality]));
-    const dims=Object.entries(c.dimensions).map(([k,v])=>k+' = '+v);
-    const [value,...detail]=businessReading(c);
+// Full series and independent notification evidence keep their own access deadlines.
+function mini(c,title,target){
+  const part=el('article','resource-card mini');
+  const heading=el('div','line'),name=el('button','metric-name',title);
+  name.type='button';
+  name.prepend(icon(c.definitionId==='bot_delivery'?'bot':'queue'));
+  name.dataset.view=target;
+  name.dataset.target=seriesKey(c);
+  heading.append(name,el('span','quality q-'+c.quality,labels[c.quality]));
+  part.append(heading);
+  const [value,...detail]=businessReading(c);
+  const line=el('div','mini-line');
+  if(c.template==='ratio.v1'&&c.definitionId==='bot_delivery')line.append(el('span','caption','投递率'));
+  line.append(el('strong','business-reading',value),el('span','caption',detail[0]));
+  part.append(line);
+  const dims=Object.entries(c.dimensions??{}).map(([k,v])=>k+' = '+v);
+  if(dims.length)part.append(el('span','caption',dims.join(' · ')));
+  if(c.receivedAt!=null){
+    const stamp=el('span','business-time','接收 '+time(c.receivedAt));
+    const row=el('div','mini-meta');
+    row.append(stamp);
+    for(const d of detail.slice(1))row.append(el('span','caption',d));
     part.append(row);
-    if(dims.length)part.append(el('div','caption',dims.join(' · ')));
-    part.append(el('strong','business-reading',value),...detail.map(s=>el('p','caption',s)));
-    if(c.receivedAt!=null)part.append(el('div','business-time','接收 '+time(c.receivedAt)));
-    grid.append(part);
   }
-  const hint=data.scope.environment==='test'?'测试环境数据只供联调。':'业务健康未知。队列为空不能证明任务成功。';
-  root.replaceChildren(top,grid,el('p','caption',(checks.length>4?'仅展示前 4 项。':'')+hint));
+  return part;
+}
+export function renderBusiness(root,data,checks){
+  const list=checks.slice(0,4).map(c=>mini(c,c.name,'resources'));
+  if(!list.length)list.push(el('p','caption','暂无可见业务指标'));
+  if(checks.length>4)list.push(el('span','caption','另有 '+(checks.length-4)+' 项可查看'));
+  if(data.scope.environment==='test')list.push(el('span','caption','测试数据，仅供联调'));
+  root.replaceChildren(...list);
+}
+export function notification(data){
+  const p=data.platform.robot;
+  if(!p)return null;
+  const name='企微机器人自动通知';
+  if(p.quality==='missing'&&p.value===null&&!p.definitionId)return {name,quality:'missing',dimensions:{},value:null};
+  if(p.definitionId!=='bot_delivery'||p.resourceKey!=='wecom-bot-notify'||p.template!=='ratio.v1'||
+     !Object.hasOwn(labels,p.quality))throw Error('invalid_notification');
+  if(['partial','fresh','no_samples'].includes(p.quality)&&
+    (!stamped(p.expiresAt)||p.expiresAt<=data.evaluatedAt))throw Error('expired_notification');
+  const row={...p,name,value:['partial','fresh'].includes(p.quality)?p.value:null};
+  if(row.value)businessReading(row);
+  return row;
+}
+export function renderRobot(root,data){
+  const row=notification(data);
+  if(!row){root.replaceChildren();return;}
+  root.replaceChildren(mini(row,row.name,'resources'));
+}
+export function renderRobotDetail(root,data,target){
+  const row=notification(data);
+  if(!row){root.replaceChildren();return;}
+  const expanded=!!root.querySelector('details[open]');
+  const detail=row.definitionId?card(row):el('p','caption',row.name+' · 等待首报');
+  if(expanded&&row.definitionId)detail.querySelector('details').open=true;
+  root.replaceChildren(el('h3','resource-title','独立授权'),detail);
+  focusSeries(root,target);
 }
 
-export function watchResources(root,business,request,denied,draw=render) {
+export function watchResources(root,business,request,denied,draw=render,target) {
   let stopped=false,poll,expiry;
   const controller=new AbortController();
   root.textContent='正在读取资源指标…';
@@ -177,11 +222,13 @@ export function watchResources(root,business,request,denied,draw=render) {
           const elapsed=Math.ceil(Math.max(performance.now()-start,Date.now()-wall));
           const {checks,nextMs}=resourceView(data,business,elapsed);
           draw(root,data,checks);
+          focusSeries(root,target);
+          target=undefined;
           expiry=setTimeout(paint,Math.min(nextMs,60000));
         } catch(e){failure(e);}
       }
       paint();
-    } catch(e){failure(e);}
+    } catch(e){target=undefined;failure(e);}
     if(!stopped)poll=setTimeout(update,60000);
   }
   void update();

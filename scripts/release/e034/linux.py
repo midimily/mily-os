@@ -34,7 +34,7 @@ def host():
         folder=Path(tmp).resolve()
         with tarfile.open(path/field.ARCHIVE) as archive:
             archive.extractall(folder,filter='data')
-        previous=root/('artifacts/e045-platform' if info['releaseId'].startswith('e047-') else 'artifacts/e042-platform' if info['releaseId'].startswith('e045-') else 'artifacts/e038-platform')
+        previous=root/('artifacts/e049-platform' if info['releaseId'].startswith('e050-') else 'artifacts/e048-platform' if info['releaseId'].startswith('e049-') else 'artifacts/e047-platform' if info['releaseId'].startswith('e048-') else 'artifacts/e045-platform' if info['releaseId'].startswith('e047-') else 'artifacts/e042-platform' if info['releaseId'].startswith('e045-') else 'artifacts/e038-platform')
         prior=load('prior',previous/'field.py')
         assert prior.verified()[0]['releaseId']==info['from']
         with tarfile.open(previous/prior.ARCHIVE) as archive:
@@ -49,7 +49,7 @@ def host():
             root/'.local/e034-owner',renewed,info['operatorKey']]))
         drill=sys.argv[2:]==['--e043']
         if drill:
-            if info['releaseId'].startswith(('e045-','e047-')):
+            if info['releaseId'].startswith(('e045-','e047-','e048-','e049-','e050-')):
                 sp.run(['node',here.parents[1]/'e045/recovery-fixture.mjs'],cwd=folder,check=True)
             rehearsal=here.parents[1]/'e043'
             sp.run(['node',rehearsal/'build-fixture.mjs',folder/'fixture.mjs'],check=True)
@@ -117,8 +117,8 @@ def guest():
     full=load('full','full.py')
     rotation=load('rotate','rotate.py')
     release,app,tls,src=base.prepare(root,lab,phase)
-    dual=(root/'E045').is_dir()
-    before,after=('E045','E047') if (root/'E047').is_dir() else ('E042','E045') if dual else ('E038','E042')
+    dual=(root/'E049').is_dir() or (root/'E045').is_dir() or (root/'E048').is_dir()
+    before,after=('E049','E050') if (root/'E050').is_dir() else ('E048','E049') if (root/'E049').is_dir() else ('E047','E048') if (root/'E048').is_dir() else ('E045','E047') if (root/'E047').is_dir() else ('E042','E045') if dual else ('E038','E042')
     if phase=='new':
         usage=load('usage',after+'/usage.py')
         with closing(sqlite3.connect('example.sqlite')) as con:
@@ -217,7 +217,13 @@ def guest():
                 code,_,ack=api('/collector/v1/'+channel,sample,collector=True)
                 assert code==200 and json.loads(ack)['status']=='stored'
             full.verify_overview(lambda:get('production/overview'),seq)
-            assert last()==seq
+            # A wall-clock correction during HTTPS can temporarily invalidate
+            # the sample. Re-read without resending or fabricating evidence.
+            observed=last()
+            if observed!=seq:
+                time.sleep(1.25)
+                observed=last()
+            assert observed==seq,(observed,seq)
             if phase=='new':
                 diagnostic=get('production/diagnostics')
                 assert diagnostic['extension'] is None and diagnostic['platform']['pulse']['committedAt']
@@ -318,7 +324,31 @@ def guest():
                 assert get('test/diagnostics')['extension']['plan']['revision']==('1.1.1' if step else '1.1.0')
             v1(rounds+3)
             assert retention()['guards']
-        print(json.dumps(dict(phase=phase,build=ready['buildId'],login=200,v1Sequence=last(),restart=restart)))
+        v1_sequence=last()
+        if after in ('E048','E049','E050') and phase=='new' and not restart:
+            # Disposable operator only. Verify old sessions and the old password,
+            # then require a new login after restart and again on rollback.
+            import secrets
+            password='/monitor/api/password'
+            login='/monitor/api/login'
+            session_path='/monitor/api/session'
+            code,second,_=api(login,account)
+            assert code==200
+            ref={'X-Mily-Session-Ref':json.loads(api(session_path,cookie=cookie)[2])['sessionRef']}
+            body=dict(passwordHash=account['passwordHash'],newPasswordHash=secrets.token_hex(32))
+            assert api(password,dict(body,passwordHash=secrets.token_hex(32)),cookie=cookie,extra=ref)[0]==403
+            code,drop,answer=api(password,body,cookie=cookie,extra=ref)
+            assert code==200 and 'Max-Age=0' in drop and json.loads(answer)==dict(changed=True),code
+            assert api(session_path,cookie=cookie)[0]==401
+            assert api(session_path,cookie=second.split(';',1)[0])[0]==401
+            assert api(login,account)[0]==401
+            account['passwordHash']=body['newPasswordHash']
+            accounts=json.loads(Path('accounts').read_text())
+            accounts['accounts'][0]=account
+            Path('accounts').write_text(json.dumps(accounts))
+            time.sleep(3)
+            print(json.dumps(dict(passwordChanged=True,oldPassword=401,oldSessions=[401,401])))
+        print(json.dumps(dict(phase=phase,build=ready['buildId'],login=200,v1Sequence=v1_sequence,restart=restart)))
         return cookie
     for restart in ([False,True] if phase=='new' else [False]):
         if restart and not step:

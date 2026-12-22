@@ -5,7 +5,7 @@ import {createHash,createPublicKey,verify} from 'node:crypto';
 import {lstatSync,realpathSync} from 'node:fs';
 import {join} from 'node:path';
 import {readPrivate} from './private-file.mjs';
-import {checkPilot} from './production.mjs';
+import {checkPilot,checkBot} from './production.mjs';
 
 export const digest=value=>createHash('sha256').update(value).digest('hex');
 const id=s=>typeof s==='string'&&/^[a-z][a-z0-9_-]{0,63}$/.test(s);
@@ -16,9 +16,10 @@ const fields=['format','audience','businessId','environment','installationId','s
   'manifestSha256','planRevision','collectorDigest','readerDigest','issuedAt','expiresAt'];
 function demand(ok){if(!ok)throw Error('invalid_activation');}
 
-export function approvalBytes(p,environment='test') {
+export function approvalBytes(p,environment='test',bot=false) {
   demand(exact(p,fields)&&p.format===1&&p.environment===environment);
-  if(environment==='production')checkPilot(p);
+  if(bot){demand(environment==='production');checkBot(p);}
+  else if(environment==='production')checkPilot(p);
   else demand(environment==='test'&&p.audience==='mily-os/resource-test/v1');
   demand(
     id(p.businessId)&&id(p.installationId)&&typeof p.subject==='string'&&/^[a-z][a-z0-9_]{0,127}$/.test(p.subject)&&
@@ -37,22 +38,22 @@ function privatePath(path,folder) {
   return s;
 }
 
-export function verifyApproval(raw,pem,environment='test') {
+export function verifyApproval(raw,pem,environment='test',bot=false) {
   demand(exact(raw,['approval','signature','reader'])&&hash(raw.reader)&&typeof raw.signature==='string');
   const key=createPublicKey(pem),sig=Buffer.from(raw.signature,'base64');
   const approval=raw.approval;
   demand(key.asymmetricKeyType==='ed25519'&&sig.length===64&&sig.toString('base64')===raw.signature&&
-    verify(null,approvalBytes(approval,environment),key,sig)&&digest(raw.reader)===approval.readerDigest);
+    verify(null,approvalBytes(approval,environment,bot),key,sig)&&digest(raw.reader)===approval.readerDigest);
   Object.freeze(approval.resources);
   return Object.freeze(approval);
 }
 
-export function openActivation(dir,pem,clock=Date.now,environment='test') {
+export function openActivation(dir,pem,clock=Date.now,environment='test',bot=false) {
   const file=join(dir,'activation.json'),database=join(dir,'platform.sqlite');
   privatePath(dir,true);
   const db=privatePath(database,false);
   const raw=readPrivate(file);
-  const approval=verifyApproval(raw,pem,environment);
+  const approval=verifyApproval(raw,pem,environment,bot);
   const stamp=digest(JSON.stringify(raw));
   const {businessId,installationId,subject,resources}=approval;
   const scope={businessId,environment,installationId};

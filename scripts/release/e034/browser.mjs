@@ -18,7 +18,7 @@ import {readJson,root} from '../../lib/foundation.mjs';
 process.umask(0o077);
 const lab=process.argv[2]==='--e039-loopback';
 const folder=lab?null:realpathSync(process.argv[2]);
-const edition=folder?.endsWith('/e047-platform')?'E047':folder?.endsWith('/e045-platform')?'E045':'E042';
+const edition=folder?.endsWith('/e050-platform')?'E050':folder?.endsWith('/e049-platform')?'E049':folder?.endsWith('/e048-platform')?'E048':folder?.endsWith('/e047-platform')?'E047':folder?.endsWith('/e045-platform')?'E045':'E042';
 let index,app;
 if(!lab) {
   app=join(folder,process.argv[3]==='--business-v1'?'E038/app':edition+'/app');

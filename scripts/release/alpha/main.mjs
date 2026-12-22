@@ -9,7 +9,7 @@ import {localField,localPhases,latestReceipt} from '../e045/admission.mjs';
 import {displayProgress,readStopNote,shownTrial,stopNote} from './wechat-flow.mjs';
 import {verifyKit} from '../e046/source.mjs';
 import {currentSource} from './wechat-kit.mjs';
-import {candidate,history,round,localTime} from './round.mjs';
+import {accountRelease,cycleRelease,dashboardRelease,candidate,history,round,localTime,steadyEvidence} from './round.mjs';
 import {render,next,dayLabel,planLabel} from './page.mjs';
 
 let stage='参数';
@@ -36,11 +36,14 @@ try{
   }
   stage='本机回执的签发版本、格式、时间和权限';
   const now=Date.now();
-  const candidateDir=join(root,'.local/e047');
-  const old=localField(),latest=localField(candidateDir);
-  if(latest.b)assert.equal(latest.b.release,candidate);
-  const useCandidate=latest.b&&latest.b.observedAt>(old.b?.observedAt??0);
-  const data=round(currentSource(now),useCandidate?latest:old,localPhases(),history(useCandidate?candidateDir:undefined),now);
+  let current=localField(),dirUsed;
+  for(const release of [candidate,accountRelease,cycleRelease,dashboardRelease]){
+    const folder=join(root,'.local',release.slice(0,4)),field=localField(folder);
+    if(!field.b)continue;
+    assert.equal(field.b.release,release);
+    if(field.b.observedAt>(current.b?.observedAt??0)){current=field;dirUsed=folder;}
+  }
+  const data=round(currentSource(now),current,localPhases(),history(dirUsed),now);
   stage='本机进度页';
   const dir=join(root,'.local/alpha');
   assert.equal(realpathSync(join(root,'.local')),join(root,'.local'));
@@ -58,6 +61,7 @@ try{
     writeFileSync(join(dir,'operator-stop-'+note.expires+'.json'),JSON.stringify(note)+'\n',{mode:0o600,flag:'wx'});
   }
   data.manual=readStopNote(data,latestReceipt(dir,/^operator-stop-\d{13}\.json$/)?.value);
+  data.steady=steadyEvidence(current.b,latestReceipt(dir,/^steady-\d{13}\.json$/)?.value,now);
   const temp=mkdtempSync(join(dir,'.desk-'));
   writeFileSync(join(temp,'progress.html'),render(data),{mode:0o600,flag:'wx'});
   writeFileSync(join(temp,'progress.json'),JSON.stringify(data,null,2)+'\n',{mode:0o600,flag:'wx'});
@@ -65,8 +69,10 @@ try{
   rmdirSync(temp);
   const [title,,command]=next(data);
   console.log('公众号执行队列 · '+planLabel(data)+' · vite-ai 候选 v1.8.1 · mily-os '+data.release);
-  console.log('本轮启动',localTime(data.since),'UTC+8 ·',data.pairedAtRead?'两端取证相隔 '+data.difference+' 秒':'两端取证时间未对齐');
-  if(data.source?.issues.includes('pressure'))console.log('vite-ai  已触发保护，暂缓复查。未执行的项目合并显示。');
+  console.log('本轮启动',localTime(data.since),'UTC+8 ·',data.pairedAtRead?'性能复查相隔 '+data.difference+' 秒':'性能复查缺少同一时段的记录');
+  if(data.steady)console.log('第',data.receipt.generation,'代授权 · 序号',data.steady.sequence,
+    '· 入库',localTime(data.steady.receivedAt),'· 当时定时器已启用，待发 0 · 到期',localTime(data.receipt.expires),'UTC+8');
+  if(data.source?.issues.includes('pressure'))console.log('vite-ai  在',localTime(data.source.at),'复查时触发保护。未执行的项目保留未知。');
   if(data.proof)console.log('mily-os  同一进程双路自然归档已核实，保留 '+data.proof.files+' 份。');
   if(data.restore)console.log('mily-os  隔离恢复已核对，数据库',data.restore.databases,'个，归档',data.restore.archives,'份。未切换。');
   console.log('mily-os  全天观察 ·',dayLabel(data.day));

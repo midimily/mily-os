@@ -72,10 +72,15 @@ function display(root,data,index,select){
   if(data.pending)summary.append(el('p','usage-alert','平台有待核费用，已暂停新请求。请先核对 OpenAI 项目用量，待核记录可能来自更早月份。'));
   if(period.warning)summary.append(el('p','usage-alert','所选月份的已结算估算已达预警线。'));
   if(!index&&!period.remaining)summary.append(el('p','usage-alert','本月额度已用尽，平台已停止新的 OpenAI 调用。'));
-  summary.append(el('p','muted','每月 1 日 00:00 UTC 重新计额。预留超过余额时拒绝调用，跨月待核仍暂停。'));
+  const note=el('details','billing-note');
+  note.append(el('summary','','计费与限额规则'),
+    el('p','muted','每月 1 日 00:00 UTC 重新计额。预留超过余额时拒绝调用，跨月待核仍暂停。'),
+    el('p','muted','仅统计平台账本内的请求，含合成试验。费用按调用时费率估算，以 OpenAI 账单为准。'));
+  note.open=root.querySelector('.billing-note')?.open??false;
+  summary.append(note);
   const updated=new Date(data.asOf).toISOString().slice(0,19).replace('T',' ');
   root.replaceChildren(header,summary,table('按模型汇总',period.models,'model'),table('每日用量',period.days,'day'),
-    el('p','fineprint','更新于 '+updated+' UTC · 每 60 秒读取平台汇总。仅统计经米立 AI 账本发出的请求，含合成试验。平台不记录密钥标识，无法分摊到单个密钥或业务。费用按调用时费率估算，最终以 OpenAI 账单为准。'));
+    el('p','fineprint','更新于 '+updated+' UTC · 平台估算，含预留。'));
 }
 export function watchUsage(root,fetchReport,denied){
   const controller=new AbortController();
@@ -91,7 +96,7 @@ export function watchUsage(root,fetchReport,denied){
       clearTimeout(expiry);
       const ttl=report.expiresInMs-(performance.now()-start);
       if(report.state==='stale'||ttl<=0)message('费用汇总已过期，等待下一次同步。');
-      else if(report.state!=='available'||report.scope!=='platform'||!Number.isFinite(ttl))message('平台费用账本暂不可用，请核对 B 的汇总服务。');
+      else if(report.state!=='available'||report.scope!=='platform'||!Number.isFinite(ttl))message('平台费用账本暂不可用，请检查 mily-os 汇总服务。');
       else{
         const draw=i=>{index=i;display(root,report,index,draw);};
         draw(index);

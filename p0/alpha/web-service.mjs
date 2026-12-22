@@ -1,3 +1,5 @@
+import {authBody,changePassword} from './password.mjs';
+import {startCycleBridge} from '../platform/cycle-bridge.mjs';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
@@ -40,6 +42,10 @@ async function identity(path,body){
 }
 const resources=openResources?.({identity:store,origin:c.origin,history});
 const pulse=webPulse(),rejections=new Map();
+if(manifest.webBuild?.scheduledAnalysis===1){
+  const stopCycle=startCycleBridge({receiver,resources,pulse});
+  controller.signal.addEventListener('abort',stopCycle,{once:true});
+}
 const handle=async(req,res)=>{
  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');
  try{
@@ -69,21 +75,27 @@ const handle=async(req,res)=>{
    }
   }
   const login=req.method==='POST'&&url.pathname==='/monitor/api/login';
-  // Login alone carries a fixed bounded JSON body; all other routes preserve the empty-body boundary.
-  browserRequest(login?{method:req.method,headers:{...req.headers,'content-length':'0'}}:req,c.origin);
+  const change=req.method==='POST'&&url.pathname==='/monitor/api/password';
+  browserRequest((login||change)?{method:req.method,headers:{...req.headers,'content-length':'0'}}:req,c.origin);
   demand(!req.headers.authorization&&!req.headers['transfer-encoding'],400,'invalid_request');
   const token=sessionCookie(req.headers);let result;
-  if(login){
-   if(token)try{store.describeSession(token);throw new AccessError(409,'session_exists')}catch(e){if(e.status!==401)throw e}
+  if(login||change){
+   demand(!req.headers['content-encoding'],400,'invalid_request');
+   if(change)demand(token,401,'session_required');
+   if(login&&token)try{store.describeSession(token);throw new AccessError(409,'session_exists')}catch(e){if(e.status!==401)throw e}
    demand(req.headers['content-type']==='application/json'&&/^\d{1,3}$/.test(req.headers['content-length']??'')&&Number(req.headers['content-length'])<=512,400,'invalid_request');
    if(Date.now()-windowStart>=60000){windowStart=Date.now();attempts=0}demand(!loginBusy&&++attempts<=8,429,'login_rate_limited');loginBusy=true;
    try{
     let bytes=0,chunks=[];for await(const b of req){bytes+=b.length;demand(bytes<=512,400,'invalid_request');chunks.push(b)}
-    const data=JSON.parse(Buffer.concat(chunks).toString());
-    demand(data&&Object.keys(data).sort().join()==='passwordHash,username'&&/^[a-z][a-z0-9_]{0,127}$/.test(data.username)&&/^[a-f0-9]{64}$/.test(data.passwordHash),400,'invalid_request');
+    const data=authBody(Buffer.concat(chunks),change);
+    if(change){
+     result=await changePassword(store,identity,token,req.headers['x-mily-session-ref'],data,
+       ()=>res.setHeader('Set-Cookie',setCookie('',0)));
+    }else{
     const fence=store.authorizationFence(),{credential}=await identity('/login',data),{subject}=await identity('/verify',{credential});
     const session=store.redeem(store.issue(subject,credential,fence));
     res.setHeader('Set-Cookie',setCookie(session.token,session.expiresAt-Math.floor(Date.now()/1000)));result={authenticated:true};
+    }
    }finally{loginBusy=false}
   }else{
    for await(const b of req)demand(b.length===0,400,'body_not_allowed');

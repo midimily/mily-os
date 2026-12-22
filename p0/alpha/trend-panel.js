@@ -111,7 +111,7 @@ function chart(data,{id,points}) {
   card.append(meta,stats,graph,axis,detail);
   return card;
 }
-export function watchTrends(root,b,request,denied) {
+export function watchTrends(root,b,request,denied,initialSeries) {
   let stopped=false,serial=0,poll,expiry,controller,range='1h',selected=0;
   const toolbar=el('div','trend-toolbar'),tabs=el('div','trend-periods'),picker=el('select'),content=el('div');
   picker.setAttribute('aria-label','趋势指标组');
@@ -131,6 +131,11 @@ export function watchTrends(root,b,request,denied) {
   }
   function display(data) {
     if(!data.groups.length){clear('当前业务尚无已授权的趋势来源。');return;}
+    if(initialSeries){
+      selected=data.groups.findIndex(g=>g.series.some(row=>row.id===initialSeries));
+      initialSeries=undefined;
+      if(selected<0)selected=0;
+    }
     if(selected>=data.groups.length)selected=0;
     picker.hidden=false;
     picker.replaceChildren(...data.groups.map((g,i)=>new Option(g.label,String(i))));
@@ -140,8 +145,8 @@ export function watchTrends(root,b,request,denied) {
       const group=data.groups[selected];
       const grid=el('div','trend-grid');
       for(const series of group.series)grid.append(chart(data,series));
-      content.replaceChildren(el('p','trend-note','每格 '+(data.width/60000)+' 分钟 · 浏览器本地时间 · 灰色短线表示无值。柱高取时段末次有效观测，红柱表示时段内出现失败。'),
-        grid,el('p','fineprint','历史仅覆盖启用后的记录，首尾时段可能不完整。事件显示最近时间，比例按累计数量计算。历史不能证明当前健康。'));
+      content.replaceChildren(el('p','trend-note','每格 '+(data.width/60000)+' 分钟 · 灰色缺样 · 红色含失败'),
+        grid,el('p','fineprint','浏览器本地时间 · 首尾时段可能不完整 · 历史数据仅供回溯'));
     }
     draw();
   }

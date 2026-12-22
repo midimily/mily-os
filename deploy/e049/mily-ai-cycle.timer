@@ -1,0 +1,11 @@
+[Unit]
+Description=mily-os five-minute diagnosis in UTC
+
+[Timer]
+OnCalendar=*-*-* *:00/5:15 UTC
+AccuracySec=1s
+Persistent=false
+Unit=mily-ai-cycle.service
+
+[Install]
+WantedBy=timers.target

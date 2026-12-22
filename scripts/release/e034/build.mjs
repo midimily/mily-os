@@ -19,9 +19,12 @@ process.umask(0o077);
 const sha=x=>createHash('sha256').update(x).digest('hex');
 const json=x=>JSON.stringify(x,null,2)+'\n';
 const bytes=p=>readFileSync(regular(resolve(p)));
-const finalKit=process.argv[2]==='--e047';
+const dashboard=process.argv[2]==='--e050';
+const schedule=dashboard||process.argv[2]==='--e049';
+const account=schedule||process.argv[2]==='--e048';
+const finalKit=account||process.argv[2]==='--e047';
 const dual=finalKit||process.argv[2]==='--e045';
-const edition=finalKit?'E047':dual?'E045':'E042',tag=edition.toLowerCase();
+const edition=dashboard?'E050':schedule?'E049':account?'E048':finalKit?'E047':dual?'E045':'E042',tag=edition.toLowerCase();
 const out=resolve(process.argv[dual?3:2]??'artifacts/'+tag+'-platform'),dir=join(out,edition);
 function operatorSource(file){
   const raw=bytes(file);
@@ -32,7 +35,19 @@ function operatorSource(file){
   if(!finalKit)return text;
   const combined='COMBINED=False  # fixed by signed build';
   assert.equal(text.split(combined).length,2);
-  return text.replace(combined,'COMBINED=True');
+  const both=text.replace(combined,'COMBINED=True');
+  if(!account)return both;
+  const password='ACCOUNT=False  # fixed by signed build';
+  assert.equal(both.split(password).length,2);
+  const upgraded=both.replace(password,'ACCOUNT=True');
+  if(!schedule)return upgraded;
+  const cycle='SCHEDULE=False  # fixed by signed build';
+  assert.equal(upgraded.split(cycle).length,2);
+  const scheduled=upgraded.replace(cycle,'SCHEDULE=True');
+  if(!dashboard)return scheduled;
+  const ui='DASHBOARD=False  # fixed by signed build';
+  assert.equal(scheduled.split(ui).length,2);
+  return scheduled.replace(ui,'DASHBOARD=True');
 }
 const key=createPrivateKey(bytes(privateFile(resolve('.local/release-signing/test-ed25519-private.pem'))));
 const pub=createPublicKey(key);
@@ -45,16 +60,16 @@ for(const line of sums.toString().trimEnd().split('\n')){
   const [h,file]=line.split('  ');
   assert.equal(sha(bytes(join(base,file))),h,file);
 }
-const previous=resolve(finalKit?'artifacts/e045-platform/E045':dual?'artifacts/e042-platform/E042':'artifacts/e038-platform/E038');
+const previous=resolve(dashboard?'artifacts/e049-platform/E049':schedule?'artifacts/e048-platform/E048':account?'artifacts/e047-platform/E047':finalKit?'artifacts/e045-platform/E045':dual?'artifacts/e042-platform/E042':'artifacts/e038-platform/E038');
 const priorSums=bytes(join(previous,'SHA256SUMS'));
-assert.equal(sha(priorSums),finalKit?'0857cf4824fa8575df62c6de44bd0459981348d3fab9493d6c7f46faf58e9d7f':dual?'0814b9fdcf6124075767b3944c479fabaa8c8090791d1ebf3fb8e5d88b4865ab':'77434d3e86169a1920b5302e4314907396894fa25f2713c53d74fdac733f7037');
+assert.equal(sha(priorSums),dashboard?'009ed1c2cef845712c6b464760c5cb836e86e1648bdafed79dd6dbfe4fa79707':schedule?'b40a41cc7f1ab4449ceb2fcbba61b6ad5c71ab498bf8c9b2cedecb1a7da0847b':account?'3ae41e206b4d60a06df615fb28917879ba99a865f8b34d0f315b78b2827a48ee':finalKit?'0857cf4824fa8575df62c6de44bd0459981348d3fab9493d6c7f46faf58e9d7f':dual?'0814b9fdcf6124075767b3944c479fabaa8c8090791d1ebf3fb8e5d88b4865ab':'77434d3e86169a1920b5302e4314907396894fa25f2713c53d74fdac733f7037');
 assert(verify(null,priorSums,pub,bytes(join(previous,'SHA256SUMS.sig'))));
 for(const line of priorSums.toString().trimEnd().split('\n')){
   const [digest,name]=line.split('  ');
   assert.equal(sha(bytes(join(previous,name))),digest,name);
 }
 const prior=readJson(join(previous,'index.json'));
-assert.equal(prior.releaseId,finalKit?'e045-df40dd6ab274bb70ce35dc7b':dual?'e042-90577ec204895ece92b71553':'e038-d7ab1f6d10314276799f3974');
+assert.equal(prior.releaseId,dashboard?'e049-8991974bfd505950d7657794':schedule?'e048-fe5c42ec7f1aa9ae3a5bf0b8':account?'e047-08cae2ee82922ed28e1018b5':finalKit?'e045-df40dd6ab274bb70ce35dc7b':dual?'e042-90577ec204895ece92b71553':'e038-d7ab1f6d10314276799f3974');
 assert.equal(prior.manifest,manifest);
 assert.equal(prior.plan,pin);
 const home=resolve('.local/e034-owner'),ownerFile=join(home,'owner.pem');
@@ -80,17 +95,35 @@ if(finalKit){
   assert.equal(hash('docs/integration/e039/manifest.json'),prior.productionManifest);
   assert.equal(prior.productionDefault,'off');
 }
-const app=join(dir,'app'),release=await buildApp(app,owner,{productionKey});
+const app=join(dir,'app'),release=await buildApp(app,owner,{productionKey,account});
 release.webBuild.usageProjection=1;
+if(schedule)release.webBuild.scheduledAnalysis=1;
 release.buildId=release.buildId.replace('alpha-e033f-','alpha-'+tag+'-');
 const old=verifyRelease(previous+'/app');
 assert.deepEqual(release.compatibility,old.compatibility);
 for(const [file,h] of Object.entries(old.files)){
-  if(!['server.mjs','app.js','index.html','style.css'].includes(file))assert.equal(release.files[file],h,file);
+  if(account&&!schedule&&file==='bundle/server.js')continue;
+  if(!['app.js','index.html','style.css'].includes(file)&&(dashboard||file!=='server.mjs'))assert.equal(release.files[file],h,file);
 }
 const backend=createRequire(join(readJson('.local/p0/alpha-build.json').checkout,'packages/workshop-backend/package.json'));
 const {build}=await import(pathToFileURL(backend.resolve('esbuild')));
 const opts={absWorkingDir:root,bundle:true,format:'esm',platform:'node'};
+if(schedule){
+  await build({...opts,entryPoints:['deploy/e049/cycle-worker.mjs'],target:'node24',outfile:join(dir,'cycle.mjs')});
+  for(const name of ['manage.py','mily-ai-cycle.timer','mily-ai-cycle.service'])
+    put(join(dir,name),bytes('deploy/e049/'+name));
+}
+if(dashboard){
+  // Reuse the running analysis worker. Read only the separate robot registry on upgrade.
+  for(const name of ['cycle.mjs','mily-ai-cycle.timer','mily-ai-cycle.service'])
+    assert.equal(hash(join(dir,name)),hash(join(previous,name)),name);
+  const bot=resolve('artifacts/e049-bot'),inventory=bytes(join(bot,'SHA256SUMS'));
+  assert.equal(sha(inventory),'8f82356e42b7f48a433af3aed164d9b262619f4359928c089adad35852f97925');
+  assert(verify(null,inventory,pub,bytes(join(bot,'SHA256SUMS.sig'))));
+  const cli=bytes(join(bot,'bot-cli.mjs'));
+  assert(inventory.toString().split('\n').includes(sha(cli)+'  bot-cli.mjs'));
+  put(join(dir,'bot-cli.mjs'),cli);
+}
 await build({...opts,entryPoints:['deploy/e042/cold-cli.mjs'],target:'node24',outfile:join(dir,'cold.mjs')});
 await build({...opts,entryPoints:['deploy/e034/control.mjs'],target:'node24',outfile:join(dir,'control.mjs'),
   define:{MILY_OPERATOR_PUBLIC_KEY:JSON.stringify(owner),MILY_TEST_PROPOSAL:JSON.stringify(proposal)}});
@@ -146,7 +179,7 @@ const trial=resolve('artifacts/e041a-trial-541eed5a9235/e041a-trial.tar.gz');
 assert.equal(hash(trial),'541eed5a9235cd8408efb8299afba29da9c1ea16dfae857195dc88dea222df09');
 const extract=f=>execFileSync('tar',['-xOf',trial,f]);
 const sumsR3=extract('FILES.sha256'),cost=extract('p0/analysis/cost.mjs');
-assert.deepEqual(cost,bytes('p0/analysis/cost.mjs'));
+// Keep the archived E041 operator patch pinned independently of the scheduled worker.
 assert.equal(sha(cost),'58a390a3aa6109dccb09e0613b0644fdb99d12eff79b6b591b9868ba2630295c');
 put(join(out,'limit.py'),bytes('scripts/release/e041/remote.py'));
 put(join(out,'patch.json'),json([Buffer.from(json({manifest:sha(sumsR3)})).toString('base64'),

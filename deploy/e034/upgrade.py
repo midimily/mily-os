@@ -18,6 +18,9 @@ import uuid
 HERE = Path(__file__).resolve().parent
 DUAL=False  # fixed by signed build
 COMBINED=False  # fixed by signed build
+ACCOUNT=False  # fixed by signed build
+SCHEDULE=False  # fixed by signed build
+DASHBOARD=False  # fixed by signed build
 USAGE_BASE=HERE.parent/'e042-90577ec204895ece92b71553'
 USAGE_SUMS='0814b9fdcf6124075767b3944c479fabaa8c8090791d1ebf3fb8e5d88b4865ab'
 PREVIOUS = HERE.parent/'e038-d7ab1f6d10314276799f3974'
@@ -36,7 +39,16 @@ if DUAL:
 if COMBINED:
     PREVIOUS=HERE.parent/'e045-df40dd6ab274bb70ce35dc7b'
     PRIOR_SUMS='0857cf4824fa8575df62c6de44bd0459981348d3fab9493d6c7f46faf58e9d7f'
-EDITION='E047' if COMBINED else 'E045' if DUAL else 'E042'
+if ACCOUNT:
+    PREVIOUS=HERE.parent/'e047-08cae2ee82922ed28e1018b5'
+    PRIOR_SUMS='3ae41e206b4d60a06df615fb28917879ba99a865f8b34d0f315b78b2827a48ee'
+if SCHEDULE:
+    PREVIOUS=HERE.parent/'e048-fe5c42ec7f1aa9ae3a5bf0b8'
+    PRIOR_SUMS='b40a41cc7f1ab4449ceb2fcbba61b6ad5c71ab498bf8c9b2cedecb1a7da0847b'
+if DASHBOARD:
+    PREVIOUS=HERE.parent/'e049-8991974bfd505950d7657794'
+    PRIOR_SUMS='009ed1c2cef845712c6b464760c5cb836e86e1648bdafed79dd6dbfe4fa79707'
+EDITION='E050' if DASHBOARD else 'E049' if SCHEDULE else 'E048' if ACCOUNT else 'E047' if COMBINED else 'E045' if DUAL else 'E042'
 ACTIONS = ('usage-status','preview','apply','status','rollback','recover','backup','trends','cold-seal','cold-check','restore-check','review-test',*TEST,*PRODUCTION)
 
 
@@ -221,6 +233,8 @@ def platform(old, folder, *, fresh=False):
 def check_test(old, expected=None):
     state = worker(old,'status')
     pilot=worker(old,'production-status') if DUAL else {'production':'absent'}
+    if DASHBOARD:
+        emit(robot=worker(old,'bot-status'))
     if DUAL:
         emit(pilot=pilot,authenticatedProductionPlan='not_checked')
     code = old.output('curl','-q','--noproxy','*','--resolve',old.HOST+':8447:127.0.0.1',
@@ -260,6 +274,13 @@ def journal_evidence(old, restore=False):
                     eventsSeen=len(events),withoutArchive=sum(e.get('archived') is False for e in events))
     except Exception:
         return dict(state='unknown')
+
+
+def same_production(before,after):
+    # Counters may advance during the switch. Never rewrite or re-enable a grant.
+    return (before['production']==after['production'] or
+            (before['production']=='configured' and after['production']=='expired')) and all(
+        before.get(k)==after.get(k) for k in ('revision','issuedAt','committedAt','expiresAt','generation'))
 
 
 def check_window(action, before, payload):
@@ -318,7 +339,13 @@ def change(old, action, payload=b'', tx=None):
             old.preflight()
         if DUAL and action in ('preview','apply') and current!=HERE:
             pilot=worker(old,'production-status')
-            require(pilot['production'] in ('absent','revoked'),'Refusing to reactivate a prior production store')
+            if ACCOUNT:
+                require(pilot['production'] in ('absent','revoked','configured','expired'),'Unknown prior production state')
+            else:
+                require(pilot['production'] in ('absent','revoked'),'Refusing to reactivate a prior production store')
+            if DASHBOARD:
+                robot=worker(old,'bot-status')
+                emit(beforeRobot=robot)
             emit(beforeTest=worker(old,'status'),beforeProduction=pilot)
         if action in PRODUCTION:
             require(current==HERE or action=='revoke-production','Wrong release for production maintenance')
@@ -389,7 +416,7 @@ def change(old, action, payload=b'', tx=None):
                 emit(pilot=worker(old,action,payload=payload))
             if action in TEST:
                 emit(resources=worker(old,action,payload=payload))
-        elif DUAL and current==HERE:
+        elif DUAL and current==HERE and not ACCOUNT:
             # A return to the previous release must never leave an activation eligible for re-apply.
             if worker(old,'production-status')['production'] in ('configured','expired'):
                 emit(pilot=worker(old,'revoke-production'))
@@ -402,6 +429,13 @@ def change(old, action, payload=b'', tx=None):
                 after=worker(old,'status')
                 require(all(previous_registry.get(k)==after.get(k) for k in ('planRevision','manifestSha256','issuedAt')),
                         'Test plan changed during switch')
+            if ACCOUNT and action=='apply':
+                require(same_production(pilot,worker(old,'production-status')),'Production plan changed during switch')
+            if DASHBOARD and action=='apply':
+                current_robot=worker(old,'bot-status')
+                require((robot['state']==current_robot['state'] or (robot['state']=='configured' and current_robot['state']=='expired'))
+                        and all(robot.get(k)==current_robot.get(k) for k in ('generation','issuedAt','expiresAt')),
+                        'Robot plan changed during switch')
             if action in PRODUCTION:
                 expected='revoked' if action=='revoke-production' else 'configured'
                 require(worker(old,'production-status')['production']==expected,'Unexpected production state')
@@ -409,7 +443,7 @@ def change(old, action, payload=b'', tx=None):
         fallback = current if current==E041 and not emergency else PREVIOUS if switched or emergency or action in PRODUCTION else current
         emit(phase='recovering',target=fallback.name)
         stop()
-        if DUAL and fallback==PREVIOUS and not emergency:
+        if DUAL and fallback==PREVIOUS and not emergency and not (ACCOUNT and action=='apply'):
             try:
                 if worker(old,'production-status')['production'] in ('configured','expired'):
                     emit(pilot=worker(old,'revoke-production'))
@@ -603,6 +637,10 @@ def main(action, tx=None, pin=None):
                 require(all(info[k]==prior[k] for k in ('productionOperatorKey','productionManifest','productionDefault')),
                         'Unexpected production verifier change')
             meta=json.loads(trusted(HERE/'app/release.json').read_text())
+            if SCHEDULE:
+                require(meta['webBuild'].get('scheduledAnalysis')==1,'Missing scheduled diagnostics')
+            if ACCOUNT:
+                require(meta['webBuild'].get('passwordChange')==1,'Missing account support')
             if DUAL:
                 require(meta['webBuild']['productionOperatorKey']==info['productionOperatorKey']!=info['operatorKey']
                         and meta['webBuild']['environment']=='dual' and info['productionDefault']=='off',

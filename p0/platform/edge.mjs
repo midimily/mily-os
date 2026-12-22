@@ -1,7 +1,7 @@
 // The E033-E rehearsal is restricted to loopback. The platform build supplies
 // only a verified, time-limited activation selected by the local operator.
 import {digest} from './activation.mjs';
-import {checkPilot} from './production.mjs';
+import {checkPilot,checkBot} from './production.mjs';
 import {browserRequest,sessionCookie} from '../browser/policy.mjs';
 import {AccessError,demand} from '../identity/policy.mjs';
 import {BATCH_BYTES} from '../../tools/monitoring-kit/batch.mjs';
@@ -16,7 +16,7 @@ const errors=new Map([
   [429,['stream_capacity','series_capacity','write_limit']],
   [400,['invalid_json','duplicate_key','too_deep','invalid_batch','invalid_event','duplicate_series',
     'event_binding_mismatch','invalid_task_backlog','invalid_task_clock','invalid_task_fields','unapproved_success',
-    'invalid_ratio_counts','invalid_ratio_fields','invalid_ratio_window','ratio_overflow',
+    'invalid_bot_window','invalid_ratio_counts','invalid_ratio_fields','invalid_ratio_window','ratio_overflow',
     'dimension_mismatch','invalid_observed_at','ratio_binding_mismatch','task_binding_mismatch']]
 ].flatMap(([status,items])=>items.map(reason=>[reason,status])));
 
@@ -35,13 +35,13 @@ function quota(max,clock) {
   };
 }
 
-export function resourceRoutes({registry,identity,bindings,scope,origin,activation,history,clock=()=>performance.now()}) {
+export function resourceRoutes({registry,identity,bindings,scope,origin,activation,history,bot=false,clock=()=>performance.now()}) {
   const site=new URL(origin);
   const target=Object.freeze(structuredClone(scope));
   const valid=id=>typeof id==='string'&&/^[a-z][a-z0-9_-]{0,63}$/.test(id);
   const approval=activation?.approval;
   const production=target.environment==='production'&&Boolean(approval);
-  if(production)checkPilot(approval);
+  if(production)(bot?checkBot:checkPilot)(approval);
   if(site.protocol!=='https:'||site.origin!==origin||(!production&&target.environment!=='test')||
     (approval&&['businessId','environment','installationId'].some(k=>approval[k]!==target[k]))||
     !valid(target.businessId)||!valid(target.installationId)||!Array.isArray(bindings)||
@@ -173,5 +173,26 @@ export function resourceRoutes({registry,identity,bindings,scope,origin,activati
       series:data.series.filter(s=>s.state!=='revoked').map(({definitionId,dimensions,resourceKey,template,name})=>
         ({definitionId,dimensions,resourceKey,template,name}))};
   }
-  return {handle,decorate,diagnostics,historyAccess};
+  // No session or API route can request a model call. The separate local
+  // service consumes only the code projection when explicitly enabled.
+  function queueEvidence(now) {
+    if(!production)return null;
+    current();
+    const reader=activation.bindings[0].reader;
+    const report=registry.diagnostics(reader,now,approval);
+    if(report.registration!=='enabled'||report.authorizationExpiresAt<=now||
+       report.planRevision!==approval.planRevision||report.series.length!==1)return null;
+    const point=registry.dashboard(reader,now,approval).checks[0];
+    current();
+    if(point?.definitionId!==(bot?'bot_delivery':'wechat_execution'))return null;
+    if(bot){
+      if(!(point.observedAt>=approval.issuedAt&&point.receivedAt>=approval.issuedAt)){
+        return {point:{quality:'missing',value:null},plan:approval.planRevision,until:report.authorizationExpiresAt};
+      }
+      return {point,plan:approval.planRevision,until:report.authorizationExpiresAt};
+    }
+    return {point,plan:approval.planRevision,issuedAt:approval.issuedAt,
+      expiresAt:report.authorizationExpiresAt,remaining:report.utcPoints.remaining};
+  }
+  return {handle,decorate,diagnostics,historyAccess,...(production?{queueEvidence}:{})};
 }

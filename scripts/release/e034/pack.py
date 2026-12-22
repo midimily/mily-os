@@ -20,7 +20,7 @@ info,host=field.verified()
 for action in field.ACTIONS[1:]:
     sp.run(['bash','-n'],input=field.remote(action,info,'0'*32+' '+'1'*64 if action=='cold-check' else '0'*32 if action in ('restore-check','cold-seal') else None),text=True,check=True)
 edition=info['releaseId'][:4].upper()
-assert edition in ('E042','E045','E047')
+assert edition in ('E042','E045','E047','E048','E049','E050')
 manual='VPS_'+edition+'.md'
 docs=(root/'docs/releases'/manual).read_text()
 for block in re.findall(r'\x60\x60\x60bash\n(.*?)\n\x60\x60\x60',docs,re.S):
@@ -64,8 +64,8 @@ with tempfile.TemporaryDirectory() as tmp,zipfile.ZipFile(target) as z:
     if any(b'-----BEGIN PRIVATE KEY-----' in (dest/name).read_bytes() for name in files):
         sys.exit('Unexpected private key')
     tamper=['limit.py','patch.json','issue.mjs','hosts.json','release-index.json',field.ARCHIVE,field.ARCHIVE+'.sig']
-    if edition in ('E045','E047'):tamper.append('owner.mjs')
-    if edition=='E047':tamper.extend(['window.mjs','field.py','field.sh'])
+    if edition in ('E045','E047','E048','E049','E050'):tamper.append('owner.mjs')
+    if edition in ('E047','E048','E049','E050'):tamper.extend(['window.mjs','field.py','field.sh'])
     for item in tamper:
         file=dest/item
         original=file.read_bytes()

@@ -27,7 +27,7 @@ export function rolloutState({extension:x,evaluatedAt:now}){
   if(x.series.some(s=>['expired','overdue'].includes(s.state)))
     return step('late','业务回执逾期','请项目维护人核对采集保护、发送调度和待发队列。',details);
   if(!received.length)return step('waiting','等待本轮首报','请项目维护人核对已批准的发送窗口和计划版本，未获批准时保持关闭。',details);
-  if(fresh.length!==x.series.length)return step('partial','已收到上报，证据尚不完整','请项目维护人核对下方未完整的指标。已入库的批次无需重发。',details);
+  if(fresh.length!==x.series.length)return step('partial','已收到上报，证据尚不完整','仅需核对缺项，已入库的批次无需重发。',details);
   return step('received','本轮业务指标均有有效回执','请按计划观察后续周期。上报有效不代表业务执行成功。',details);
 }
 
@@ -70,17 +70,19 @@ export function displayRollout(root,data){
   item(a,'最近业务回执',stamp(r.last));
   item(a,'本轮收到 / 计划项数',r.plan?r.received+' / '+r.total:'待核对');
   item(a,'发送程序版本','回执未提供');
-  a.append(node('p','caption','基础采集与业务上报独立计数。基础检查 '+data.coverage.fresh+' / '+data.coverage.applicable+' 有效。'));
+  a.append(node('p','caption','基础检查 '+data.coverage.fresh+' / '+data.coverage.applicable+' 有效。'));
   item(b,'平台 Release ID',release);
   item(b,'清单版本',r.revision??'暂无可见版本');
   item(b,'本轮计划生效',stamp(r.activatedAt));
   if(r.plan){
     item(b,'本轮授权到期',stamp(data.extension.authorizationExpiresAt));
+    const left=data.extension.authorizationExpiresAt-data.evaluatedAt;
+    if(left>0&&left<=7*86400000)b.append(node('p','diag-reject','授权不足一周，请提前轮换凭据，避免上报中断。'));
     const {remaining,used}=data.extension.utcPoints;
     item(b,'今日已用 / 剩余点数（UTC）',Number.isSafeInteger(used)&&Number.isSafeInteger(remaining)?
       used+' / '+remaining:'待核对');
   }
-  b.append(node('p','caption',r.plan?'计划标识 '+r.plan.slice(0,12)+' · 以计划版本区分业务发布轮次。':'当前登录范围未提供完整计划。'));
+  b.append(node('p','caption',r.plan?'计划标识 '+r.plan.slice(0,12)+'':'当前登录范围未提供完整计划。'));
   const summary=node('article','card diag-wide roll-summary');
   const bar=node('div','line');
   bar.append(node('h2',null,'本轮交接'),node('span','caption','更新于 '+stamp(data.evaluatedAt)+' UTC+8'));
@@ -102,5 +104,5 @@ export function displayRollout(root,data){
     catch{fallback.hidden=false;copy.textContent='请手动复制下方摘要';}
   };
   summary.append(copy,fallback);
-  root.replaceChildren(head,a,b,summary,node('p','diag-wide fineprint','仅显示当前环境内可见的记录。每 60 秒刷新，授权或证据到期立即清除。时间为 UTC+8。'));
+  root.replaceChildren(head,a,b,summary,node('p','diag-wide fineprint','时间为 UTC+8 · 每分钟刷新'));
 }

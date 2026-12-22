@@ -16,15 +16,33 @@ import recovery
 from joint import obs, require, cold
 
 ORIGINAL=obs.RECEIVER_RELEASE
+DASHBOARD='e050-c6ef1ebff0667346cead9d03'
+SCHEDULE='e049-8991974bfd505950d7657794'
+ACCOUNT='e048-fe5c42ec7f1aa9ae3a5bf0b8'
 CANDIDATE='e047-08cae2ee82922ed28e1018b5'
 
 
 def select(release):
     # Bind the old parser to exactly one signed edition in this short-lived process.
-    require(release in (ORIGINAL,CANDIDATE) and obs is cold.obs)
+    require(release in (ORIGINAL,CANDIDATE,ACCOUNT,SCHEDULE,DASHBOARD) and obs is cold.obs)
     obs.RECEIVER_RELEASE=release
     if release==ORIGINAL:
         obs.select_receiver_release()
+    elif release==DASHBOARD:
+        obs.RELEASE=release
+        obs.BUNDLE=obs.ROOT/'artifacts/e050-platform'
+        obs.BUILT='2026-12-22T09:02:52.832Z'
+        obs.FIELD_SHA='6cdcad083013f005cda2f513df4c575338fb2f64be960bc3e7a6d9e359f7f93b'
+    elif release==SCHEDULE:
+        obs.RELEASE=release
+        obs.BUNDLE=obs.ROOT/'artifacts/e049-platform'
+        obs.BUILT='2026-12-22T02:55:00.183Z'
+        obs.FIELD_SHA='7d84ed60d2e58d1e961035e93c01ed4f70e1cf5f6063569f28c5d2e3cd8d366e'
+    elif release==ACCOUNT:
+        obs.RELEASE=release
+        obs.BUNDLE=obs.ROOT/'artifacts/e048-platform'
+        obs.BUILT='2026-12-22T01:45:21.493Z'
+        obs.FIELD_SHA='c2b22d5ba7ac90b429598924375efe465c2ad6d3fd1c113a435203c433ce3066'
     else:
         obs.RELEASE=release
         obs.BUNDLE=obs.ROOT/'artifacts/e047-platform'
@@ -40,17 +58,42 @@ def read_request():
     candidate=joint.command(*select(CANDIDATE))
     # Route once. The selected signed helper still verifies the actual service,
     # page, identity, mount and invocation on both sides of the observation.
-    return ("set -eu\nif /usr/bin/grep -Fxq 'BindReadOnlyPaths=/opt/mily-os/"+CANDIDATE+
-            "/app:/opt/mily-os/e025/app' /etc/systemd/system/mily-platform-e025.service.d/30-mily-overview.conf\n"
-            "then\n"+candidate+"\nelse\n"+original+"\nfi\n")
+    def route(release,code,fallback):
+        return ("set -eu\nif /usr/bin/grep -Fxq 'BindReadOnlyPaths=/opt/mily-os/"+release+
+                "/app:/opt/mily-os/e025/app' /etc/systemd/system/mily-platform-e025.service.d/30-mily-overview.conf\n"
+                "then\n"+code+"\nelse\n"+fallback+"\nfi\n")
+    template=route(CANDIDATE,candidate,original)
+    if os.path.lexists(obs.ROOT/'artifacts/e048-platform'):
+        template=route(ACCOUNT,joint.command(*select(ACCOUNT)),template)
+    if os.path.lexists(obs.ROOT/'artifacts/e049-platform'):
+        template=route(SCHEDULE,joint.command(*select(SCHEDULE)),template)
+    if os.path.lexists(obs.ROOT/'artifacts/e050-platform'):
+        template=route(DASHBOARD,joint.command(*select(DASHBOARD)),template)
+    return template
+
+
+def normalize(raw):
+    require(0<len(raw)<=73728)
+    lines=[line for line in raw.splitlines() if line.strip()]
+    require(len(lines) in (12,13))
+    edition=json.loads(lines[2],object_pairs_hook=obs.unique)['activeRelease']
+    if edition==DASHBOARD:
+        # Only E050 has this additional row. Do not give the baseline parser
+        # robot data as evidence of a WeChat queue receipt.
+        require(len(lines)==13)
+        extra=json.loads(lines.pop(4),object_pairs_hook=obs.unique)
+        require(set(extra)=={'robot'} and set(extra['robot'])==
+                {'state','generation','issuedAt','expiresAt','lastReceivedMs'})
+        robot=extra['robot']
+        require(robot['state'] in ('absent','revoked','expired','configured') and
+                all(v is None or type(v) is int and v>=0 for k,v in robot.items() if k!='state'))
+        raw=b'\n'.join(lines)
+    require(len(lines)==12)
+    return raw,edition
 
 
 def read():
-    raw=obs.fetch(read_request())
-    require(0<len(raw)<=73728)
-    lines=[line for line in raw.splitlines() if line.strip()]
-    require(len(lines)==12)
-    edition=json.loads(lines[2],object_pairs_hook=obs.unique)['activeRelease']
+    raw,edition=normalize(obs.fetch(read_request()))
     operator,info=select(edition)
     return raw,operator,info
 
@@ -60,7 +103,7 @@ def save_pair(b,archive,folder):
         joint.archives.save_pair(b,archive)
         return
     stamp=b['observedAt']
-    require(b['release']==archive['release']==CANDIDATE and stamp==archive['observedAt']
+    require(b['release']==archive['release'] and b['release'] in (CANDIDATE,ACCOUNT,SCHEDULE,DASHBOARD) and stamp==archive['observedAt']
             and b['serviceStartedAtMs']==archive['serviceStartedAtMs'])
     iso=datetime.fromtimestamp(stamp/1000,timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     for label,name,data in [('archives',str(stamp),archive),('observations',iso,b)]:

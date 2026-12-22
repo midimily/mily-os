@@ -1,5 +1,9 @@
 # 给项目开发者的监控接入单
 
+2026-12-22 · [vite-ai 企微机器人自动通知投递监控](e049/README.md) · [生产登记与权限兼容](../acceptance/E049_BOT_2026-12-22.md) · [维护与回退](../releases/VPS_E049_BOT.md)。用 `pnpm --silent platform:e049:bot-kit` 生成独立离线接入包。仅覆盖现有自动通知的投递统计。
+
+2026-12-22 · [vite-ai 生产扩项交接单](E048_VITE_AI_NEXT.md)。公众号执行队列已定时上报。其余三项沿用测试定义，另交生产材料。
+
 2026-12-18 · [两边 Agent 如何核对](AGENT_REVIEW.md) · [协作方案和权限](../plans/AGENT_COOPERATION.md)。在项目根目录执行 `pnpm integration:agents` 生成含原有标准和新增离线工具的独立开发包。
 
 2026-12-17 · [E033-E 开发包说明](E033_STANDARD.md)新增应用预演，按接收时间、评估时间和绑定计划核对 7 项应用证据。[双机发布顺序](../releases/NEXT_PLATFORM_AND_REPORTER.md)区分现网 v1 与本机 v2。

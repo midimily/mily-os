@@ -16,7 +16,7 @@ function requestBody(model,projection) {
       schema:{type:'object',additionalProperties:false,required:['priority'],
         properties:{priority:{type:'array',items:{type:'string',enum:findings.map(f=>f.ref)},minItems:1,maxItems:3}}}}}});
 }
-async function readResponse(res,model) {
+export async function readResponse(res,model) {
   if(res.status!==200||!/^application\/json(?:;|$)/i.test(res.headers.get('content-type')??'')) {
     await res.body?.cancel();
     throw Error('provider_failed');

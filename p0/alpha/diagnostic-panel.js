@@ -1,5 +1,7 @@
 import {groups} from './product.mjs';
+import {advice as cycleAdvice} from '../platform/cycle.mjs';
 import {displayRollout} from './release-panel.js';
+import {notification} from './resource-panel.js';
 
 const names={cpu:'CPU',memory:'内存',disk:'根分区',inode:'Inode',uptime:'运行时长',
   service:'主服务进程',live:'存活探测 live',ready:'就绪探测 ready',
@@ -50,8 +52,8 @@ export function guidance(stream) {
   if(off.length>probes.length)lines.push('任务摘要未接入，'+(off.length-probes.length)+' 项未知。');
   if(checks.some(c=>c.reason!=='fresh'&&!['expired','clock_skew','not_configured'].includes(diagnosis(c))))
     lines.push('存在缺值或采集错误，请展开逐项核对。');
-  if(off.length)lines.push('请由项目侧核对启用条件与采集成本。');
-  return lines.join('')||'本批检查均有有效证据。';
+
+  return lines.join('')||'检查证据齐全。';
 }
 function rejection(card,info) {
   if(!info)return;
@@ -86,9 +88,9 @@ function streamCard(s) {
 }
 function extensionCard(x,environment) {
   const card=node('article','card diag-wide');
-  card.append(heading('扩展指标 · v2',x?'独立统计':'暂无可见计划'));
+  card.append(heading('业务接入计划',x?'独立统计':'暂无可见计划'));
   if(!x) {
-    card.append(node('p','explanation','当前账号在此环境没有可见的扩展计划。请与授权人核对清单、环境和有效期。'));
+    card.append(node('p','explanation','请核对清单、授权范围和有效期。'));
     return card;
   }
   if(x.utcPoints) {
@@ -121,7 +123,12 @@ function extensionCard(x,environment) {
     line.append(row(c.name+' · '+c.resourceKey+' / '+c.definitionId+' v'+c.definitionVersion,
       labels[c.state]??'未知',c.state==='fresh'?'pass':'unknown'));
     const dims=Object.entries(c.dimensions).map(([k,v])=>k+' = '+v);
-    card.append(line,node('p','caption',[c.template,...dims,'首报期限 '+time(c.firstDueAt)].join(' · ')),proof(c));
+    const detail=node('details','series-proof');
+    detail.dataset.key=JSON.stringify([c.resourceKey,c.definitionId,c.definitionVersion,dims]);
+    const title=node('summary');
+    title.append(node('span',null,c.name),node('span','count',labels[c.state]??'未知'));
+    detail.append(title,line,node('p','caption',[c.template,...dims,'首报期限 '+time(c.firstDueAt)].join(' · ')),proof(c));
+    card.append(detail);
   }
   return card;
 }
@@ -144,25 +151,47 @@ function displayInsights(root,data){
   const {mode,findings}=data.diagnosis;
   if(mode!=='local')throw Error('unknown_mode');
   const title=node('section','card diag-wide');
-  title.append(heading('智能诊断中心','本地规则'),
-    node('p','explanation',data.scope.businessId+' / '+data.scope.environment+' · 基线 '+data.coverage.fresh+
-      ' / 12 有效 · '+findings.length+' 条建议'),
-    node('p','caption','按检查失败、证据缺失和待接入项目排序。未调用 OpenAI，未执行任何变更。'));
+  const intro=heading('本地检查',findings.length+' 条建议');
+  intro.append(node('span','caption','基础检查 '+data.coverage.fresh+' / 12 有效'));
+  title.append(intro);
+  if(Object.hasOwn(data.platform,'analysis')){
+    const result=data.platform.analysis;
+    const section=node('section','cycle');
+    const messages={ranked:'分析已完成',limit:'可用额度不足，已暂停',key:'密钥待核对',pending:'费用待核对，已暂停',
+      invalid:'模型输出未通过校验',stale:'分析记录已过期'};
+    section.append(heading('OpenAI · 每 5 分钟分析',messages[result?.state]??'暂无分析记录',result?.state==='ranked'?'pass':'unknown'));
+    if(result?.state==='ranked'){
+      const list=node('ol','cycle-list');
+      for(const code of result.priority)list.append(node('li',null,cycleAdvice[code]));
+      section.append(list);
+    }
+    section.append(node('p','caption',result?'分析时点 '+time(result.at)+' · 仅排序，不执行操作':
+      '请核对定时器、密钥和授权。'));
+    title.prepend(section);
+    const bot=notification(data);
+    const notify=node('div','notify');
+    notify.append(heading('企微机器人自动通知',bot?labels[bot.quality]??'未知':'尚未接入'));
+    intro.before(notify);
+    if(bot?.value)notify.append(node('p','explanation','实际投递率 '+(100*bot.value.ratio).toFixed(2)+'% · 成功 '+(bot.value.total-bot.value.failed-bot.value.unknown)+
+      ' · 失败 '+bot.value.failed+' · 未知 '+bot.value.unknown+' · 窗口结束 '+time(bot.value.windowEnd)));
+    else notify.append(node('p','caption','没有样本时不计算投递率。'));
+  }else{
+    intro.append(node('span','caption','本地规则未调用 OpenAI'));
+  }
   const open=new Set([...root.querySelectorAll('details[open]')].map(d=>d.dataset.key));
   const cards=findings.map(({priority,code,refs})=>{
-    const [subject,action]=advice[code],card=node('article','card diag-wide insight');
+    const [subject,action]=advice[code],card=node('article','card insight');
     const proofs=refs.map(ref=>code==='extension'?data.extension.series[ref]:
       data.streams.flatMap(s=>s.checks).find(c=>c.checkId===ref));
     const labelsForRefs=refs.map((ref,i)=>code==='extension'?proofs[i].name:
       ({host:'主机资源',application:'主服务与任务'}[ref]??names[ref]));
     card.append(heading(subject,['','优先核查','核对证据','补充接入'][priority],priority===1?'fail':'unknown'));
     if(refs.length)card.append(node('p','caption',labelsForRefs.join(' · ')));
-    card.append(node('p','explanation',action));
     if(proofs.some(Boolean)){
       const details=node('details');
       details.dataset.key=code+'-'+refs.join('-');
       details.open=open.has(details.dataset.key);
-      details.append(node('summary',null,'查看判断依据'));
+      details.append(node('summary',null,'建议与依据'),node('p','explanation',action));
       proofs.forEach((c,i)=>{
         details.append(node('p','caption',labelsForRefs[i]+' · '+(labels[c.state??diagnosis(c)]??'未知')),proof(c));
       });
@@ -170,10 +199,11 @@ function displayInsights(root,data){
     }else if(code==='pulse')card.append(node('p','caption','最近自检提交 '+time(data.platform.pulse.committedAt)));
     else if(code==='quota')card.append(node('p','caption','已用 '+data.extension.utcPoints.used+' 点'));
     else card.append(node('p','caption',labels[data.streams.find(s=>s.kind===refs[0]).state]??'状态未知'));
+    if(!proofs.some(Boolean))card.append(node('p','explanation',action));
     return card;
   });
   if(!cards.length)title.append(node('p','explanation','当前可见证据未触发诊断规则。未覆盖的业务结果仍然未知。'));
-  root.replaceChildren(title,...cards,node('p','fineprint','评估于 '+time(data.evaluatedAt)+' · 每 60 秒更新 · 仅分析当前授权范围内的证据。'));
+  root.replaceChildren(title,...cards,node('p','fineprint','更新于 '+time(data.evaluatedAt)+' · 每分钟刷新'));
 }
 
 function display(root,data) {
@@ -181,22 +211,22 @@ function display(root,data) {
   const {health,coverage,streams,platform:{pulse,archive}}=data;
   const head=node('section','card diag-wide diag-head');
   const title={healthy:'基线正常',unknown:'健康未知',degraded:'存在异常',unavailable:'主服务异常'}[health]??'健康未知';
-  head.append(heading('接入诊断中心',title,health==='healthy'?'pass':coverage.failed?'fail':'unknown'),
+  head.append(heading('基础采集',title,health==='healthy'?'pass':coverage.failed?'fail':'unknown'),
     node('p','explanation','基线 '+coverage.fresh+' / 12 有效 · '+coverage.failed+' 项失败 · '+coverage.expired+
-    ' 项过期。最近入库按接收时间统计，补传旧样本不会延长有效期。'));
+    ' 项过期。'));
   const system=node('article','card diag-wide');
   const state={ready:'按期提交',degraded:'存在压力',unavailable:'提交异常或过期',unknown:'未采集'};
   system.append(heading('平台自检',state[pulse.status]??'未知',pulse.status==='ready'?'pass':'unknown'),
-    node('p','explanation','独立 SQLite 自检最近提交 '+time(pulse.committedAt)+' · 本业务滚动归档 '+
+    node('p','explanation','最近提交 '+time(pulse.committedAt)+' · 本业务滚动归档 '+
       (archive?archive.files+' 份':'未采集')),
-    node('p','caption','每 30 秒提交，90 秒过期。仅反映 Web 进程内的检查，归档文件数无法证明可恢复。'));
+    node('p','caption','进程自检每 30 秒一次，90 秒过期。归档恢复需单独验证。'));
   root.replaceChildren(head,...streams.map(streamCard),extensionCard(data.extension,data.scope.environment),system,
-    node('p','fineprint','评估于 '+time(data.evaluatedAt)+' · 浏览器本地时间 · 每 60 秒更新。仅列本次启动后已验明身份的拒绝记录。采集端原因未知。'));
+    node('p','fineprint','评估于 '+time(data.evaluatedAt)+' · 仅显示本次启动后已认证的拒绝记录'));
   for(const detail of root.querySelectorAll('details'))detail.open=open.has(detail.dataset.key);
 }
 
 // Expire the whole projection at the first boundary, even with a request in flight.
-export function deadlines(data,b) {
+export function deadlines(data,b,robotOnly=false) {
   const {scope,evaluatedAt:now,authorizationExpiresAt:until,streams,extension,platform}=data;
   if(scope?.businessId!==b.id||scope.environment!==b.environment||!Number.isSafeInteger(now)||
     !Number.isSafeInteger(until)||until<=now||streams.length!==2||streams[0].kind!=='host'||
@@ -204,6 +234,16 @@ export function deadlines(data,b) {
   const checks=streams.flatMap(s=>s.checks);
   if(checks.map(c=>c.checkId).join()!==Object.values(groups).flat().join())throw Error('invalid_checks');
   const limits=[until];
+  if(platform.robot&&(b.platformUsage!==true||!extension?.planRevision))throw Error('invalid_scope');
+  if(robotOnly){
+    const robot=notification(data);
+    if(extension)limits.push(extension.authorizationExpiresAt);
+    if(robot?.expiresAt>now)limits.push(robot.expiresAt);
+    if(limits.some(t=>!Number.isSafeInteger(t)||t<=now))throw Error('expired');
+    return Math.min(...limits)-now;
+  }
+  if(platform.analysis?.expiresAt)limits.push(platform.analysis.expiresAt);
+  if(platform.robot?.expiresAt>now)limits.push(platform.robot.expiresAt);
   if(extension) {
     limits.push(extension.authorizationExpiresAt);
     if(extension.utcPoints)limits.push((Math.floor(now/86400000)+1)*86400000);
@@ -217,7 +257,7 @@ export function deadlines(data,b) {
   if(limits.some(t=>!Number.isSafeInteger(t)||t<=now))throw Error('expired');
   return Math.min(...limits)-now;
 }
-export function watchDiagnostics(root,b,request,denied,insights=false,rollout=false) {
+export function watchDiagnostics(root,b,request,denied,insights=false,rollout=false,compact) {
   let stopped=false,poll,expiry;
   const controller=new AbortController();
   root.textContent='正在读取接入记录…';
@@ -227,17 +267,17 @@ export function watchDiagnostics(root,b,request,denied,insights=false,rollout=fa
     try {
       const data=await request(controller.signal);
       if(stopped)return;
-      const left=deadlines(data,b)-Math.ceil(Math.max(performance.now()-start,Date.now()-wall));
-      if(left<=0)throw Error('expired');
+      const left=deadlines(data,b,!!compact)-Math.ceil(Math.max(performance.now()-start,Date.now()-wall));
+      if(!Number.isSafeInteger(left)||left<=0)throw Error('expired');
       clearTimeout(expiry);
-      (rollout?displayRollout:insights?displayInsights:display)(root,data);
+      (compact??(rollout?displayRollout:insights?displayInsights:display))(root,data);
       expiry=setTimeout(()=>{if(!stopped)root.textContent='证据或授权已到期，正在重新核对…';},Math.min(left,2147483647));
       delay=Math.min(delay,Math.max(1000,left));
     } catch(error) {
       if(stopped)return;
       clearTimeout(expiry);
       if([401,403,404,409].includes(error.status)){denied();return;}
-      root.textContent='诊断数据不可用或已过期，当前状态未知。请刷新或等待自动更新。';
+      root.textContent=compact?'企微机器人指标暂不可用':'诊断暂不可用，请稍后刷新。';
     }
     if(!stopped)poll=setTimeout(update,delay);
   }

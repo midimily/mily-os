@@ -23,6 +23,24 @@ export function locate(home,pilot,pem,now){
   assert(pilot.state==='configured'&&pilot.generation===1&&pilot.revision==='1.0.0'&&
     pilot.issuedAt<=pilot.committedAt&&pilot.committedAt<=now&&now<pilot.expiresAt&&
     pilot.expiresAt-pilot.issuedAt===trialMs);
+  return findSigned(home,pilot,pem);
+}
+
+export function renewed(home,old,pem,now){
+  const matches=[];
+  for(const id of readdirSync(secure(home,true)).filter(x=>/^[0-9a-f]{32}$/.test(x))){
+    const file=join(secure(join(home,id),true),'grant.json');
+    if(!lstatSync(file,{throwIfNoEntry:false}))continue;
+    const a=parseJson(readFileSync(secure(file))).approval;
+    if(a.planRevision===old.approval.planRevision&&a.issuedAt>old.approval.issuedAt&&
+       a.issuedAt<=now&&a.expiresAt>now)matches.push(a);
+  }
+  assert.equal(matches.length,1);
+  return findSigned(home,matches[0],pem);
+}
+
+export function findSigned(home,pilot,pem){
+  assert(Number.isSafeInteger(pilot.issuedAt)&&Number.isSafeInteger(pilot.expiresAt));
   const matches=[];
   for(const id of readdirSync(secure(home,true)).filter(x=>/^[0-9a-f]{32}$/.test(x))){
     const dir=secure(join(home,id),true);
@@ -42,7 +60,7 @@ export function locate(home,pilot,pem,now){
 
 // No redirects, proxy, POST or user-selectable endpoint. Reuse the signed operator's
 // confirmation routine. Never print the path, response, token or plan identifier.
-export async function probe(receipt,kit){
+async function readPlan(receipt,rejected){
   const raw=await new Promise((resolve,reject)=>{
     const req=request(site+'/v2/plans/active',{method:'GET',agent:false,rejectUnauthorized:true,
       signal:AbortSignal.timeout(12000),headers:{authorization:'Bearer '+receipt.token}},res=>{
@@ -50,12 +68,25 @@ export async function probe(receipt,kit){
       let size=0;
       res.on('error',reject);
       res.on('data',b=>{size+=b.length;if(size>4096)res.destroy(Error('oversize'));else chunks.push(b);});
-      res.on('end',()=>res.statusCode===200?resolve(Buffer.concat(chunks)):reject(Error('plan_refused')));
+      res.on('end',()=>(rejected?[401,403].includes(res.statusCode):res.statusCode===200)?resolve(Buffer.concat(chunks)):reject(Error('plan_refused')));
     });
     req.on('error',reject);
     req.end();
   });
-  const result=parseJson(execFileSync(process.execPath,[join(kit,'window.mjs'),'confirm',receipt.id],
+  return raw;
+}
+export async function probeRenewal(previous,next,kit){
+  assert(previous.approval.planRevision===next.approval.planRevision&&
+    previous.approval.collectorDigest!==next.approval.collectorDigest&&
+    previous.approval.readerDigest!==next.approval.readerDigest&&
+    next.approval.expiresAt-next.approval.issuedAt===30*86400000);
+  await readPlan(previous,true);
+  await probe(next,kit);
+}
+export async function probe(receipt,kit){
+  const raw=await readPlan(receipt,false);
+  const signer=receipt.approval.expiresAt-receipt.approval.issuedAt===trialMs?'window.mjs':'owner.mjs';
+  const result=parseJson(execFileSync(process.execPath,[join(kit,signer),'confirm',receipt.id],
     {input:raw,timeout:12000,maxBuffer:4096,stdio:['pipe','pipe','ignore']}));
   assert(result.environment==='production'&&result.revision==='1.0.0'&&result.authenticatedPlan===true&&
     result.reported===false&&result.expiresAt===receipt.approval.expiresAt&&result.grantSha256===receipt.sha);

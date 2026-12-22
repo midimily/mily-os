@@ -11,7 +11,8 @@ import {MetricStore} from './ingest.mjs';
 import {reception} from './reception.mjs';
 import {explain} from './insights.mjs';
 import {checkEvidence,pilotScope} from '../../tools/monitoring-kit/pilot-policy.mjs';
-import {checkPilot,pilotPolicy} from './production.mjs';
+import {checkBotWindow,botScope} from '../../tools/monitoring-kit/bot-source.mjs';
+import {checkPilot,pilotPolicy,checkBot,botPolicy,botAudience} from './production.mjs';
 import {isDeepStrictEqual} from 'node:util';
 
 const sha = key => createHash('sha256').update(key).digest('hex');
@@ -75,7 +76,7 @@ export class PlatformRegistry {
   #approval;
   constructor(filename,{clock=Date.now,testApproval,productionApproval}={}) {
     ensure(!testApproval||(!productionApproval&&testApproval.environment==='test'),'scope_denied');
-    if(productionApproval)checkPilot(productionApproval);
+    if(productionApproval)(productionApproval.audience===botAudience?checkBot:checkPilot)(productionApproval);
     this.#approval=productionApproval??testApproval;
     const db=this.#db=new DatabaseSync(filename);
     try {
@@ -139,7 +140,7 @@ export class PlatformRegistry {
     if(!a)return;
     if(a.environment==='production'){
       const {granted,limited,...base}=policy;
-      ensure(!limited&&isDeepStrictEqual(base,pilotPolicy()),'scope_denied');
+      ensure(!limited&&isDeepStrictEqual(base,a.audience===botAudience?botPolicy():pilotPolicy()),'scope_denied');
     }
     ensure(policy.environment===a.environment&&policy.businessId===a.businessId&&
       policy.installationId===a.installationId&&policy.sources.every(s=>a.resources.includes(s.resource)),'scope_denied');
@@ -325,6 +326,8 @@ export class PlatformRegistry {
       const ack=this.#metrics.accept(this.#binding(p,this.#approved(p,approval)),batch,now,updated);
       if(p.environment==='production'&&p.installationId===pilotScope.installationId&&p.businessId===pilotScope.businessId)
         checkEvidence(batch);
+      if(p.environment==='production'&&p.installationId===botScope.installationId&&p.businessId===botScope.businessId)
+        checkBotWindow(batch);
       if (ack.status==='duplicate') return ack;
       // The charge and evidence commit together. A plan change cannot reset an installation's budget.
       const day=Math.floor(now/86400000);

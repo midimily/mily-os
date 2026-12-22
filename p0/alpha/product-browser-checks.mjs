@@ -32,6 +32,7 @@ export async function productBrowserChecks({browser,test,context,origin}) {
       await send(apps,values({state:'unknown',reason:'not_configured'}));
       await page.goto(origin);
       await score(6);
+      await page.click('.counter.unknown');
       assert.equal(await page.inputValue('#list'),'vite-ai/production');
       assert.equal(await page.locator('.metric').count(),12);
       assert.match(await page.innerText('.explanation'),/未启用 live 和 ready/);
@@ -67,9 +68,12 @@ export async function productBrowserChecks({browser,test,context,origin}) {
       await page.waitForFunction(()=>!!window.resumeOverview);
       await page.clock.fastForward(181000);
       await score(0);
+      await page.click('.counter.expired');
       assert.equal(await page.locator('.metric .pass').count(),0);
       assert.match(await page.innerText('.explanation'),/8 项证据已过期/);
       await page.selectOption('#list','vite-ai/test');
+      await score(0);
+      await page.click('.counter.unknown');
       await page.getByText(/当前环境尚未登记采集端/).waitFor();
       await page.evaluate(()=>window.resumeOverview());
       await score(0);
