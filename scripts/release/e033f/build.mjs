@@ -23,7 +23,7 @@ export async function buildRecoveryTool(outfile) {
     outfile,bundle:true,format:'esm',platform:'node',target:'node24'});
 }
 
-export async function buildApp(dir,pem,{labProductionKey,productionKey,account=false}={}) {
+export async function buildApp(dir,pem,{labProductionKey,productionKey,account=false,shared=false}={}) {
   if(productionKey){
     const issuer=createPublicKey(productionKey);
     assert(!labProductionKey&&issuer.asymmetricKeyType==='ed25519'&&!issuer.equals(createPublicKey(pem)));
@@ -65,12 +65,19 @@ export async function buildApp(dir,pem,{labProductionKey,productionKey,account=f
     }
     old.patchHashes=kernel.patchHashes;
   }
+  const cert=shared?readFileSync(join(root,'.local/beta-invite/tls-cert.pem'),'utf8'):null;
+  if(shared){
+    assert(productionKey&&account&&!labProductionKey);
+    assert.equal(sha(new (await import('node:crypto')).X509Certificate(cert).raw),
+      '2321960499b161f8292fed10081c1f020c736b5367c6a42fa50c5b7e406efe7d');
+  }
   const server=await build({...opts,entryPoints:[labProductionKey?'scripts/release/e039/loopback.mjs':'p0/platform/server.mjs'],platform:'node',target:'node24',
     outfile:join(dir,'server.mjs'),alias:{jose:backend.resolve('jose')},
     define:{MILY_OPERATOR_PUBLIC_KEY:JSON.stringify(pem),
+      ...(shared?{MILY_INVITATION_CA:JSON.stringify(cert)}:{}),
       ...(productionKey?{MILY_PRODUCTION_PUBLIC_KEY:JSON.stringify(productionKey)}:{}),
       ...(labProductionKey?{MILY_LAB_PUBLIC_KEY:JSON.stringify(labProductionKey)}:{})}});
-  const browser=await build({...opts,entryPoints:['p0/alpha/app.js'],platform:'browser',target:'es2022',
+  const browser=await build({...opts,entryPoints:[shared?'p0/beta/app.js':'p0/alpha/app.js'],platform:'browser',target:'es2022',
     outfile:join(dir,'app.js'),alias:{'p0-password':join(checkout,'packages/workshop-frontend/src/passwordHash.ts')}});
   const inputs=Object.keys({...server.metafile.inputs,...browser.metafile.inputs});
   assert(inputs.includes('deploy/e033f/https-guard.mjs')&&inputs.includes('p0/platform/edge.mjs'));
@@ -78,6 +85,22 @@ export async function buildApp(dir,pem,{labProductionKey,productionKey,account=f
   for(const file of ['index.html','style.css']) {
     inputs.push('p0/alpha/'+file);
     copyFileSync(join(root,'p0/alpha',file),join(dir,file));
+  }
+  if(shared){
+    const beta=readJson('.local/beta-invite/stage/app/release.json');
+    assert.equal(beta.buildId,'beta-invite-1798028054276');
+    assert.equal(beta.files['agent.zip'],beta.invitation.agentSha256);
+    const file=name=>{inputs.push('p0/beta/'+name);return readFileSync(join(root,'p0/beta',name),'utf8');};
+    const html=join(dir,'index.html'),css=join(dir,'style.css');
+    const welcome=file('welcome.html').replaceAll('$VERSION',beta.invitation.version)
+      .replaceAll('$DIGEST',beta.files['agent.zip']).replace('id="welcome"','id="welcome" data-shared hidden');
+    writeFileSync(html,readFileSync(html,'utf8').replace('>ALPHA<','>统一登录<')
+      .replace('<button id="change-password"', '<button type="button" id="agent-kit" data-agent hidden>智能体开发包</button><button id="change-password"')
+      .replace('<form id="login-form"',welcome+'<form id="login-form"')
+      .replace('登录监控平台</h2>','登录监控平台</h2><p class="caption">支持原平台账号与邀请 Beta 账号</p>')
+      .replace('<button id="diagnostics"','<button id="developer" type="button" hidden>开发者接入</button><button id="intake" type="button" hidden>产品接入管理</button><button id="diagnostics"')
+      .replace('<div id="dashboard"','<section id="developer-panel" hidden aria-label="邀请试接"></section><section id="intake-panel" hidden aria-label="产品接入管理"></section><div id="dashboard"'));
+    writeFileSync(css,[readFileSync(css,'utf8'),file('developer.css'),file('intake.css'),file('welcome.css')].join('\n'));
   }
   const sourceHashes={},dependencies=[];
   for(const f of [...inputs,'scripts/release/e033f/build.mjs'].sort()){

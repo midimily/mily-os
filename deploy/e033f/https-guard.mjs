@@ -136,8 +136,10 @@ function checkedServer(options, handler, bindHost) {
     const length = req.headers['content-length'] ?? '0';
     const collector = req.method === 'POST' && ['/collector/v1/host', '/collector/v1/application'].includes(req.url);
     const batch = req.method === 'POST' && req.url === '/collector/v2/batches';
-    if (!/^\d{1,4}$/.test(length)) return refuse(400);
-    if (Number(length) > (batch ? BATCH_BYTES : collector ? 4096 : auth ? 512 : 0))
+    const management = typeof MILY_INVITATION_CA!=='undefined' && req.method==='POST' &&
+      (req.url.startsWith('/monitor/api/intake/') || req.url.startsWith('/monitor/api/businesses/')&&req.url.includes('/developer/'));
+    if (!(management?/^\d{1,5}$/:/^\d{1,4}$/).test(length)) return refuse(400);
+    if (Number(length) > (batch ? BATCH_BYTES : collector ? 4096 : auth ? 512 : management ? 12288 : 0))
       return refuse(batch ? 413 : 400);
     if (auth) {
       if (req.headers.origin !== origin || req.headers['sec-fetch-site'] !== 'same-origin' ||

@@ -1,0 +1,16 @@
+{
+  "receiver": "beta-multi-v1",
+  "kind": "business",
+  "project_key": "demo-queue",
+  "environment": "test",
+  "installation_id": "demo-queue-metrics",
+  "origin": "https://localhost:8443",
+  "caFile": "/PRIVATE/test-ca.pem",
+  "credentialFile": "/PRIVATE/metrics-key",
+  "collector_sha256": "REPLACE_WITH_TOKEN_FILE_SHA256",
+  "expires_at": 0,
+  "sourceFile": "/PRIVATE/observations.json",
+  "manifestFile": "/PRIVATE/monitoring/manifest.json",
+  "manifest_sha256": "REPLACE_WITH_APPROVED_SHA256",
+  "plan_revision": "REPLACE_WITH_APPROVED_REVISION"
+}

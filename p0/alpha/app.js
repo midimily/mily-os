@@ -7,6 +7,20 @@ import {watchDiagnostics} from './diagnostic-panel.js';
 import {watchResources,renderBusiness,renderRobot,renderRobotDetail} from './resource-panel.js';
 const $=id=>document.getElementById(id),pending='mily.alpha.logoutAll';
 let generation=0,timer,busy=false,session,stopProduct,preferred,preferredView;
+const hosts=document.createElement('select');
+hosts.id='installation';
+hosts.setAttribute('aria-label','选择主机安装');
+hosts.hidden=true;
+$('environment').after(hosts);
+let preferredHost;
+const developer=$('developer'),intake=$('intake');
+const shared=$('welcome')?.hasAttribute('data-shared');
+function realm(beta){
+ if(!shared)return;
+ $('welcome').hidden=!beta;
+ $('agent-kit').hidden=!beta;
+ document.querySelector('.brand .alpha').textContent=beta?'邀请 Beta':'统一登录';
+}
 const views=[...document.querySelectorAll('nav button:not(#more)')];
 for(const button of [...views,$('more'),$('refresh')])button.prepend(icon(button.id));
 $('account').querySelector('summary').append(icon('down'));
@@ -37,8 +51,18 @@ async function api(path,method='GET',body,extra={},signal){
  const response=await fetch('/monitor/api/'+path,{method,credentials:'same-origin',cache:'no-store',redirect:'error',signal:signal?AbortSignal.any([signal,AbortSignal.timeout(6000)]):AbortSignal.timeout(6000),headers:{'X-Mily-Request':'monitor',...(body?{'Content-Type':'application/json'}:{}),...extra},...(body?{body:JSON.stringify(body)}:{})});
  if(!response.ok){const error=new Error('request_failed');error.status=response.status;throw error}return response.json();
 }
+async function readView(b,kind,signal){
+ const base='businesses/'+encodeURIComponent(b.id)+'/'+encodeURIComponent(b.environment)+'/';
+ const id=kind==='resources'?undefined:b.installationId;
+ const path=id?'installations/'+encodeURIComponent(id)+'/':'';
+ const data=await api(base+path+kind,'GET',undefined,{},signal);
+ if(id&&data.installationId!==id)throw Error('invalid_installation');
+ return data;
+}
 function clear(){
  menus();updated(null);
+ if(intake)$('intake-panel').hidden=true;
+ if(developer)$('developer-panel').hidden=true;
  $('dashboard').hidden=true;$('business-panel').hidden=true;$('robot').hidden=true;
  $('robot').replaceChildren();
  $('resource-robot').hidden=true;
@@ -46,31 +70,73 @@ function clear(){
  stopProduct?.();stopProduct=undefined;$('overview').hidden=true;$('business-metrics').hidden=true;
  $('resource-panel').hidden=true;$('diagnostic-panel').hidden=true;$('trend-panel').hidden=true;
  clearTimeout(timer);$('monitoring').hidden=true;$('summary').textContent='';$('checks').replaceChildren();$('snapshot-status').textContent=''}
-function hide(){closePassword();$('account').hidden=true;$('avatar').textContent='';clear();$('picker').hidden=true;delete $('environment').dataset.env;$('environment').textContent='';$('environment').hidden=true;$('list').onchange=null;
+function hide(){realm(false);hosts.hidden=true;hosts.onchange=null;hosts.replaceChildren();closePassword();$('account').hidden=true;$('avatar').textContent='';clear();$('picker').hidden=true;delete $('environment').dataset.env;$('environment').textContent='';$('environment').hidden=true;$('list').onchange=null;
  $('dashboard').onclick=null;
- document.title='产品监控 · 米立 AI';
+ if(intake){intake.hidden=true;intake.onclick=null;$('businesses').classList.remove('intake-only');}
+ if(developer){developer.hidden=true;developer.onclick=null;}
+ document.title='产品监控 · mily-os';
  $('resources').hidden=true;
  $('usage').hidden=true;
  for(const id of ['product','host','application','synthetic','resources','diagnostics','insights','trends','usage','rollout'])$(id).onclick=null;
  $('list').replaceChildren();$('businesses').hidden=true;$('identity').textContent='';for(const id of ['login-form','change-password','logout','logout-all','retry','leave'])$(id).hidden=true}
-function changed(){preferred=undefined;localStorage.setItem('mily.alpha.session.changed',crypto.randomUUID())}
+function changed(){preferred=undefined;preferredHost=undefined;localStorage.setItem('mily.alpha.session.changed',crypto.randomUUID())}
 async function action(fn){if(busy)return;busy=true;document.querySelectorAll('button,select').forEach(b=>b.disabled=true);try{await fn()}finally{busy=false;document.querySelectorAll('button,select').forEach(b=>b.disabled=false)}}
 function denied(){
  ++generation;hide();session=undefined;preferred=undefined;
  $('status').textContent='会话或业务授权已失效，请刷新。';
 }
 function choose(b, kind='product',target){
+ if(kind==='intake'&&intake&&!intake.hidden){
+  ++generation;clear();hosts.hidden=true;$('environment').hidden=true;$('picker').hidden=true;
+  $('view-title').textContent=intake.textContent;
+  document.title=intake.textContent+' · mily-os';
+  preferredView=kind;
+  for(const button of views)button.setAttribute('aria-pressed',String(button===intake));
+  $('more').classList.add('current');
+  const panel=$('intake-panel');
+  panel.hidden=false;
+  stopProduct=intake.mount(panel,session.sessionRef,api,denied,preferred);
+  return;
+ }
+ if(kind==='intake')kind='product';
+ $('picker').hidden=false;
+ const originalBusiness=b;
+ const options=b.installations??[];
+ const selected=(preferred===b.id+'/'+b.environment&&options.find(h=>h.id===preferredHost))||
+   options.find(h=>h.enabled)||options[0];
+ hosts.hidden=!selected||kind==='resources';
+ hosts.replaceChildren(...options.map(h=>new Option('主机 · '+h.id+(h.enabled?'':' · 已撤销'),h.id)));
+ preferredHost=selected?.id;
+ if(selected){
+  hosts.value=selected.id;
+  b={...b,installationId:selected.id,baseProfile:selected.baseProfile};
+ }
+ hosts.onchange=()=>{preferredHost=hosts.value;choose(originalBusiness,kind);};
+ $('host').hidden=b.baseProfile==='none';
+ $('application').hidden=b.baseProfile!==undefined&&b.baseProfile!=='application';
+ $('rollout').hidden=b.baseProfile!==undefined;
+ $('synthetic').hidden=b.baseProfile!==undefined;
+ if($(kind).hidden&&['host','application','rollout','synthetic'].includes(kind))kind='product';
+ if(developer)developer.hidden=b.developer!==true;
+ if(kind==='developer'&&b.developer!==true)kind='product';
  $('resources').hidden=b.resourceMetrics!==true;
  if(kind==='resources'&&$('resources').hidden)kind='product';
  $('usage').hidden=b.platformUsage!==true;
  if(kind==='usage'&&$('usage').hidden)kind='product';
  $('view-title').textContent=$(kind).textContent;
  $('more').classList.toggle('current',$('other-views').contains($(kind)));
- document.title=$(kind).textContent+' · 米立 AI';
+ document.title=$(kind).textContent+' · mily-os';
  preferredView=kind;
  $('environment').dataset.env=b.environment;$('environment').textContent=b.environment;$('environment').hidden=false;
  preferred=b.id+'/'+b.environment;
  for(const button of views)button.setAttribute('aria-pressed',String(button.id===kind));
+ if(kind==='developer'){
+  ++generation;clear();hosts.hidden=true;
+  const panel=$('developer-panel');
+  panel.hidden=false;
+  stopProduct=developer.mount(panel,originalBusiness,session.sessionRef,api,denied);
+  return;
+ }
  if(kind==='usage'){
   ++generation;clear();$('usage-panel').hidden=false;
   stopProduct=watchUsage($('usage-panel'),signal=>api('platform/ai-usage','GET',undefined,{},signal),denied);
@@ -78,14 +144,12 @@ function choose(b, kind='product',target){
  }
  if(kind==='trends'){
   ++generation;clear();$('trend-panel').hidden=false;
-  const path='businesses/'+encodeURIComponent(b.id)+'/'+encodeURIComponent(b.environment)+'/trends/';
-  stopProduct=watchTrends($('trend-panel'),b,(range,signal)=>api(path+range,'GET',undefined,{},signal),denied,target);
+  stopProduct=watchTrends($('trend-panel'),b,(range,signal)=>readView(b,'trends/'+range,signal),denied,target);
   return;
  }
  if(kind==='diagnostics'||kind==='insights'||kind==='rollout'){
   ++generation;clear();$('diagnostic-panel').hidden=false;
-  const path='businesses/'+encodeURIComponent(b.id)+'/'+encodeURIComponent(b.environment)+'/diagnostics';
-  stopProduct=watchDiagnostics($('diagnostic-panel'),b,signal=>api(path,'GET',undefined,{},signal),denied,kind==='insights',kind==='rollout');
+  stopProduct=watchDiagnostics($('diagnostic-panel'),b,signal=>readView(b,'diagnostics',signal),denied,kind==='insights',kind==='rollout');
   return;
  }
  if(kind==='resources'){
@@ -110,8 +174,8 @@ function choose(b, kind='product',target){
   return busy?read():action(read);
  }
  ++generation;clear();$('overview').hidden=false;$('dashboard').hidden=false;
- const base='businesses/'+encodeURIComponent(b.id)+'/'+encodeURIComponent(b.environment)+'/';
- const get=name=>signal=>api(base+name,'GET',undefined,{},signal);
+ $('dashboard').dataset.profile=b.baseProfile??'legacy';
+ const get=name=>signal=>readView(b,name,signal);
  const product=watchProduct($('overview'),b,get('overview'),denied,get('trends/1h'),updated);
  let metrics,robot;
  if(b.resourceMetrics===true){
@@ -128,10 +192,19 @@ function choose(b, kind='product',target){
 }
 function selectBusiness(businesses){
  const list=$('list');
- if(!businesses.length){$('status').textContent='当前账号没有授权业务。';return}
+ if(!businesses.length&&intake&&!intake.hidden){
+  $('businesses').hidden=false;$('businesses').classList.add('intake-only');
+  intake.onclick=()=>choose(null,'intake');
+  intake.onclick();
+  return;
+ }
+ if(!businesses.length){$('status').textContent='暂无可见产品。请联系维护人登记产品、环境和查看权限，然后刷新。';return}
  for(const b of businesses){
   const label=b.id+'/'+b.environment;
-  list.add(new Option(b.id+' / '+b.environment+(b.name===b.id?'':' · '+b.name),label));
+  const held=b.intake;
+  const note=held?.hostPaused&&held?.businessPaused?'接收已暂停':
+    held?.hostPaused?'主机接收已暂停':held?.businessPaused?'业务接收已暂停':'';
+  list.add(new Option(b.id+' / '+b.environment+(b.name===b.id?'':' · '+b.name)+(note?' · '+note:''),label));
  }
  const options=[...list.options];
  const selected=options.find(o=>o.value===preferred)??options.find(o=>o.value==='vite-ai/production')
@@ -153,12 +226,21 @@ function selectBusiness(businesses){
  choose(businesses[list.selectedIndex],selected.value===preferred&&views.some(v=>v.id===preferredView)?preferredView:'product');
 }
 async function load(){const g=++generation;hide();session=undefined;if(sessionStorage.getItem(pending)){$('status').textContent='全部设备退出尚未确认，请重试。';$('retry').hidden=false;return}
- try{const s=await api('session'),{businesses}=await api('businesses');if(g!==generation)return;session=s;$('change-password').hidden=false;$('account').hidden=false;$('identity').textContent=s.subject;$('avatar').textContent=Array.from(s.subject)[0]?.toUpperCase()??'';$('status').textContent='已连接监控会话';$('logout').hidden=false;$('logout-all').hidden=false;if(!document.hidden)selectBusiness(businesses);
+ try{const s=await api('session'),{businesses}=await api('businesses');
+ const beta=shared&&s.buildId?.startsWith('beta-invite-');
+ const access=intake&&(!shared||beta)?await api('intake','GET',undefined,{'X-Mily-Session-Ref':s.sessionRef}).catch(error=>{
+   if(!businesses.length||error.status===401||error.status===403)throw error;
+   return null;
+ }):null;
+ if(g!==generation)return;
+ realm(beta);
+ if(intake)intake.hidden=!access?.products?.length;
+ session=s;$('change-password').hidden=false;$('account').hidden=false;$('identity').textContent=s.subject;$('avatar').textContent=Array.from(s.subject)[0]?.toUpperCase()??'';$('status').textContent='已连接监控会话';$('logout').hidden=false;$('logout-all').hidden=false;if(!document.hidden)selectBusiness(businesses);
  }catch(e){if(g!==generation)return;hide();$('status').textContent=e.status===401?'请使用内部账号登录':'监控服务暂不可用，请重试。';$('login-form').hidden=e.status!==401}
 }
 async function snapshot(b,kind='monitoring'){const host=kind==='host',application=kind==='application',g=++generation,start=performance.now();clear();$('monitoring').hidden=false;$('snapshot-status').textContent='正在读取…';
  const expired=()=>{if(g!==generation)return;clear();$('monitoring').hidden=false;$('snapshot-status').textContent='快照已过期，当前状态未知。请重新查看。'};
- try{const r=await api(`businesses/${encodeURIComponent(b.id)}/${encodeURIComponent(b.environment)}/${kind}`);if(g!==generation)return;
+ try{const r=await readView(b,kind);if(g!==generation)return;
  if(r.scope?.businessId!==b.id||r.scope?.environment!==b.environment||r.dataMode!==(host?'installed_host':application?'installed_application':'synthetic')||(host&&r.summaryScope!=='host-only')||(application&&r.summaryScope!=='configured-application-only'))throw new Error('invalid_snapshot');
  const fresh=r.checks.filter(c=>c.reason==='fresh'),remaining=fresh.length?Math.min(...fresh.map(c=>Math.min(c.observedAt,c.receivedAt)+c.ttlMs-r.evaluatedAt))-(performance.now()-start):null;
  if(remaining!==null&&(!Number.isFinite(remaining)||remaining<=0)){expired();return}
@@ -189,7 +271,7 @@ async function snapshot(b,kind='monitoring'){const host=kind==='host',applicatio
  if(!r.checks.length)$('checks').textContent='尚未配置检查，当前状态未知。';if(remaining!==null)timer=setTimeout(expired,Math.min(remaining,2147483647));
  }catch(e){if(g!==generation)return;if([401,403,404,409].includes(e.status))return denied();clear();$('monitoring').hidden=false;$('snapshot-status').textContent='读取失败，当前状态未知。'}
 }
-$('login-form').onsubmit=e=>{e.preventDefault();void action(async()=>{const g=++generation;try{const username=$('username').value,password=$('password').value;$('password').value='';const bytes=await hashPassword(username,password);if(g!==generation)return;await api('login','POST',{username,passwordHash:Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')});changed();await load()}catch(e){if(g===generation)$('status').textContent=e.status===429?'登录尝试过多，请一分钟后重试。':'登录未完成，请核对账号或稍后重试。'}})};
+$('login-form').onsubmit=e=>{e.preventDefault();void action(async()=>{const g=++generation;try{const username=$('username').value.trim(),password=$('password').value;$('password').value='';const bytes=await hashPassword(username,password);if(g!==generation)return;await api('login','POST',{username,passwordHash:Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')});changed();await load()}catch(e){if(g===generation)$('status').textContent=({400:'请核对账号格式。',401:'账号或密码不正确，请确认使用的是本平台账号。',403:'登录来源无效，请重新打开平台首页。',409:'已有会话，请刷新页面后核对当前账号。',429:'登录尝试过多，请一分钟后重试。',503:'登录服务暂不可用，请稍后重试。'})[e.status]??'登录未确认，请检查连接后刷新。'}})};
 const dialog=$('password-dialog'),passwordForm=$('password-form');
 function closePassword(){
  if(dialog.open)dialog.close();

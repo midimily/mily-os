@@ -20,7 +20,7 @@ export function approvalBytes(p,environment='test',bot=false) {
   demand(exact(p,fields)&&p.format===1&&p.environment===environment);
   if(bot){demand(environment==='production');checkBot(p);}
   else if(environment==='production')checkPilot(p);
-  else demand(environment==='test'&&p.audience==='mily-os/resource-test/v1');
+  else demand(['test','staging'].includes(environment)&&p.audience==='mily-os/resource-'+environment+'/v1');
   demand(
     id(p.businessId)&&id(p.installationId)&&typeof p.subject==='string'&&/^[a-z][a-z0-9_]{0,127}$/.test(p.subject)&&
     Array.isArray(p.resources)&&p.resources.length>=1&&p.resources.length<=32&&

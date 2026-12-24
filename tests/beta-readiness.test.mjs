@@ -65,6 +65,20 @@ test('beta report requires seven goals on the same release even when tasks and b
   assert.equal(report.materialsComplete, false);
 });
 
+test('pending references distinguish partial work from absent and broken reports without granting credit', t => {
+  const { plan, inspect } = fixture(t);
+  const [partial, absent, broken] = plan.phases[6].tasks.concat(plan.phases[5].tasks);
+  partial.status = 'in_progress';
+  absent.status = 'not_started';
+  absent.evidence = [];
+  broken.evidence = ['docs/acceptance/private-missing.md'];
+  const report = inspect();
+  assert.deepEqual(report.pendingEvidence, { partial: ['P6-01'], unregistered: ['P6-02'], invalid: ['P5-01'] });
+  assert.deepEqual(report.gates.tasks.pending, ['P5-01', 'P6-01', 'P6-02']);
+  assert.equal(report.materialsComplete, false);
+  assert.doesNotMatch(JSON.stringify(report), /private-missing|synthetic\.md/);
+});
+
 test('beta report blocks a different scope, unpinned releases, and checks or reviews for older versions', t => {
   const { handoff, inspect } = fixture(t);
   for (const [key, other] of [['businessId', 'other'], ['environment', 'test']]) {

@@ -23,7 +23,7 @@ const bound = (n,low,high) => Number.isSafeInteger(n) && n>=low && n<=high;
 
 function ensure(value,reason) { if (!value) throw Error(reason); }
 
-function validatePolicy(p) {
+export function validatePolicy(p) {
   ensure(p && name(p.businessId) && name(p.environment) && name(p.installationId) &&
     bound(p.ttlMs,1000,86400000) && bound(p.maxSeries,1,256) && bound(p.maxDailyPoints,1,100000) &&
     Array.isArray(p.sources) && p.sources.length>0 && p.sources.length<=128,'invalid_policy');
@@ -75,7 +75,8 @@ export class PlatformRegistry {
   #grants;
   #approval;
   constructor(filename,{clock=Date.now,testApproval,productionApproval}={}) {
-    ensure(!testApproval||(!productionApproval&&testApproval.environment==='test'),'scope_denied');
+    ensure(!testApproval||(!productionApproval&&(testApproval.environment==='test'||
+      (testApproval.environment==='staging'&&testApproval.audience==='mily-os/resource-staging/v1'))),'scope_denied');
     if(productionApproval)(productionApproval.audience===botAudience?checkBot:checkPilot)(productionApproval);
     this.#approval=productionApproval??testApproval;
     const db=this.#db=new DatabaseSync(filename);

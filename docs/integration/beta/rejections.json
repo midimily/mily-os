@@ -1,0 +1,5 @@
+{
+  "host": {"values": {"disk": 2}},
+  "task": {"last_success_at": 1797469300000},
+  "ratio": {"counts": {"sent": 0, "failed": 0, "unknown": -1}}
+}

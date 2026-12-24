@@ -1,5 +1,11 @@
 # P0 编码与隔离验证
 
+**2026-12-23 · [Linux 邀请版连续接收](../acceptance/BETA_INVITATION_LINUX_2026-12-23.md)**　短测已核对双人审批、两路接收、换钥和撤权。修复第 1,025 轮的归档计数后，全天观察于香港时间 12:40:48 独立启动。[复核与判读](../integration/beta/OBSERVATION.md) · [首批试接时间表](../plans/NEXT_PRODUCT_MONITORING.md)
+
+2026-12-23 · [邀请续期与恢复验证](../acceptance/BETA_RENEWAL_2026-12-23.md)覆盖同一业务安装换钥、原包重试和撤权后的冷恢复。运行 `pnpm --silent beta:capacity` 比较[同盘恢复预算](../integration/beta/COEXISTENCE.md#同盘快照和恢复预算)。正式容量和独立失联检测仍需现场证据。
+
+2026-12-23 · [Beta Linux 实采与持续接收](../integration/beta/OBSERVATION.md)在同一隔离容器核对主机 v1、业务 v2、入库回执和按范围读回。[观察记录](../acceptance/BETA_OBSERVATION_2026-12-23.md)列出 P0 至 P6 的剩余证据与复查命令。
+
 2026-12-19，[E043](../acceptance/P0_E043_2026-12-19.md) 已在断网 Debian 12 测试签名 E042 的恢复启动、凭据拒绝和双路续报。生产 B 当前操作见[升级复查](../releases/E043_POST_UPGRADE.md)。P0 仍在进行中。
 
 2026-12-18，[E039-D](../acceptance/P0_E039D_2026-12-18.md)已核对两次 E038 报告和 A 端回执，验证下一版识别分钟采样之间的短暂超时。真实双路首次轮换与全天运行仍待取证。

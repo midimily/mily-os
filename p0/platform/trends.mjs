@@ -169,7 +169,7 @@ export class TrendStore {
       throw error;
     }
   }
-  read(scope,installation,extension,window,now) {
+  read(scope,installation,extension,window,now,includeApplication=true) {
     if(!Object.hasOwn(ranges,window))throw Error('invalid_range');
     const [length,width,step]=ranges[window],end=floor(now,width),start=end-(length-1)*width;
     const groups=[];
@@ -184,8 +184,10 @@ export class TrendStore {
     if(installation) {
       const k=id=>key(scope,installation,'v1',id);
       load(k('host'),host,'主机资源');
-      load(k('service'),status,'主服务');
-      load(k('task'),tasks,'关键任务');
+      if(includeApplication) {
+        load(k('service'),status,'主服务');
+        load(k('task'),tasks,'关键任务');
+      }
     }
     if(extension?.planRevision)for(const s of extension.series) {
       if(s.state==='revoked')continue;
@@ -201,13 +203,14 @@ export class TrendStore {
 
 // Read-only session and business fences surround the history read. Plan-level
 // history also requires a currently active full reader at both boundaries.
-export function readTrends({store,receiver,resources,history},token,requested,window,now=Date.now()) {
+export function readTrends({store,receiver,resources,history,planned=false},token,requested,window,now=Date.now()) {
   const fence=store.beginBusinessMonitoringRead(token,requested);
   const scope={businessId:fence.business.id,environment:fence.business.environment};
   const installation=receiver.activeId(scope);
   const extension=resources?.historyAccess(token,scope,now);
   demand(history,503,'history_unavailable');
-  const snapshot=history.read(scope,installation,extension,window,now);
+  const includeApplication=!planned||receiver.installationProfile(scope)==='application';
+  const snapshot=history.read(scope,installation,extension,window,now,includeApplication);
   let until=store.describeSession(token).expiresAt*1000;
   if(extension) {
     const current=resources.historyAccess(token,scope,Date.now());

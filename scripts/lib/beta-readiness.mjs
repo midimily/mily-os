@@ -52,6 +52,15 @@ export function betaReadiness(plan, handoff, { exists = reportExists, now = Date
     acceptance: summary(ids('AC', 14), plan.acceptance),
     supplemental: summary(ids('V', 8), plan.supplemental)
   };
+  // A referenced experiment can cover only part of the exit criteria. Count
+  // it separately from both a missing report and a formally passed task.
+  const pendingEvidence = { partial: [], unregistered: [], invalid: [] };
+  for (const id of gates.tasks.pending) {
+    const row = taskRows.find(task => task.id === id);
+    if (!row?.evidence?.length) pendingEvidence.unregistered.push(id);
+    else if (!hasReports(row)) pendingEvidence.invalid.push(id);
+    else pendingEvidence.partial.push(id);
+  }
   const validPlan = taskRows.length === tasks.length && validatePlan(plan, path => exists(path)).length === 0;
   const validScope = handoff?.format === 1 && handoff.businessId === 'vite-ai' && handoff.environment === 'production';
   const missingVersions = versions.filter(key => !validVersion(handoff?.versions?.[key]));
@@ -78,5 +87,5 @@ export function betaReadiness(plan, handoff, { exists = reportExists, now = Date
     [goalResults, results, confirmations].every(section => Object.values(section).every(status => status === 'complete'));
   // Do not echo config values, report locations or signer information.
   return { mode: 'materials_only', manualReviewRequired: true, materialsComplete,
-    validPlan, validScope, missingVersions, gates, goals: goalResults, checks: results, confirmations };
+    validPlan, validScope, missingVersions, gates, pendingEvidence, goals: goalResults, checks: results, confirmations };
 }

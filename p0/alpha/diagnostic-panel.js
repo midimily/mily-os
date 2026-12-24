@@ -1,4 +1,4 @@
-import {groups} from './product.mjs';
+import {profileGroups} from './product.mjs';
 import {advice as cycleAdvice} from '../platform/cycle.mjs';
 import {displayRollout} from './release-panel.js';
 import {notification} from './resource-panel.js';
@@ -74,6 +74,8 @@ function streamCard(s) {
   card.append(heading(s.kind==='host'?'主机资源':'主服务与任务',
     labels[s.state]+' · '+fresh+'/'+s.checks.length+' 有效',errors?'fail':fresh===s.checks.length?'pass':'unknown'),
     stats,node('p','diag-action'+(errors?' fail':''),guidance(s)));
+  if(s.archive)card.append(node('p','caption','热数据 '+s.rows+' 条 · 归档 '+s.archive.blocks+' 份，共 '+
+    s.archive.archived+' 条 · 已清理 '+s.archive.pruned+' 条'));
   rejection(card,s.lastRejection);
   const details=node('details');
   details.dataset.key=s.kind;
@@ -152,7 +154,7 @@ function displayInsights(root,data){
   if(mode!=='local')throw Error('unknown_mode');
   const title=node('section','card diag-wide');
   const intro=heading('本地检查',findings.length+' 条建议');
-  intro.append(node('span','caption','基础检查 '+data.coverage.fresh+' / 12 有效'));
+  intro.append(node('span','caption',data.coverage.applicable?'基础检查 '+data.coverage.fresh+' / '+data.coverage.applicable+' 有效':'主机未接入'));
   title.append(intro);
   if(Object.hasOwn(data.platform,'analysis')){
     const result=data.platform.analysis;
@@ -212,13 +214,13 @@ function display(root,data) {
   const head=node('section','card diag-wide diag-head');
   const title={healthy:'基线正常',unknown:'健康未知',degraded:'存在异常',unavailable:'主服务异常'}[health]??'健康未知';
   head.append(heading('基础采集',title,health==='healthy'?'pass':coverage.failed?'fail':'unknown'),
-    node('p','explanation','基线 '+coverage.fresh+' / 12 有效 · '+coverage.failed+' 项失败 · '+coverage.expired+
-    ' 项过期。'));
+    node('p','explanation',coverage.applicable?'基线 '+coverage.fresh+' / '+coverage.applicable+' 有效 · '+coverage.failed+' 项失败 · '+coverage.expired+
+    ' 项过期。':'主机未接入，业务指标按独立计划核对。'));
   const system=node('article','card diag-wide');
   const state={ready:'按期提交',degraded:'存在压力',unavailable:'提交异常或过期',unknown:'未采集'};
   system.append(heading('平台自检',state[pulse.status]??'未知',pulse.status==='ready'?'pass':'unknown'),
-    node('p','explanation','最近提交 '+time(pulse.committedAt)+' · 本业务滚动归档 '+
-      (archive?archive.files+' 份':'未采集')),
+    node('p','explanation','最近提交 '+time(pulse.committedAt)+(streams.some(s=>s.archive)?
+      ' · 归档数量见各采集项':' · 本业务滚动归档 '+(archive?archive.files+' 份':'未采集'))),
     node('p','caption','进程自检每 30 秒一次，90 秒过期。归档恢复需单独验证。'));
   root.replaceChildren(head,...streams.map(streamCard),extensionCard(data.extension,data.scope.environment),system,
     node('p','fineprint','评估于 '+time(data.evaluatedAt)+' · 仅显示本次启动后已认证的拒绝记录'));
@@ -228,11 +230,12 @@ function display(root,data) {
 // Expire the whole projection at the first boundary, even with a request in flight.
 export function deadlines(data,b,robotOnly=false) {
   const {scope,evaluatedAt:now,authorizationExpiresAt:until,streams,extension,platform}=data;
+  const expected=b.baseProfile==='none'?[]:b.baseProfile==='host'?['host']:['host','application'];
   if(scope?.businessId!==b.id||scope.environment!==b.environment||!Number.isSafeInteger(now)||
-    !Number.isSafeInteger(until)||until<=now||streams.length!==2||streams[0].kind!=='host'||
-    streams[1].kind!=='application'||(extension&&b.resourceMetrics!==true))throw Error('invalid_scope');
+    !Number.isSafeInteger(until)||until<=now||streams.length!==expected.length||
+    streams.some((s,i)=>s.kind!==expected[i])||(extension&&b.resourceMetrics!==true))throw Error('invalid_scope');
   const checks=streams.flatMap(s=>s.checks);
-  if(checks.map(c=>c.checkId).join()!==Object.values(groups).flat().join())throw Error('invalid_checks');
+  if(checks.map(c=>c.checkId).join()!==Object.values(profileGroups(b.baseProfile)).flat().join())throw Error('invalid_checks');
   const limits=[until];
   if(platform.robot&&(b.platformUsage!==true||!extension?.planRevision))throw Error('invalid_scope');
   if(robotOnly){

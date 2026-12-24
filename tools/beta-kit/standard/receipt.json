@@ -1,0 +1,16 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "type":"object","additionalProperties":false,
+  "required":["stream_id","sequence","status"],
+  "properties":{
+    "plan_revision":{"type":"string","pattern":"^[a-f0-9]{64}$"},
+    "stream_id":{"type":"string","pattern":"^[a-f0-9]{32}$"},
+    "sequence":{"type":"integer","minimum":1,"maximum":9007199254740991},
+    "status":{"enum":["stored","duplicate"]}
+  },
+  "description":"Host v1 forbids plan_revision. Business v2 requires it. Apply the respective branch and match against the exact submitted packet.",
+  "$defs":{
+    "host":{"allOf":[{"$ref":"#"},{"not":{"required":["plan_revision"]}}]},
+    "business":{"allOf":[{"$ref":"#"},{"required":["plan_revision"]}]}
+  }
+}

@@ -1,5 +1,23 @@
 # 给项目开发者的监控接入单
 
+**[统一登录](https://mily.midimily.com:8447/)**　使用获邀的网页账号即可下载开发包。日常登录不需要 SSH 或服务器密码。
+
+**2026-12-23 20:16 · [从邀请 Beta 开始试接](../releases/INVITATION_BETA.md)**　登录后直接下载智能体开发包。优先交付 `mily-request.json` 与指标口径，操作员用 `pnpm --silent beta:request 申请文件路径` 独立复核。只给智能体离线开发包。
+
+**2026-12-23 · [邀请续期与换钥](../integration/beta/RENEWAL.md)**　新建本机实例支持维护人预签、网页确认和发送器更新。接入工具候选 `0.5.0-beta.1` 可保留未确认队首。运行 `pnpm --silent beta:capacity` 估算同盘快照与恢复空间。[验收与限制](../acceptance/BETA_RENEWAL_2026-12-23.md)
+
+**2026-12-23 · [平台管理 → 产品接入管理](../integration/beta/CONSOLE.md)**　新建本机 Beta 实例支持网页发放预签邀请、独立审批、分路暂停与恢复、撤权和范围审计。[Chrome 验证](../acceptance/BETA_CONSOLE_2026-12-23.md)通过 25 组。[下一产品接入时间表](../plans/NEXT_PRODUCT_MONITORING.md)按测试授权与首报安排。
+
+2026-12-23 · [mily-os 操作员入口](beta/OPERATOR.md)提供新产品邀请、预检、授权、暂停和恢复步骤。平台操作员与产品提交人分别控制接收权限。[权限验证](../acceptance/BETA_OPERATOR_2026-12-23.md)
+
+2026-12-23 · [邀请试接手册](beta/INVITATION.md)覆盖开发者入口、可信套件下载、主机和业务首报对账、在线增删、复核、停采和回退。[隔离验收](../acceptance/BETA_INVITATION_2026-12-23.md)
+
+2026-12-22 · [Beta 接入工具手册](beta/KIT.md)介绍五份签名候选的验签、生成和试报。项目开发者可选择 Skill 或 SDK，获权维护人单独使用运行包和维护脚本。[版本摘要与验收](../acceptance/BETA_KIT_2026-12-22.md)
+
+2026-12-22 · [Beta 多产品与多主机联调](beta/COEXISTENCE.md)覆盖 `test`、`staging` 两个本机范围，可核对同名资源、额度、轮换和恢复。[实测结果](../acceptance/BETA_COEXISTENCE_2026-12-22.md)
+
+准备接入新产品，请先看 [mily-os Beta 产品规划](../plans/BETA_PRODUCT_PLAN.md)和[智能体接入与工具交付](../plans/BETA_AGENT_ONBOARDING.md)。当前可离线验证主机协议、任务与比例样例，也可从[空实例本机联调](beta/README.md)验证仅主机和仅业务接入。下列 `vite-ai` 专项包仅用于原有范围。正式签名分发和自助试接仍待开放。
+
 2026-12-22 · [vite-ai 企微机器人自动通知投递监控](e049/README.md) · [生产登记与权限兼容](../acceptance/E049_BOT_2026-12-22.md) · [维护与回退](../releases/VPS_E049_BOT.md)。用 `pnpm --silent platform:e049:bot-kit` 生成独立离线接入包。仅覆盖现有自动通知的投递统计。
 
 2026-12-22 · [vite-ai 生产扩项交接单](E048_VITE_AI_NEXT.md)。公众号执行队列已定时上报。其余三项沿用测试定义，另交生产材料。
@@ -10,11 +28,9 @@
 
 2026-12-17 · [E033 开发包入口](E033_STANDARD.md) · [指标变更与本机联调](E033_EXCHANGE.md) · [E032 离线开发包与协议](E032_STANDARD.md) · [查看分工与协议](../architecture/TARGET_INTEGRATION.md) · [微搭AI试点](../plans/VITE_AI_MONITORING_ROADMAP.md)
 
-P6 交接后，计划在 Beta 的开发者页面提供[智能体快速接入](../plans/BETA_AGENT_ONBOARDING.md)。当前按 E033 开发包在项目内离线自测。
+**第一次接入业务指标时，先选一个用户动作，写清怎样才算完成。** 产品团队在自己的仓库定义业务含义，独立实现、发布和运维上报程序。只接通用主机指标时，先确认资源与权限。无需接入监控用模型 SDK、申请 AI Key 或暴露新的公网服务。
 
-**第一次接入只选一个用户动作，写清怎样才算完成。** 平台提供主机、进程、入口、采集器、看板、规则、告警和可选的 AI。微搭AI在自己的仓库定义业务含义，独立实现、发布和运维上报程序。只接通用主机指标时，通常只需确认资源与权限。不要接入监控用模型 SDK、申请 AI Key 或暴露新的公网服务。
-
-> 现有 E031 不读取项目清单。E033 已在本机打通提案、人工审批、通用接收和反馈。正式环境的身份、试读和签名分发仍待开发。下述六步为目标流程。所有样本只用于离线自测，禁止上传生产。P6 双方按[交接计划](../plans/PLATFORM_BETA_HANDOFF.md)核对真实版本。
+> [E050 发布记录](../acceptance/E050_RELEASE_2026-12-22.md)覆盖 `vite-ai` 的既有安装和专项授权。下述六步为目标流程。所有样本只用于离线自测，禁止上传生产。P6 双方按[交接计划](../plans/PLATFORM_BETA_HANDOFF.md)核对真实版本。
 
 在 mily-os 仓库可先运行以下命令。移交给微搭AI时使用解压目录的 README 和 Node.js 命令即可，无需访问平台仓库。
 

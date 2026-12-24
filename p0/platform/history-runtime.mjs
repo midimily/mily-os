@@ -53,13 +53,13 @@ export function arrivalTracker() {
 
 // One writer on B. Observations are offered after the primary transaction and
 // flushed by time, never in a browser request. No backpressure on the sender.
-export function startHistory(receiver,release) {
-  const run=randomUUID(),arrivals=arrivalTracker();
+export function startHistory(receiver,release,{trackPilot=true}={}) {
+  const run=randomUUID(),arrivals=trackPilot?arrivalTracker():null;
   let history,tick=0,failures=0;
   function flush(sample=false) {
     try {
       history??=new TrendStore('trends.sqlite');
-      history.flush(Date.now(),sample?{...operatingSample(receiver,run,release),...arrivals.snapshot()}:null);
+      history.flush(Date.now(),sample&&arrivals?{...operatingSample(receiver,run,release),...arrivals.snapshot()}:null);
       failures=0;
     } catch {
       if(++failures===1)process.emitWarning('趋势存储不可用，保留原始接收流程。',{code:'MILY_TRENDS_UNAVAILABLE'});
@@ -71,7 +71,7 @@ export function startHistory(receiver,release) {
   return {
     get store(){return history;},
     v1(i,app,sample,now){
-      arrivals.stored(i,app,now);
+      arrivals?.stored(i,app,now);
       history?.v1(i,app,sample,now);
     },
     v2(...args){history?.v2(...args);},

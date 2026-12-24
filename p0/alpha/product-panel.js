@@ -56,6 +56,8 @@ function explain(view) {
   if (checks.some(c=>c.sourceReason==='permission')) messages.push('采集权限不足，请核对采集账号的读取权限。');
   const [firstHost,service,live,ready,task] = ['cpu','service','live','ready','task-heartbeat'].map(id=>checks.find(c=>c.checkId===id));
   if (firstHost.receivedAt === null) messages.push('尚未收到主机样本。');
+  if (view.baseProfile==='host')return messages.join('')||(coverage.fresh<coverage.applicable?
+    '部分主机证据缺失或无效，请查看明细。':'主机检查均通过，业务健康仍需单独验证。');
   if (source.applicationState === 'not_adapted') messages.push('尚未配置应用采集计划。');
   else if (service.receivedAt === null) messages.push('尚未收到应用样本。');
   else {
@@ -65,7 +67,7 @@ function explain(view) {
     if (task.sourceReason==='not_configured') messages.push('关键任务尚未接入摘要，4 项结果未知。');
   }
   if (coverage.fresh < coverage.applicable && !messages.length) messages.push('部分证据缺失或无效，请查看分组明细。');
-  return messages.join('') || '当前 12 项检查均通过。网站入口和最终业务结果仍需单独验证。';
+  return messages.join('') || '当前 '+checks.length+' 项检查均通过。网站入口和最终业务结果仍需单独验证。';
 }
 
 function link(label,id){
@@ -78,7 +80,7 @@ function link(label,id){
 }
 const categories={pass:'通过',fail:'失败',expired:'过期',unknown:'未知'};
 export const category=c=>c.reason==='expired'?'expired':c.status;
-function summary(view){
+function summary(view,business){
   const panel=element('section','summary card');
   const {fresh,applicable}=view.coverage;
   const score=element('div','score');
@@ -87,16 +89,19 @@ function summary(view){
   score.append(total,element('span','caption','有效检查'));
   const ring=document.createElementNS('http://www.w3.org/2000/svg','svg');
   ring.setAttribute('viewBox','0 0 80 80');ring.setAttribute('aria-hidden','true');
+  const step=120/applicable;
   view.checks.forEach((c,i)=>{
     const arc=document.createElementNS(ring.namespaceURI,'circle');
-    for(const [key,value] of Object.entries({cx:40,cy:40,r:36,pathLength:120,'stroke-dasharray':'8.5 111.5',
-      'stroke-dashoffset':-i*10,class:category(c)}))arc.setAttribute(key,value);
+    for(const [key,value] of Object.entries({cx:40,cy:40,r:36,pathLength:120,'stroke-dasharray':(step-1.5)+' '+(121.5-step),
+      'stroke-dashoffset':-i*step,class:category(c)}))arc.setAttribute(key,value);
     ring.append(arc);
   });
   score.append(ring);
   const context=element('div','context');
+  const connection=view.baseProfile==='host'?'主机'+state[view.source.state]+
+    (business.resourceMetrics?' · 业务指标独立统计':' · 暂无可见业务指标'):'采集端'+state[view.source.state];
   context.append(element('h2',view.health,health[view.health]),
-    element('span','caption','采集端'+state[view.source.state]+' · 维护未知'));
+    element('span','caption',connection+' · 维护未知'));
   const counters=element('div','counters');
   const explanation=element('div','explanation');
   explanation.hidden=true;
@@ -195,12 +200,21 @@ function section(view,key){
   return part;
 }
 
-function paint(root,view){
+function paint(root,view,business){
+  if(view.baseProfile==='none'){
+    const panel=element('section','summary card'),context=element('div','context');
+    context.append(element('h2','unknown','业务健康未知'),
+      element('p','caption',business.resourceMetrics?'主机未接入 · 业务指标独立统计 · 维护未知':
+        '暂无已授权的采集计划。请联系维护人登记主机或业务指标。'));
+    panel.append(context,link('接入诊断','diagnostics'));
+    root.replaceChildren(panel);
+    return;
+  }
   const opened=new Set([...root.querySelectorAll('details[open]')].map(d=>d.id));
   const active=root.querySelector('.counter[aria-expanded=true]')?.dataset.category;
   const focused=root.contains(document.activeElement)?document.activeElement:null;
   const old=focused?.closest('details')?.id;
-  root.replaceChildren(summary(view),...Object.keys(groups).map(key=>section(view,key)));
+  root.replaceChildren(summary(view,business),...Object.keys(view.byGroup).map(key=>section(view,key)));
   if(active)root.querySelector('[data-category="'+active+'"]').click();
   for(const detail of root.querySelectorAll('details')){
     detail.open=opened.has(detail.id);
@@ -237,7 +251,7 @@ export function watchProduct(root, business, request, denied, trend, updated) {
       if (stopped) return;
       if (result.scope?.businessId !== business.id || result.scope.environment !== business.environment ||
           result.business?.id !== business.id || result.business.environment !== business.environment ||
-          result.dataMode !== 'installed_product' || result.checks?.length !== 12) throw Error('invalid_overview');
+          result.dataMode !== 'installed_product' || result.baseProfile!==business.baseProfile) throw Error('invalid_overview');
       clearTimeout(expiry);
       clearTimeout(historyExpiry);
       history=null;
@@ -248,7 +262,7 @@ export function watchProduct(root, business, request, denied, trend, updated) {
         const elapsed = Math.ceil(Math.max(performance.now()-start, Date.now()-wall));
         const now = result.evaluatedAt + elapsed;
         const view = evaluateProduct(result,now);
-        paint(root,view);
+        paint(root,view,business);
         showHistory(root,history,historyMessage);
         if (view.nextExpiry !== null) expiry = setTimeout(repaint,view.nextExpiry-now);
       }

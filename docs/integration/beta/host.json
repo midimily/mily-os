@@ -1,0 +1,6 @@
+{
+  "id": "demo-queue-host",
+  "businessId": "demo-queue",
+  "environment": "test",
+  "ttlMs": 180000
+}

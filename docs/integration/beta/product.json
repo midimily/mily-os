@@ -1,0 +1,6 @@
+{
+  "businessId": "demo-queue",
+  "environment": "test",
+  "name": "投递任务示例",
+  "subject": "operator"
+}

@@ -168,7 +168,7 @@ export function renderBusiness(root,data,checks){
   const list=checks.slice(0,4).map(c=>mini(c,c.name,'resources'));
   if(!list.length)list.push(el('p','caption','暂无可见业务指标'));
   if(checks.length>4)list.push(el('span','caption','另有 '+(checks.length-4)+' 项可查看'));
-  if(data.scope.environment==='test')list.push(el('span','caption','测试数据，仅供联调'));
+  if(['test','staging'].includes(data.scope.environment))list.push(el('span','caption','测试数据，仅供联调'));
   root.replaceChildren(...list);
 }
 export function notification(data){

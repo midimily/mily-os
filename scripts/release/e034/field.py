@@ -18,8 +18,10 @@ COMBINED=False  # fixed by signed build
 ACCOUNT=False  # fixed by signed build
 SCHEDULE=False  # fixed by signed build
 DASHBOARD=False  # fixed by signed build
+SHARED=False  # fixed by signed build
+REALM_FIX=False  # fixed by signed build
 WINDOW_ONLY=False  # fixed by the separate Mac window kit
-EDITION='E050' if DASHBOARD else 'E049' if SCHEDULE else 'E048' if ACCOUNT else 'E047' if COMBINED else 'E045' if DUAL else 'E042'
+EDITION='E052' if REALM_FIX else 'E051' if SHARED else 'E050' if DASHBOARD else 'E049' if SCHEDULE else 'E048' if ACCOUNT else 'E047' if COMBINED else 'E045' if DUAL else 'E042'
 TAG=EDITION.lower()
 ARCHIVE='mily-os-platform_0.1.0-alpha.1-test.'+TAG+'_debian12_amd64.tar.gz'
 PIN='37b38a64f4b6767cfc8730b487ee3963b07b2a8c2effc0dda7cab27834910160'
@@ -56,7 +58,7 @@ def verified():
                 and info['productionOperatorKey']!=info['operatorKey'] and info['productionDefault']=='off'
                 and info['productionManifest']=='38559f7201f59fcd869ada8ca2f63d9fea5458dd483d36f7b3c178cffebcd66e')
     require(info['archive']==ARCHIVE and info['role']=='platform' and info['version']=='0.1.0-alpha.1-test.'+TAG
-            and info['from']==('e049-8991974bfd505950d7657794' if DASHBOARD else 'e048-fe5c42ec7f1aa9ae3a5bf0b8' if SCHEDULE else 'e047-08cae2ee82922ed28e1018b5' if ACCOUNT else 'e045-df40dd6ab274bb70ce35dc7b' if COMBINED else 'e042-90577ec204895ece92b71553' if DUAL else 'e038-d7ab1f6d10314276799f3974')
+            and info['from']==('e051-38d5cdee57a6f7c53ecb15e8' if REALM_FIX else 'e050-c6ef1ebff0667346cead9d03' if SHARED else 'e049-8991974bfd505950d7657794' if DASHBOARD else 'e048-fe5c42ec7f1aa9ae3a5bf0b8' if SCHEDULE else 'e047-08cae2ee82922ed28e1018b5' if ACCOUNT else 'e045-df40dd6ab274bb70ce35dc7b' if COMBINED else 'e042-90577ec204895ece92b71553' if DUAL else 'e038-d7ab1f6d10314276799f3974')
             and info['baseInventory']=='d82e8271148524a2d5c4ca9f63534b80bcd832a4f750e9e7807ea22b1bc4dc09'
             and re.fullmatch('[0-9a-f]{64}',info['operatorKey']) and info['productionReady'] is False
             and re.fullmatch(TAG+'-[a-f0-9]{24}',info['releaseId']) and re.fullmatch('[a-f0-9]{64}',info['inventory'])

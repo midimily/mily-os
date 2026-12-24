@@ -1,10 +1,36 @@
 # 米立AI · mily-os
 
-米立AI是面向内部运维的多业务智能监控维护系统，计划基于 cloudflare-os 二次开发，部署在独立主机上。本阶段与微搭 AI（vite-ai）进行生产交接。
+mily-os 是面向内部运维的独立监控平台。Beta 的目标是让不同产品按统一标准上报主机和业务指标，产品团队可在自己的仓库完成接入开发、验证和迭代，无需为每个产品修改或重新发布平台。
 
-米立AI负责接入标准、通用工具、授权接收、监控与告警、集中式只读 AI。微搭AI在自己的仓库独立实现和维护业务采集与上报。双方按同一组版本完成 P6 联调、验收与交接后，米立AI进入 Beta。生产操作由人工审阅执行。
+**[Beta 产品规划](docs/plans/BETA_PRODUCT_PLAN.md)** · [编码智能体 Skill、开发包与接入脚本](docs/plans/BETA_AGENT_ONBOARDING.md) · [现有接入工具与样例](docs/integration/README.md)
+
+邀请 Beta 已独立上线，可为下一个产品准备 test 或 staging 试接。最新生产入口为 E052，首个生产接入产品为 `vite-ai`。mily-os 负责标准、通用工具、授权接收、监控、告警与集中式只读 AI。产品团队负责业务口径、采集和上报。正式生产交接按 [P6 联调、验收与交接](docs/plans/PLATFORM_BETA_HANDOFF.md)执行，生产操作由获权人员审阅执行。
 
 ## 当前状态
+
+**2026-12-23 20:53 · [E052 修复原账号看板](docs/acceptance/E052_ORIGINAL_LOGIN_2026-12-23.md)**　[8447 公网入口](https://mily.midimily.com:8447/) 已更新。在旧页面遇到「监控服务暂不可用」时请强制刷新。原平台与邀请 Beta 保持独立授权。
+
+**2026-12-23 20:46 · [E051 统一登录](docs/acceptance/E051_SHARED_LOGIN_2026-12-23.md)**　[8447 公网入口](https://mily.midimily.com:8447/) 已验证 manager 账号进入邀请 Beta。原账号登录后的页面错误已在 E052 修复。
+
+**2026-12-23 20:16 · [邀请 Beta 已上线](docs/acceptance/BETA_LIVE_2026-12-23.md)**　[打开平台、下载智能体包并提交申请](docs/releases/INVITATION_BETA.md)。支持 test 和 staging，首个产品尚未登记。既有全天观察无法确认连续性，未计通过。当时生产入口为 E050。
+
+**2026-12-23 · [Linux 邀请版连续接收](docs/acceptance/BETA_INVITATION_LINUX_2026-12-23.md)**　短测已核对双人审批、两路接收、换钥和撤权。修复第 1,025 轮的归档计数后，全天观察于香港时间 12:40:48 独立启动。[复核与判读](docs/integration/beta/OBSERVATION.md) · [首批试接时间表](docs/plans/NEXT_PRODUCT_MONITORING.md)
+
+**2026-12-23 · [邀请续期与换钥](docs/integration/beta/RENEWAL.md)**　新建本机实例支持维护人预签、网页确认和发送器更新。接入工具候选 `0.5.0-beta.1` 可保留未确认队首。运行 `pnpm --silent beta:capacity` 估算同盘快照与恢复空间。[验收与限制](docs/acceptance/BETA_RENEWAL_2026-12-23.md)
+
+**2026-12-23 · [平台管理 → 产品接入管理](docs/integration/beta/CONSOLE.md)**　新建本机 Beta 实例支持网页发放预签邀请、独立审批、分路暂停与恢复、撤权和范围审计。运行 `pnpm --silent beta:console:demo` 打开三角色合成演示。[Chrome 验证](docs/acceptance/BETA_CONSOLE_2026-12-23.md)通过 25 组。[下一产品接入时间表](docs/plans/NEXT_PRODUCT_MONITORING.md)按测试授权与首报安排。
+
+**2026-12-23 · [mily-os 操作员手册](docs/integration/beta/OPERATOR.md)**　按产品和环境办理登记、邀请预检、签发、双人准入、首报对账和撤权。新建本机 Beta 实例可单独暂停主机、业务或全部接收，恢复时保留其他限制。[控制权限与恢复验证](docs/acceptance/BETA_OPERATOR_2026-12-23.md)
+
+**2026-12-23 · [Beta 准入核对](docs/acceptance/BETA_OBSERVATION_2026-12-23.md)**　[Linux 持续接收验证](docs/integration/beta/OBSERVATION.md)已完成主机实采、合成任务和零样本投递率短测。24 小时观察已启动，结果待核验。正式阶段仍在 P0。
+
+**2026-12-23 · [Beta 邀请试接](docs/integration/beta/INVITATION.md)**　获邀账号登录本机测试构建后可从「开发者接入」下载本机候选套件、查看接入回执、选择指标并提交复核。运行 `pnpm --silent beta:invite:check --browser` 验证在线变更、停采、回退和撤回。[验收与限制](docs/acceptance/BETA_INVITATION_2026-12-23.md)
+
+**2026-12-22 · [Beta 接入工具 0.3.0-beta.1](docs/integration/beta/KIT.md)**　运行 `pnpm --silent beta:kit` 生成标准、Skill、SDK、运行包和维护脚本五份本机签名候选。支持主机、业务或组合接入。使用 `pnpm --silent beta:kit:check --browser` 在隔离实例复验首报、重试、换钥与撤权。[验收记录](docs/acceptance/BETA_KIT_2026-12-22.md)
+
+**2026-12-22 · [Beta 多产品共存](docs/integration/beta/COEXISTENCE.md)**　`pnpm --silent beta:coexistence --browser` 验证两个产品、两个环境、五台合成主机及四份业务计划。已验证独立限额、归档防重、换钥和同机冷恢复。[验收记录](docs/acceptance/BETA_COEXISTENCE_2026-12-22.md)
+
+**2026-12-22 · [Beta 空实例接入](docs/integration/beta/README.md)**　在具备本机工具链的工作区运行 `pnpm --silent beta:check --browser`，从空列表验证仅主机和仅业务接入、重启后读回、过期和撤权。仅使用合成数据和本机 HTTPS。[验收结果与限制](docs/acceptance/BETA_EMPTY_INSTANCE_2026-12-22.md)
 
 **2026-12-22 17:11 · [mily-os E050 已上线](docs/acceptance/E050_RELEASE_2026-12-22.md)**　新版监控总览、服务心跳和移动导航已发布。公网三项资源与签名包一致，保留 vite-ai 生产授权和 AI 定时器。[发布与回退](docs/releases/VPS_E050.md)
 

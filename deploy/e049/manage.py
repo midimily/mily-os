@@ -58,13 +58,13 @@ def summary():
         pass
     print(json.dumps(result))
 def main(action):
-    check(os.getuid()==0 and re.fullmatch('(?:e049|e050)-[a-f0-9]{24}',ROOT.name))
+    check(os.getuid()==0 and re.fullmatch('(?:e049|e050|e051|e052)-[a-f0-9]{24}',ROOT.name))
     safe(SYSTEM,True)
     if action=='ai-status':
         return summary()
     check(action in ('ai-enable','ai-stop'))
     # An E050 UI rollout retains the pinned, byte-identical E049 analysis service.
-    worker=ROOT.parent/'e049-8991974bfd505950d7657794' if ROOT.name.startswith('e050-') else ROOT
+    worker=ROOT.parent/'e049-8991974bfd505950d7657794' if ROOT.name.startswith(('e050-','e051-','e052-')) else ROOT
     if worker!=ROOT:
         safe(worker,True)
         safe(worker/'cycle.mjs')

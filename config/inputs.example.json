@@ -61,7 +61,7 @@
       "id": "vite_ai_revision",
       "requiredBy": "P3",
       "type": "string",
-      "description": "微搭AI线上实际发布版本",
+      "description": "vite-ai 线上实际发布版本",
       "value": null
     },
     {

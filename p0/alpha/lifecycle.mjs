@@ -5,6 +5,8 @@ import {X509Certificate,createPublicKey} from 'node:crypto';
 import {isIP} from 'node:net';
 import {randomBytes} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
+import {createControl,invalidate,seal,claim,checkCheckpoint} from './recovery.mjs';
+import {verifyHostStores} from '../collector/host-pool.mjs';
 import {HostReceiver} from '../collector/receiver.mjs';
 import {IdentityStore} from '../identity/store.mjs';
 import {MonitoringStore} from '../identity/monitoring-store.mjs';
@@ -48,6 +50,9 @@ export async function initialize(release,instance,configuration,enrollment,tlsKe
  signal?.throwIfAborted();
  process.umask(0o077);const m=verifyRelease(directory(release)),c=config(configuration);
  demand(enrollment&&Object.keys(enrollment).sort().join()==='accounts,businesses,grants','Invalid enrollment');
+ if(m.betaTest)demand(c.listenHost==='127.0.0.1'&&new URL(c.origin).hostname==='localhost'&&
+   Array.isArray(enrollment.businesses)&&!enrollment.businesses.length&&Array.isArray(enrollment.grants)&&!enrollment.grants.length,
+   'Beta test requires an empty localhost instance');
  demand(enrollment.accounts?.length>=1&&enrollment.accounts.length<=10,'Internal accounts required');
  demand(new Set(enrollment.accounts.map(a=>a.username)).size===enrollment.accounts.length,'Duplicate accounts');
  for(const a of enrollment.accounts)demand(Object.keys(a).sort().join()==='passwordHash,username'&&/^[a-z][a-z0-9_]{0,127}$/.test(a.username)&&/^[a-f0-9]{64}$/.test(a.passwordHash),'Invalid internal account');
@@ -60,6 +65,7 @@ export async function initialize(release,instance,configuration,enrollment,tlsKe
  mkdirSync(instance,{mode:0o700});directory(instance);mkdirSync(resolve(instance,'state'),{mode:0o700});
  write(resolve(instance,'config.json'),c);write(resolve(instance,'alpha-key.txt'),randomBytes(32).toString('hex'));write(resolve(instance,'revocation-key.txt'),randomBytes(32).toString('hex'));
  write(resolve(instance,'tls-key.pem'),readFileSync(tlsKey,'utf8'));write(resolve(instance,'tls-cert.pem'),readFileSync(tlsCert,'utf8'));
+ if(m.betaTest?.multi)createControl(instance);
  mutexes(instance);const unlock=lock(instance,'activity',true);
  try{
   const store=new IdentityStore(resolve(instance,'identity.sqlite'));
@@ -79,30 +85,57 @@ export async function initialize(release,instance,configuration,enrollment,tlsKe
  write(resolve(instance,'state.json'),{profile:PROFILE,compatibility:m.compatibility});write(resolve(instance,'current.json'),{current:release,previous:null});
  return{initialized:true,buildId:m.buildId};
 }
-function snapshotLocked(instance,destination){
+function snapshotLocked(instance,destination,manifest){
+ const beta=manifest.betaTest?.multi===1;
+ if(beta)verifyHostStores(instance);
+ else demand(!lstatSync(resolve(instance,'test-products'),{throwIfNoEntry:false}),'Alpha snapshots do not cover Beta test installations');
  freshDestination(instance,destination);mkdirSync(destination,{mode:0o700});const inventory={};
  const roots=['state','state.json','config.json','current.json','identity.sqlite','monitoring.sqlite','receiver.sqlite','alpha-key.txt','revocation-key.txt','tls-key.pem','tls-cert.pem'];
+ if(beta){
+  roots.push('recovery.json');
+  for(const extra of ['hosts','trends.sqlite','test-products','staging-products'])
+    if(lstatSync(resolve(instance,extra),{throwIfNoEntry:false}))roots.push(extra);
+ }
  for(const name of roots){const source=resolve(instance,name);if(lstatSync(source).isDirectory()){files(source);cpSync(source,resolve(destination,name),{recursive:true,errorOnExist:true,force:false})}else{regular(source);cpSync(source,resolve(destination,name),{errorOnExist:true,force:false})}}
  // Databases are closed; refusal is safer than a partial main-file snapshot with outstanding WAL.
- for(const name of ['identity.sqlite','monitoring.sqlite','receiver.sqlite'])for(const suffix of ['-wal','-journal']){try{demand(lstatSync(resolve(instance,name+suffix)).size===0,'Outstanding database journal')}catch(e){if(e.code!=='ENOENT')throw e}}
- for(const p of files(destination))inventory[relative(destination,p)]=hash(p);
- write(resolve(destination,'snapshot.json'),{format:1,profile:PROFILE,createdAt:new Date().toISOString(),files:inventory});return{snapshot:destination,fileCount:Object.keys(inventory).length};
+ for(const name of ['identity.sqlite','monitoring.sqlite','receiver.sqlite',...(beta?['trends.sqlite']:[])])for(const suffix of ['-wal','-journal']){try{demand(lstatSync(resolve(instance,name+suffix)).size===0,'Outstanding database journal')}catch(e){if(e.code!=='ENOENT')throw e}}
+ for(const p of files(destination)){
+   if(beta&&/\.sqlite-(wal|journal)$/.test(p))demand(!lstatSync(p).size,'Outstanding database journal');
+   inventory[relative(destination,p)]=hash(p);
+ }
+ write(resolve(destination,'snapshot.json'),{format:1,profile:PROFILE,createdAt:new Date().toISOString(),files:inventory});
+ if(beta)seal(instance,destination);
+ return{snapshot:destination,fileCount:Object.keys(inventory).length};
 }
-export function snapshot(instance,destination){directory(instance);const unlock=lock(instance,'activity',true);try{const pointer=read(resolve(instance,'current.json'));checkState(instance,verifyRelease(pointer.current));return snapshotLocked(instance,destination)}finally{unlock()}}
+export function snapshot(instance,destination){directory(instance);const unlock=lock(instance,'activity',true);try{const pointer=read(resolve(instance,'current.json'));const manifest=verifyRelease(pointer.current);checkState(instance,manifest);return snapshotLocked(instance,destination,manifest)}finally{unlock()}}
 function atomicPointer(instance,value){const path=resolve(instance,'current.next');write(path,value);const fd=openSync(path,'r');fsyncSync(fd);closeSync(fd);renameSync(path,resolve(instance,'current.json'));const dir=openSync(instance,'r');fsyncSync(dir);closeSync(dir)}
 export function switchRelease(instance,release,backup){
  directory(instance);const m=verifyRelease(release),unlock=lock(instance,'activity',true);
- try{checkState(instance,m);const old=read(resolve(instance,'current.json'));verifyRelease(old.current);const saved=snapshotLocked(instance,backup);atomicPointer(instance,{current:release,previous:old.current});return{...saved,buildId:m.buildId}}
+ try{checkState(instance,m);const old=read(resolve(instance,'current.json'));verifyRelease(old.current);const saved=snapshotLocked(instance,backup,m);atomicPointer(instance,{current:release,previous:old.current});return{...saved,buildId:m.buildId}}
  finally{unlock()}
 }
 export function restore(source,destination,release){
- directory(source);const m=verifyRelease(release),snap=read(regular(resolve(source,'snapshot.json')));
+ directory(source);const m=verifyRelease(release),snapshotFile=regular(resolve(source,'snapshot.json'));
+ const checksum=hash(snapshotFile),snap=read(snapshotFile);
+ demand(hash(snapshotFile)===checksum,'Snapshot changed');
  demand(snap.format===1&&snap.profile===PROFILE,'Invalid snapshot');
  const actual=files(source).map(p=>relative(source,p)).filter(p=>p!=='snapshot.json').sort();demand(JSON.stringify(actual)===JSON.stringify(Object.keys(snap.files).sort()),'Snapshot inventory mismatch');
  for(const p of actual)demand(hash(resolve(source,p))===snap.files[p],'Snapshot checksum mismatch');
- checkState(source,m);freshDestination(source,destination);mkdirSync(destination,{mode:0o700});
+ // SQLite can create WAL sidecars even when opened read-only. Keep the
+ // sealed Beta inventory immutable, and verify schemas on the private copy.
+ if(m.betaTest?.multi)checkCheckpoint(source,checksum);
+ else checkState(source,m);
+ freshDestination(source,destination);mkdirSync(destination,{mode:0o700});
  for(const p of actual){const target=resolve(destination,p);mkdirSync(resolve(target,'..'),{recursive:true,mode:0o700});cpSync(resolve(source,p),target,{errorOnExist:true,force:false})}
- writeFileSync(resolve(destination,'current.json'),JSON.stringify({current:release,previous:null})+'\n',{mode:0o600});mutexes(destination);return{restored:true};
+ if(m.betaTest?.multi){
+   for(const p of actual)demand(hash(resolve(destination,p))===snap.files[p],'Copy checksum mismatch');
+   checkState(destination,m);
+   verifyHostStores(destination);
+ }
+ mutexes(destination);
+ writeFileSync(resolve(destination,'current.json'),JSON.stringify({current:release,previous:null})+'\n',{mode:0o600,flush:true});
+ if(m.betaTest?.multi)claim(destination,checksum);
+ return{restored:true};
 }
 export async function serve(instance,onReady=()=>{}){
  process.umask(0o077);directory(instance);demand(process.getuid?.()!==0&&(lstatSync(instance).mode&0o077)===0,'Serve as the private instance owner, never root');const unlockManager=lock(instance,'manager',true);let unlockActivity,kernel,server;
@@ -111,7 +144,7 @@ export async function serve(instance,onReady=()=>{}){
  const signals=['SIGTERM','SIGINT','disconnect'];for(const name of signals)process.once(name,finish);
  try{
   const exclusive=lock(instance,'activity',true);
-  let release,c;try{release=read(resolve(instance,'current.json')).current;const m=verifyRelease(release);checkState(instance,m);c=settings(instance);runtimes(c,m);runtimeConfig(instance,release)}finally{exclusive()}
+  let release,c;try{release=read(resolve(instance,'current.json')).current;const m=verifyRelease(release);checkState(instance,m);c=settings(instance);runtimes(c,m);invalidate(instance,m);runtimeConfig(instance,release)}finally{exclusive()}
   unlockActivity=lock(instance,'activity',false);
   // Start the identity kernel before the HTTPS worker so their cold starts do
   // not compete under a small CPU/memory budget. Each deadline stays bounded.

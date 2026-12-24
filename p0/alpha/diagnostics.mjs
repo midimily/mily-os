@@ -55,17 +55,18 @@ export function archiveEvidence(scope,id,folder=resolve('../e031-vite-ai-product
   } catch {return null;}
 }
 
-export function readDiagnostics({store,receiver,pulse,resources,rejections},token,requested,now=Date.now()) {
+export function readDiagnostics({store,receiver,pulse,resources,rejections,planned=false},token,requested,now=Date.now()) {
   const fence=store.beginBusinessMonitoringRead(token,requested);
   const scope=Object.freeze({businessId:fence.business.id,environment:fence.business.environment});
-  const snapshot=productRepository(receiver).read(scope,now);
+  const snapshot=productRepository(receiver,planned).read(scope,now);
   const rows=receiver.arrivals(scope);
   demand(Boolean(rows)===(snapshot.source.state==='enabled'),503,'installation_changed');
-  const streams=['host','application'].map(kind=>{
+  const kinds=snapshot.baseProfile==='none'?[]:snapshot.baseProfile==='host'?['host']:['host','application'];
+  const streams=kinds.map(kind=>{
     const checks=snapshot.checks.filter((_,i)=>kind==='host'?i<5:i>=5);
     const state=kind==='host'?snapshot.source.state:snapshot.source.applicationState;
     const selected=checks[0];
-    return {kind,state,rows:rows?.[kind].rows??null,lastStoredAt:rows?.[kind].lastStoredAt??null,
+    return {kind,state,...(rows?.[kind].archive?{archive:rows[kind].archive}:{}),rows:rows?.[kind].rows??null,lastStoredAt:rows?.[kind].lastStoredAt??null,
       observedAt:selected.observedAt,receivedAt:selected.receivedAt,
       lastRejection:rows?rejections.get(rows.installationId+'/'+kind)??null:null,
       checks:checks.map(({value,...proof})=>proof)};

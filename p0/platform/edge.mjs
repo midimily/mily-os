@@ -35,14 +35,15 @@ function quota(max,clock) {
   };
 }
 
-export function resourceRoutes({registry,identity,bindings,scope,origin,activation,history,bot=false,clock=()=>performance.now()}) {
+export function resourceRoutes({registry,identity,bindings,scope,origin,activation,history,intake,bot=false,clock=()=>performance.now()}) {
   const site=new URL(origin);
   const target=Object.freeze(structuredClone(scope));
   const valid=id=>typeof id==='string'&&/^[a-z][a-z0-9_-]{0,63}$/.test(id);
   const approval=activation?.approval;
   const production=target.environment==='production'&&Boolean(approval);
   if(production)(bot?checkBot:checkPilot)(approval);
-  if(site.protocol!=='https:'||site.origin!==origin||(!production&&target.environment!=='test')||
+  const staging=target.environment==='staging'&&site.hostname==='localhost'&&approval?.audience==='mily-os/resource-staging/v1';
+  if(site.protocol!=='https:'||site.origin!==origin||(!production&&target.environment!=='test'&&!staging)||
     (approval&&['businessId','environment','installationId'].some(k=>approval[k]!==target[k]))||
     !valid(target.businessId)||!valid(target.installationId)||!Array.isArray(bindings)||
     !bindings.length||bindings.some(b=>b.businessId!==target.businessId||
@@ -53,6 +54,8 @@ export function resourceRoutes({registry,identity,bindings,scope,origin,activati
   const business={businessId:target.businessId,environment:target.environment};
   function plan(key) {
     current();
+    demand(!intake?.read(business).businessPaused,403,'operator_paused');
+    demand(!activation?.accepting||activation.accepting(),403,'collection_paused');
     if(approval)demand(digest(key)===approval.collectorDigest,401,'unauthorized');
     return registry.collectorPlan(key,target,approval);
   }
@@ -90,8 +93,12 @@ export function resourceRoutes({registry,identity,bindings,scope,origin,activati
       const body=parseJson(Buffer.concat(chunks));
       // accept verifies the same token again, including grant expiry, resource
       // restrictions, the active revision and remaining points, in one transaction.
-      current();
-      return registry.accept(key,body,Date.now(),approval,history?(...args)=>history.v2(target,...args):undefined);
+      const commit=()=>{
+        current();
+        demand(!activation?.accepting||activation.accepting(),403,'collection_paused');
+        return registry.accept(key,body,Date.now(),approval,history?(...args)=>history.v2(target,...args):undefined);
+      };
+      return intake?intake.write(business,'business',commit):commit();
     } catch(error) {
       // Only this activation's verified collector can reach the body parser.
       lastRejection={at:Date.now(),status:safeError(error).status};

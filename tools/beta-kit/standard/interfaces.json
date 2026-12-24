@@ -1,0 +1,11 @@
+{
+  "environments": ["test", "staging"],
+  "origin": "https://localhost:<port>",
+  "writeAuthorization": "per-installation Bearer",
+  "contentType": "application/json",
+  "host": {"method":"POST","path":"/collector/v1/host","schema_version":1,"maxBytes":4096,"schema":"schema/host.v1.json","receipt":"schema/receipt.json#/$defs/host","sample":"examples/host.json","ack":"examples/host.receipt.json"},
+  "activePlan": {"method":"GET","path":"/v2/plans/active","schema":"schema/active.v1.json","sample":"examples/active.json"},
+  "business": {"method":"POST","path":"/collector/v2/batches","schema_version":2,"maxBytes":8192,"maxEvents":32,"schema":"schema/batch.v2.json","receipt":"schema/receipt.json#/$defs/business","sample":"examples/batch.json","ack":"examples/batch.receipt.json"},
+  "receiptStatus": ["stored","duplicate"],
+  "errors": {"400":"校验字段和时间窗","401":"暂停并核对安装身份","403":"暂停并核对撤权或到期","409":"保留队首，核对计划和序号","413":"核对编码大小，禁止改写已发送批次","429":"保留队首并退避","503":"保留队首并有限退避"}
+}

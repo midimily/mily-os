@@ -1,0 +1,553 @@
+{
+  "format": 1,
+  "production": false,
+  "platform": "Debian 12 arm64",
+  "business": "demo-queue/test",
+  "source": "Linux /proc + statfs, synthetic task and ratio",
+  "firstQuick": {
+    "container": {
+      "running": false,
+      "exit": 0,
+      "oom": false,
+      "restarts": 0,
+      "startedAt": 1797989536779,
+      "finishedAt": 1797989547359
+    },
+    "eventsSha256": "b289e1162cd619b04c8c1b563d83d2ab847299301e931d9e3ad9c3efda061053",
+    "rows": [
+      {
+        "type": "start",
+        "mode": "quick",
+        "image": "sha256:8117d207d8dabdc644dfc44856cba5d064548d4e743e6e2a222e11d16529a7b0",
+        "build": "beta-test-1797989536568",
+        "release": "e2fd962b6df4473788a5d5cb2c842246d14cfb44c53deb7bcc5e548474d5daa1",
+        "kit": "0.4.0-beta.1",
+        "receiver": "beta-multi-v1",
+        "manifest": "903a8ef5831855443898941c44bdf1ab90236c98f6f37eab3fbe4feaf9779f89",
+        "driver": "51fa1faf2ff6aa96b83d4823a068d7537b581ce6cab3e998043f6276fd79509a",
+        "packages": {
+          "standard": "1493dd03286b65da22696fa8cb2c56c65873128735c2485c6c8b476371815700",
+          "skill": "57a48e3de2a324651c504d7284902cd1ee8b7203c6e7c0562a7e65a1d172d335",
+          "sdk": "e6dadcd35df1a9bb24c716d69504089e97acae5bf4d96f7f090832a49c13546e",
+          "runtime": "cb23e0c0bf59aa19475a432859adc95112e8939f05b83512930c507d94468585",
+          "operator": "6d8f7f86ce9bf4aa3f9d69d25c707e6167cc507761389fc8dcb74ff256c3575d"
+        },
+        "arch": "arm64",
+        "start": 1797989539327,
+        "expires": 1798075938785
+      },
+      {
+        "type": "tick",
+        "i": 0,
+        "at": 1797989539328,
+        "seq": {
+          "host": 1,
+          "business": 1
+        },
+        "points": 2,
+        "hostAt": 1797989539532,
+        "hostReceived": 1797989539537,
+        "taskReceived": 1797989539548,
+        "ratioAt": 1797989539328,
+        "end": 1797989539569,
+        "elapsed": 241,
+        "memory": 272592896,
+        "peak": 272592896,
+        "oom": 0,
+        "cpuUs": 1676957,
+        "tmpUsed": 9658368
+      },
+      {
+        "type": "tick",
+        "i": 1,
+        "at": 1797989541337,
+        "seq": {
+          "host": 2,
+          "business": 2
+        },
+        "points": 3,
+        "hostAt": 1797989541429,
+        "hostReceived": 1797989541437,
+        "taskReceived": 1797989541450,
+        "ratioAt": 1797989539328,
+        "end": 1797989541467,
+        "elapsed": 2256,
+        "memory": 274501632,
+        "peak": 274501632,
+        "oom": 0,
+        "cpuUs": 1732330,
+        "tmpUsed": 9715712
+      },
+      {
+        "type": "tick",
+        "i": 2,
+        "at": 1797989543356,
+        "seq": {
+          "host": 3,
+          "business": 3
+        },
+        "points": 4,
+        "hostAt": 1797989543565,
+        "hostReceived": 1797989543571,
+        "taskReceived": 1797989543583,
+        "ratioAt": 1797989539328,
+        "end": 1797989543598,
+        "elapsed": 4387,
+        "memory": 289132544,
+        "peak": 307609600,
+        "oom": 0,
+        "cpuUs": 1856243,
+        "tmpUsed": 9834496
+      },
+      {
+        "type": "tick",
+        "i": 3,
+        "at": 1797989545333,
+        "seq": {
+          "host": 4,
+          "business": 4
+        },
+        "points": 5,
+        "hostAt": 1797989545549,
+        "hostReceived": 1797989545558,
+        "taskReceived": 1797989545573,
+        "ratioAt": 1797989539328,
+        "end": 1797989545591,
+        "elapsed": 6379,
+        "memory": 290160640,
+        "peak": 307609600,
+        "oom": 0,
+        "cpuUs": 1921944,
+        "tmpUsed": 9891840
+      },
+      {
+        "type": "finish",
+        "end": 1797989547352,
+        "elapsed": 8140,
+        "memory": 101777408,
+        "peak": 307609600,
+        "oom": 0,
+        "cpuUs": 1943981,
+        "tmpUsed": 9146368
+      }
+    ]
+  },
+  "firstDay": {
+    "container": {
+      "running": false,
+      "exit": 1,
+      "oom": false,
+      "restarts": 0,
+      "startedAt": 1797989560354,
+      "finishedAt": 1797990282256
+    },
+    "eventsSha256": "1aad47619b4a7ab6cfb1ba517ff43fd2a97dab7eebd40e240ae2db2afa8e4230",
+    "rows": [
+      {
+        "type": "start",
+        "mode": "day",
+        "image": "sha256:8117d207d8dabdc644dfc44856cba5d064548d4e743e6e2a222e11d16529a7b0",
+        "build": "beta-test-1797989560133",
+        "release": "d6e34a8c8d438dcbdb8299e9383bc65aa6fbb79e575edcf80acfc111eff8748a",
+        "kit": "0.4.0-beta.1",
+        "receiver": "beta-multi-v1",
+        "manifest": "903a8ef5831855443898941c44bdf1ab90236c98f6f37eab3fbe4feaf9779f89",
+        "driver": "51fa1faf2ff6aa96b83d4823a068d7537b581ce6cab3e998043f6276fd79509a",
+        "packages": {
+          "standard": "1493dd03286b65da22696fa8cb2c56c65873128735c2485c6c8b476371815700",
+          "skill": "57a48e3de2a324651c504d7284902cd1ee8b7203c6e7c0562a7e65a1d172d335",
+          "sdk": "e6dadcd35df1a9bb24c716d69504089e97acae5bf4d96f7f090832a49c13546e",
+          "runtime": "cb23e0c0bf59aa19475a432859adc95112e8939f05b83512930c507d94468585",
+          "operator": "6d8f7f86ce9bf4aa3f9d69d25c707e6167cc507761389fc8dcb74ff256c3575d"
+        },
+        "arch": "arm64",
+        "start": 1797989562643,
+        "expires": 1798075962136
+      },
+      {
+        "type": "tick",
+        "i": 0,
+        "at": 1797989562643,
+        "seq": {
+          "host": 1,
+          "business": 1
+        },
+        "points": 2,
+        "hostAt": 1797989562853,
+        "hostReceived": 1797989562857,
+        "taskReceived": 1797989562867,
+        "ratioAt": 1797989562643,
+        "end": 1797989562884,
+        "elapsed": 241,
+        "memory": 272015360,
+        "peak": 272015360,
+        "oom": 0,
+        "cpuUs": 1516249,
+        "tmpUsed": 9658368
+      },
+      {
+        "type": "tick",
+        "i": 1,
+        "at": 1797989622654,
+        "seq": {
+          "host": 2,
+          "business": 2
+        },
+        "points": 3,
+        "hostAt": 1797989622859,
+        "hostReceived": 1797989622866,
+        "taskReceived": 1797989622877,
+        "ratioAt": 1797989562643,
+        "end": 1797989622895,
+        "elapsed": 60954,
+        "memory": 273833984,
+        "peak": 273833984,
+        "oom": 0,
+        "cpuUs": 1704878,
+        "tmpUsed": 9613312
+      },
+      {
+        "type": "tick",
+        "i": 2,
+        "at": 1797989682652,
+        "seq": {
+          "host": 3,
+          "business": 3
+        },
+        "points": 4,
+        "hostAt": 1797989682862,
+        "hostReceived": 1797989682867,
+        "taskReceived": 1797989682880,
+        "ratioAt": 1797989562643,
+        "end": 1797989682896,
+        "elapsed": 121644,
+        "memory": 206159872,
+        "peak": 274075648,
+        "oom": 0,
+        "cpuUs": 1846194,
+        "tmpUsed": 9670656
+      },
+      {
+        "type": "tick",
+        "i": 3,
+        "at": 1797989742648,
+        "seq": {
+          "host": 4,
+          "business": 4
+        },
+        "points": 5,
+        "hostAt": 1797989742857,
+        "hostReceived": 1797989742866,
+        "taskReceived": 1797989742878,
+        "ratioAt": 1797989562643,
+        "end": 1797989742895,
+        "elapsed": 182083,
+        "memory": 207265792,
+        "peak": 274075648,
+        "oom": 0,
+        "cpuUs": 1961682,
+        "tmpUsed": 9740288
+      },
+      {
+        "type": "tick",
+        "i": 4,
+        "at": 1797989802648,
+        "seq": {
+          "host": 5,
+          "business": 5
+        },
+        "points": 6,
+        "hostAt": 1797989802855,
+        "hostReceived": 1797989802860,
+        "taskReceived": 1797989802870,
+        "ratioAt": 1797989562643,
+        "end": 1797989802885,
+        "elapsed": 242530,
+        "memory": 206364672,
+        "peak": 274075648,
+        "oom": 0,
+        "cpuUs": 2149929,
+        "tmpUsed": 9797632
+      },
+      {
+        "type": "tick",
+        "i": 5,
+        "at": 1797989862650,
+        "seq": {
+          "host": 6,
+          "business": 6
+        },
+        "points": 7,
+        "hostAt": 1797989862860,
+        "hostReceived": 1797989862864,
+        "taskReceived": 1797989862872,
+        "ratioAt": 1797989562643,
+        "end": 1797989862883,
+        "elapsed": 302989,
+        "memory": 208338944,
+        "peak": 274075648,
+        "oom": 0,
+        "cpuUs": 2297962,
+        "tmpUsed": 9854976
+      },
+      {
+        "type": "tick",
+        "i": 6,
+        "at": 1797989922651,
+        "seq": {
+          "host": 7,
+          "business": 7
+        },
+        "points": 8,
+        "hostAt": 1797989922860,
+        "hostReceived": 1797989922867,
+        "taskReceived": 1797989922881,
+        "ratioAt": 1797989562643,
+        "end": 1797989922898,
+        "elapsed": 363228,
+        "memory": 208486400,
+        "peak": 274075648,
+        "oom": 0,
+        "cpuUs": 2398891,
+        "tmpUsed": 9920512
+      },
+      {
+        "type": "tick",
+        "i": 7,
+        "at": 1797989982650,
+        "seq": {
+          "host": 8,
+          "business": 8
+        },
+        "points": 9,
+        "hostAt": 1797989982861,
+        "hostReceived": 1797989982865,
+        "taskReceived": 1797989982876,
+        "ratioAt": 1797989562643,
+        "end": 1797989982889,
+        "elapsed": 423583,
+        "memory": 208748544,
+        "peak": 274075648,
+        "oom": 0,
+        "cpuUs": 2518452,
+        "tmpUsed": 9977856
+      },
+      {
+        "type": "tick",
+        "i": 8,
+        "at": 1797990042651,
+        "seq": {
+          "host": 9,
+          "business": 9
+        },
+        "points": 10,
+        "hostAt": 1797990042854,
+        "hostReceived": 1797990042857,
+        "taskReceived": 1797990042865,
+        "ratioAt": 1797989562643,
+        "end": 1797990042877,
+        "elapsed": 484234,
+        "memory": 208809984,
+        "peak": 274075648,
+        "oom": 0,
+        "cpuUs": 2658687,
+        "tmpUsed": 10035200
+      },
+      {
+        "type": "tick",
+        "i": 9,
+        "at": 1797990102647,
+        "seq": {
+          "host": 10,
+          "business": 10
+        },
+        "points": 11,
+        "hostAt": 1797990102851,
+        "hostReceived": 1797990102854,
+        "taskReceived": 1797990102861,
+        "ratioAt": 1797989562643,
+        "end": 1797990102872,
+        "elapsed": 544710,
+        "memory": 209604608,
+        "peak": 274075648,
+        "oom": 0,
+        "cpuUs": 2779361,
+        "tmpUsed": 10100736
+      },
+      {
+        "type": "tick",
+        "i": 10,
+        "at": 1797990162649,
+        "seq": {
+          "host": 11,
+          "business": 11
+        },
+        "points": 12,
+        "hostAt": 1797990162858,
+        "hostReceived": 1797990162868,
+        "taskReceived": 1797990162883,
+        "ratioAt": 1797989562643,
+        "end": 1797990162899,
+        "elapsed": 604948,
+        "memory": 209756160,
+        "peak": 274075648,
+        "oom": 0,
+        "cpuUs": 2888391,
+        "tmpUsed": 10162176
+      },
+      {
+        "type": "tick",
+        "i": 11,
+        "at": 1797990222645,
+        "seq": {
+          "host": 12,
+          "business": 12
+        },
+        "points": 13,
+        "hostAt": 1797990222850,
+        "hostReceived": 1797990222854,
+        "taskReceived": 1797990222863,
+        "ratioAt": 1797989562643,
+        "end": 1797990222878,
+        "elapsed": 665153,
+        "memory": 210882560,
+        "peak": 274075648,
+        "oom": 0,
+        "cpuUs": 3025052,
+        "tmpUsed": 10227712
+      },
+      {
+        "type": "failed",
+        "phase": "clock"
+      }
+    ]
+  },
+  "recheck": {
+    "container": {
+      "running": false,
+      "exit": 0,
+      "oom": false,
+      "restarts": 0,
+      "startedAt": 1797990288427,
+      "finishedAt": 1797990298804
+    },
+    "eventsSha256": "77e7f93645bc753024f8a35aacc0ac82a421e6e4421acf428adf3188a00cb289",
+    "rows": [
+      {
+        "type": "start",
+        "mode": "quick",
+        "image": "sha256:8117d207d8dabdc644dfc44856cba5d064548d4e743e6e2a222e11d16529a7b0",
+        "build": "beta-test-1797990288223",
+        "release": "f0414503e12674b2f9da971e2efbf349201aa15b2e78aa5a17eee440e4108049",
+        "kit": "0.4.0-beta.1",
+        "receiver": "beta-multi-v1",
+        "manifest": "903a8ef5831855443898941c44bdf1ab90236c98f6f37eab3fbe4feaf9779f89",
+        "driver": "a9b46c1be6aec1c60f40f838fdcf23bf4914ccffc36f8223484a3ae93772d8cb",
+        "packages": {
+          "standard": "1493dd03286b65da22696fa8cb2c56c65873128735c2485c6c8b476371815700",
+          "skill": "57a48e3de2a324651c504d7284902cd1ee8b7203c6e7c0562a7e65a1d172d335",
+          "sdk": "e6dadcd35df1a9bb24c716d69504089e97acae5bf4d96f7f090832a49c13546e",
+          "runtime": "cb23e0c0bf59aa19475a432859adc95112e8939f05b83512930c507d94468585",
+          "operator": "6d8f7f86ce9bf4aa3f9d69d25c707e6167cc507761389fc8dcb74ff256c3575d"
+        },
+        "arch": "arm64",
+        "start": 1797990290755,
+        "expires": 1798076690231
+      },
+      {
+        "type": "tick",
+        "i": 0,
+        "at": 1797990290756,
+        "seq": {
+          "host": 1,
+          "business": 1
+        },
+        "points": 2,
+        "hostAt": 1797990290962,
+        "hostReceived": 1797990290971,
+        "taskReceived": 1797990290990,
+        "ratioAt": 1797990290756,
+        "end": 1797990291015,
+        "elapsed": 259,
+        "memory": 273625088,
+        "peak": 273625088,
+        "oom": 0,
+        "cpuUs": 1481954,
+        "tmpUsed": 9658368
+      },
+      {
+        "type": "tick",
+        "i": 1,
+        "at": 1797990292759,
+        "seq": {
+          "host": 2,
+          "business": 2
+        },
+        "points": 3,
+        "hostAt": 1797990292969,
+        "hostReceived": 1797990292978,
+        "taskReceived": 1797990292996,
+        "ratioAt": 1797990290756,
+        "end": 1797990293015,
+        "elapsed": 2259,
+        "memory": 275730432,
+        "peak": 275750912,
+        "oom": 0,
+        "cpuUs": 1550077,
+        "tmpUsed": 9715712
+      },
+      {
+        "type": "tick",
+        "i": 2,
+        "at": 1797990294781,
+        "seq": {
+          "host": 3,
+          "business": 3
+        },
+        "points": 4,
+        "hostAt": 1797990294984,
+        "hostReceived": 1797990294991,
+        "taskReceived": 1797990295002,
+        "ratioAt": 1797990290756,
+        "end": 1797990295018,
+        "elapsed": 4262,
+        "memory": 291323904,
+        "peak": 308723712,
+        "oom": 0,
+        "cpuUs": 1684047,
+        "tmpUsed": 9834496
+      },
+      {
+        "type": "tick",
+        "i": 3,
+        "at": 1797990296756,
+        "seq": {
+          "host": 4,
+          "business": 4
+        },
+        "points": 5,
+        "hostAt": 1797990296965,
+        "hostReceived": 1797990296970,
+        "taskReceived": 1797990296981,
+        "ratioAt": 1797990290756,
+        "end": 1797990296998,
+        "elapsed": 6242,
+        "memory": 292360192,
+        "peak": 308723712,
+        "oom": 0,
+        "cpuUs": 1735102,
+        "tmpUsed": 9891840
+      },
+      {
+        "type": "finish",
+        "end": 1797990298794,
+        "elapsed": 8038,
+        "memory": 103084032,
+        "peak": 308723712,
+        "oom": 0,
+        "cpuUs": 1776685,
+        "tmpUsed": 9146368
+      }
+    ]
+  }
+}

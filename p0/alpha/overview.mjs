@@ -22,14 +22,14 @@ function project(view, scope, now, mode, summary, ids) {
 }
 
 // Called inside readBusinessMonitoring's grant and audit fence. Both receiver reads are synchronous.
-export function productRepository(receiver) {
+export function productRepository(receiver,planned=false) {
   return {read(scope, now) {
     const host = receiver.read(scope, now);
     const app = receiver.readApplication(scope, now);
-    const checks = [
-      ...project(host,scope,now,'installed_host','host-only',groups.host),
-      ...project(app,scope,now,'installed_application','configured-application-only',[...groups.service,...groups.task])
-    ];
+    const profile=planned?receiver.installationProfile(scope):undefined;
+    const checks=profile==='none'?[]:project(host,scope,now,'installed_host','host-only',groups.host);
+    if(!planned||profile==='application')
+      checks.push(...project(app,scope,now,'installed_application','configured-application-only',[...groups.service,...groups.task]));
     const {state,installationId} = host.source;
     demand(['enabled','revoked','not_connected'].includes(state) &&
       (state === 'not_connected' ? installationId === null : !!installationId) &&
@@ -38,6 +38,7 @@ export function productRepository(receiver) {
       503, 'product_installation_mismatch');
     return evaluateProduct({
       scope, dataMode:'installed_product', evaluatedAt:now, maintenance:'unknown',
+      ...(planned?{baseProfile:profile}:{}),
       source:{state, applicationState:app.source.state, serviceUnit:app.source.serviceUnit, taskKey:app.source.taskKey},
       checks
     }, now);

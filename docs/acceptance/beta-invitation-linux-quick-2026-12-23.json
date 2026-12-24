@@ -1,0 +1,201 @@
+{
+  "format": "mily-os/invitation-observation/1",
+  "identity": {
+    "mode": "quick",
+    "image": "sha256:8117d207d8dabdc644dfc44856cba5d064548d4e743e6e2a222e11d16529a7b0",
+    "accounting": "3630c7151ba83ed98b25b68a32991b2cea189e76b5c6e586adbd8a40176c1f60",
+    "flow": "invitation-v1",
+    "operator": "520a6f1a2e09f0313ab6ab11bd3864cc42aac0c2896e048a37c39ba7f3e9bca4",
+    "workflow": "8fec772967cc828c081354123434cb50ec96b545d7afeb889e1443dc1cfd4544",
+    "kitRelease": "9504e3a4bc2d50cbe735fe8579880d66bad26ce56d418d5e93cf91ad5841c6f0",
+    "build": "beta-test-1798000644724",
+    "release": "7e60e9b733d7a7f7a99e47b6a48bf249d40545a872b4f9b649f98e9c1e41c68c",
+    "kit": "0.5.0-beta.1",
+    "receiver": "beta-multi-v1",
+    "manifest": "903a8ef5831855443898941c44bdf1ab90236c98f6f37eab3fbe4feaf9779f89",
+    "driver": "7c3e25ce4be4ed4545fdd8631d2a329d3bcea13674a8b07b15a4dbc4e4ae3271",
+    "packages": {
+      "standard": "7b9aaa6c6e4db0658866526942f7c3e64b363ce436c51b9f5f03b6cc98e8c3b1",
+      "skill": "f39db613ddba31a2a3a3a3b3af4d27e11cf7adea42fcd16a10746e5d35bdb9c2",
+      "sdk": "6cf963e0c9cb55a9b0efd90e498f5d67f91f50f089ac783c09a41ec1d66f1cee",
+      "runtime": "36cd761489bf9b2db2298557c2106ed984ef6f9fdbb0f3abe9d439be61beb51e",
+      "operator": "c4469dfc658bc37d9c4ba24bc27c0c3b8bf2a1b1784e83b29436c69f13794e11"
+    }
+  },
+  "container": {
+    "running": false,
+    "exit": 0,
+    "oom": false,
+    "restarts": 0,
+    "startedAt": 1798000644896,
+    "finishedAt": 1798000656108
+  },
+  "eventsSha256": "3a2df808a05a60530bb55d4c5cba33650eedbfe7c29129e9819943256be2b88c",
+  "events": [
+    {
+      "type": "start",
+      "mode": "quick",
+      "image": "sha256:8117d207d8dabdc644dfc44856cba5d064548d4e743e6e2a222e11d16529a7b0",
+      "accounting": "3630c7151ba83ed98b25b68a32991b2cea189e76b5c6e586adbd8a40176c1f60",
+      "flow": "invitation-v1",
+      "operator": "520a6f1a2e09f0313ab6ab11bd3864cc42aac0c2896e048a37c39ba7f3e9bca4",
+      "workflow": "8fec772967cc828c081354123434cb50ec96b545d7afeb889e1443dc1cfd4544",
+      "kitRelease": "9504e3a4bc2d50cbe735fe8579880d66bad26ce56d418d5e93cf91ad5841c6f0",
+      "build": "beta-test-1798000644724",
+      "release": "7e60e9b733d7a7f7a99e47b6a48bf249d40545a872b4f9b649f98e9c1e41c68c",
+      "kit": "0.5.0-beta.1",
+      "receiver": "beta-multi-v1",
+      "manifest": "903a8ef5831855443898941c44bdf1ab90236c98f6f37eab3fbe4feaf9779f89",
+      "driver": "7c3e25ce4be4ed4545fdd8631d2a329d3bcea13674a8b07b15a4dbc4e4ae3271",
+      "packages": {
+        "standard": "7b9aaa6c6e4db0658866526942f7c3e64b363ce436c51b9f5f03b6cc98e8c3b1",
+        "skill": "f39db613ddba31a2a3a3a3b3af4d27e11cf7adea42fcd16a10746e5d35bdb9c2",
+        "sdk": "6cf963e0c9cb55a9b0efd90e498f5d67f91f50f089ac783c09a41ec1d66f1cee",
+        "runtime": "36cd761489bf9b2db2298557c2106ed984ef6f9fdbb0f3abe9d439be61beb51e",
+        "operator": "c4469dfc658bc37d9c4ba24bc27c0c3b8bf2a1b1784e83b29436c69f13794e11"
+      },
+      "arch": "arm64",
+      "start": 1798000648005,
+      "expires": 1798087047264,
+      "plan": "1d53251f067303e6e18067b65266ffcb9d0e63945e3fbc7faf668fdedb2a816b"
+    },
+    {
+      "type": "tick",
+      "i": 0,
+      "at": 1798000648006,
+      "seq": {
+        "host": 1,
+        "business": 1
+      },
+      "points": 2,
+      "inventory": {
+        "hot": 1,
+        "hotLimit": 1024,
+        "blocks": 0,
+        "archived": 0,
+        "pruned": 0
+      },
+      "hostAt": 1798000648214,
+      "hostReceived": 1798000648226,
+      "taskReceived": 1798000648237,
+      "ratioAt": 1798000648006,
+      "end": 1798000648254,
+      "elapsed": 248,
+      "memory": 294293504,
+      "peak": 312459264,
+      "oom": 0,
+      "cpuUs": 2327384,
+      "tmpUsed": 10719232
+    },
+    {
+      "type": "tick",
+      "i": 1,
+      "at": 1798000650016,
+      "seq": {
+        "host": 2,
+        "business": 2
+      },
+      "points": 3,
+      "inventory": {
+        "hot": 2,
+        "hotLimit": 1024,
+        "blocks": 0,
+        "archived": 0,
+        "pruned": 0
+      },
+      "hostAt": 1798000650222,
+      "hostReceived": 1798000650231,
+      "taskReceived": 1798000650251,
+      "ratioAt": 1798000648006,
+      "end": 1798000650265,
+      "elapsed": 2258,
+      "memory": 295133184,
+      "peak": 312459264,
+      "oom": 0,
+      "cpuUs": 2390685,
+      "tmpUsed": 10776576
+    },
+    {
+      "type": "tick",
+      "i": 2,
+      "at": 1798000652168,
+      "seq": {
+        "host": 3,
+        "business": 3
+      },
+      "points": 4,
+      "inventory": {
+        "hot": 3,
+        "hotLimit": 1024,
+        "blocks": 0,
+        "archived": 0,
+        "pruned": 0
+      },
+      "hostAt": 1798000652373,
+      "hostReceived": 1798000652383,
+      "taskReceived": 1798000652395,
+      "ratioAt": 1798000648006,
+      "end": 1798000652409,
+      "elapsed": 4540,
+      "memory": 297787392,
+      "peak": 312459264,
+      "oom": 0,
+      "cpuUs": 2639141,
+      "tmpUsed": 10981376,
+      "rotation": {
+        "at": 1798000652060,
+        "expires": 1798173447264,
+        "generation": 2,
+        "keyGeneration": 2,
+        "plan": "1d53251f067303e6e18067b65266ffcb9d0e63945e3fbc7faf668fdedb2a816b",
+        "oldDenied": true,
+        "pendingDenied": true,
+        "replayDenied": true,
+        "audited": true
+      }
+    },
+    {
+      "type": "tick",
+      "i": 3,
+      "at": 1798000654010,
+      "seq": {
+        "host": 4,
+        "business": 4
+      },
+      "points": 5,
+      "inventory": {
+        "hot": 4,
+        "hotLimit": 1024,
+        "blocks": 0,
+        "archived": 0,
+        "pruned": 0
+      },
+      "hostAt": 1798000654225,
+      "hostReceived": 1798000654235,
+      "taskReceived": 1798000654256,
+      "ratioAt": 1798000648006,
+      "end": 1798000654269,
+      "elapsed": 6400,
+      "memory": 298479616,
+      "peak": 312459264,
+      "oom": 0,
+      "cpuUs": 2709066,
+      "tmpUsed": 11046912
+    },
+    {
+      "type": "finish",
+      "end": 1798000656098,
+      "elapsed": 8229,
+      "memory": 105562112,
+      "peak": 312459264,
+      "oom": 0,
+      "cpuUs": 2797830,
+      "tmpUsed": 9814016,
+      "retired": {
+        "businessDenied": true,
+        "hostDenied": true,
+        "audited": true
+      }
+    }
+  ]
+}

@@ -9,7 +9,7 @@ import {PlatformRegistry,schemaDigest} from './registry.mjs';
 
 // V2 is opt-in. An absent, damaged or unapproved store cannot create a new
 // registry, stop v1 or expose any project details to requesters.
-function openOne({identity,origin,history},publicKey,instance,environment,bot=false) {
+function openOne({identity,origin,history,intake},publicKey,instance,environment,bot=false) {
   const production=environment==='production';
   const dir=join(instance,bot?'resources-bot':production?'resources-production':'resources');
   let registry;
@@ -26,10 +26,10 @@ function openOne({identity,origin,history},publicKey,instance,environment,bot=fa
     } finally {source.close();}
     registry=new PlatformRegistry(activation.database);
     registry.resourceScope(activation.bindings[0].reader,activation.approval);
-    const routes=resourceRoutes({registry,identity,origin,activation,history,bot,
+    const routes=resourceRoutes({registry,identity,origin,activation,history,bot,intake:production?undefined:intake,
       bindings:activation.bindings,scope:activation.scope});
     const {collectorDigest,readerDigest,planRevision}=activation.approval;
-    return {routes:{...routes,close:()=>registry.close()},collectorDigest,readerDigest,planRevision};
+    return {routes:{...routes,close:()=>registry.close()},scope:activation.scope,collectorDigest,readerDigest,planRevision};
   } catch {
     registry?.close();
     process.emitWarning('资源指标授权或存储校验失败，已关闭扩展入口。',{code:'MILY_RESOURCES_DISABLED'});
@@ -40,7 +40,12 @@ function openOne({identity,origin,history},publicKey,instance,environment,bot=fa
 // Released test-only builds have no production issuer. Neither configuration
 // on disk nor an HTTP parameter can select an issuer or turn this into a pilot.
 export function openResources(options,publicKey,instance=process.cwd()) {
-  return openOne(options,publicKey,instance,'test')?.routes??null;
+  return openTestInstallation(options,publicKey,instance)?.routes??null;
+}
+
+export function openTestInstallation(options,publicKey,instance,environment='test') {
+  if(!['test','staging'].includes(environment))throw Error('test_environment_required');
+  return openOne(options,publicKey,instance,environment);
 }
 
 export function openDualResources(options,testKey,productionKey,instance=process.cwd()) {

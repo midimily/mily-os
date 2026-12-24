@@ -19,12 +19,14 @@ process.umask(0o077);
 const sha=x=>createHash('sha256').update(x).digest('hex');
 const json=x=>JSON.stringify(x,null,2)+'\n';
 const bytes=p=>readFileSync(regular(resolve(p)));
-const dashboard=process.argv[2]==='--e050';
+const fix=process.argv[2]==='--e052';
+const shared=fix||process.argv[2]==='--e051';
+const dashboard=shared||process.argv[2]==='--e050';
 const schedule=dashboard||process.argv[2]==='--e049';
 const account=schedule||process.argv[2]==='--e048';
 const finalKit=account||process.argv[2]==='--e047';
 const dual=finalKit||process.argv[2]==='--e045';
-const edition=dashboard?'E050':schedule?'E049':account?'E048':finalKit?'E047':dual?'E045':'E042',tag=edition.toLowerCase();
+const edition=fix?'E052':shared?'E051':dashboard?'E050':schedule?'E049':account?'E048':finalKit?'E047':dual?'E045':'E042',tag=edition.toLowerCase();
 const out=resolve(process.argv[dual?3:2]??'artifacts/'+tag+'-platform'),dir=join(out,edition);
 function operatorSource(file){
   const raw=bytes(file);
@@ -47,7 +49,15 @@ function operatorSource(file){
   if(!dashboard)return scheduled;
   const ui='DASHBOARD=False  # fixed by signed build';
   assert.equal(scheduled.split(ui).length,2);
-  return scheduled.replace(ui,'DASHBOARD=True');
+  const page=scheduled.replace(ui,'DASHBOARD=True');
+  if(!shared)return page;
+  const login='SHARED=False  # fixed by signed build';
+  assert.equal(page.split(login).length,2);
+  const entry=page.replace(login,'SHARED=True');
+  if(!fix)return entry;
+  const markerFix='REALM_FIX=False  # fixed by signed build';
+  assert.equal(entry.split(markerFix).length,2);
+  return entry.replace(markerFix,'REALM_FIX=True');
 }
 const key=createPrivateKey(bytes(privateFile(resolve('.local/release-signing/test-ed25519-private.pem'))));
 const pub=createPublicKey(key);
@@ -60,16 +70,16 @@ for(const line of sums.toString().trimEnd().split('\n')){
   const [h,file]=line.split('  ');
   assert.equal(sha(bytes(join(base,file))),h,file);
 }
-const previous=resolve(dashboard?'artifacts/e049-platform/E049':schedule?'artifacts/e048-platform/E048':account?'artifacts/e047-platform/E047':finalKit?'artifacts/e045-platform/E045':dual?'artifacts/e042-platform/E042':'artifacts/e038-platform/E038');
+const previous=resolve(fix?'artifacts/e051-platform/E051':shared?'artifacts/e050-platform/E050':dashboard?'artifacts/e049-platform/E049':schedule?'artifacts/e048-platform/E048':account?'artifacts/e047-platform/E047':finalKit?'artifacts/e045-platform/E045':dual?'artifacts/e042-platform/E042':'artifacts/e038-platform/E038');
 const priorSums=bytes(join(previous,'SHA256SUMS'));
-assert.equal(sha(priorSums),dashboard?'009ed1c2cef845712c6b464760c5cb836e86e1648bdafed79dd6dbfe4fa79707':schedule?'b40a41cc7f1ab4449ceb2fcbba61b6ad5c71ab498bf8c9b2cedecb1a7da0847b':account?'3ae41e206b4d60a06df615fb28917879ba99a865f8b34d0f315b78b2827a48ee':finalKit?'0857cf4824fa8575df62c6de44bd0459981348d3fab9493d6c7f46faf58e9d7f':dual?'0814b9fdcf6124075767b3944c479fabaa8c8090791d1ebf3fb8e5d88b4865ab':'77434d3e86169a1920b5302e4314907396894fa25f2713c53d74fdac733f7037');
+assert.equal(sha(priorSums),fix?'cdf62c23b85c77362e6093771a955022fa1a1916727258730cdf3f6e7f5dec77':shared?'bf2d476c181aa7eb9e3bd359e998507fa3e00f713f24b5f473a4e7e475f624cf':dashboard?'009ed1c2cef845712c6b464760c5cb836e86e1648bdafed79dd6dbfe4fa79707':schedule?'b40a41cc7f1ab4449ceb2fcbba61b6ad5c71ab498bf8c9b2cedecb1a7da0847b':account?'3ae41e206b4d60a06df615fb28917879ba99a865f8b34d0f315b78b2827a48ee':finalKit?'0857cf4824fa8575df62c6de44bd0459981348d3fab9493d6c7f46faf58e9d7f':dual?'0814b9fdcf6124075767b3944c479fabaa8c8090791d1ebf3fb8e5d88b4865ab':'77434d3e86169a1920b5302e4314907396894fa25f2713c53d74fdac733f7037');
 assert(verify(null,priorSums,pub,bytes(join(previous,'SHA256SUMS.sig'))));
 for(const line of priorSums.toString().trimEnd().split('\n')){
   const [digest,name]=line.split('  ');
   assert.equal(sha(bytes(join(previous,name))),digest,name);
 }
 const prior=readJson(join(previous,'index.json'));
-assert.equal(prior.releaseId,dashboard?'e049-8991974bfd505950d7657794':schedule?'e048-fe5c42ec7f1aa9ae3a5bf0b8':account?'e047-08cae2ee82922ed28e1018b5':finalKit?'e045-df40dd6ab274bb70ce35dc7b':dual?'e042-90577ec204895ece92b71553':'e038-d7ab1f6d10314276799f3974');
+assert.equal(prior.releaseId,fix?'e051-38d5cdee57a6f7c53ecb15e8':shared?'e050-c6ef1ebff0667346cead9d03':dashboard?'e049-8991974bfd505950d7657794':schedule?'e048-fe5c42ec7f1aa9ae3a5bf0b8':account?'e047-08cae2ee82922ed28e1018b5':finalKit?'e045-df40dd6ab274bb70ce35dc7b':dual?'e042-90577ec204895ece92b71553':'e038-d7ab1f6d10314276799f3974');
 assert.equal(prior.manifest,manifest);
 assert.equal(prior.plan,pin);
 const home=resolve('.local/e034-owner'),ownerFile=join(home,'owner.pem');
@@ -95,7 +105,7 @@ if(finalKit){
   assert.equal(hash('docs/integration/e039/manifest.json'),prior.productionManifest);
   assert.equal(prior.productionDefault,'off');
 }
-const app=join(dir,'app'),release=await buildApp(app,owner,{productionKey,account});
+const app=join(dir,'app'),release=await buildApp(app,owner,{productionKey,account,shared});
 release.webBuild.usageProjection=1;
 if(schedule)release.webBuild.scheduledAnalysis=1;
 release.buildId=release.buildId.replace('alpha-e033f-','alpha-'+tag+'-');
@@ -103,7 +113,7 @@ const old=verifyRelease(previous+'/app');
 assert.deepEqual(release.compatibility,old.compatibility);
 for(const [file,h] of Object.entries(old.files)){
   if(account&&!schedule&&file==='bundle/server.js')continue;
-  if(!['app.js','index.html','style.css'].includes(file)&&(dashboard||file!=='server.mjs'))assert.equal(release.files[file],h,file);
+  if(!['app.js','index.html','style.css'].includes(file)&&(fix||(dashboard&&!shared)||file!=='server.mjs'))assert.equal(release.files[file],h,file);
 }
 const backend=createRequire(join(readJson('.local/p0/alpha-build.json').checkout,'packages/workshop-backend/package.json'));
 const {build}=await import(pathToFileURL(backend.resolve('esbuild')));

@@ -1,0 +1,9 @@
+{
+  "businessId": "demo-queue",
+  "environment": "test",
+  "installationId": "demo-queue-metrics",
+  "subject": "operator",
+  "manifestSha256": "123934f0d085e5c0a5a2d2242dd34d42fc53283313f4ec5458dd4de797f41270",
+  "maxDailyPoints": 1800,
+  "maxSeries": 2
+}

@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { resolve, dirname, relative } from 'node:path';
 import { root, readJson, validatePlan, evidenceExists } from './lib/foundation.mjs';
+import { reportExists } from './lib/beta-readiness.mjs';
 
 const walk = directory => readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
   if (entry.name.startsWith('.')) return [];
@@ -10,6 +11,11 @@ const walk = directory => readdirSync(directory, { withFileTypes: true }).flatMa
 const text = path => readFileSync(resolve(root, path), 'utf8');
 const plan = readJson('config/phase-gates.json');
 const errors = validatePlan(plan, evidenceExists);
+for (const row of [...plan.phases.flatMap(p => p.tasks), ...plan.acceptance, ...plan.supplemental]) {
+  if (Array.isArray(row.evidence) && row.evidence.some(path => !reportExists(path))) {
+    errors.push(`${row.id}: invalid acceptance report reference`);
+  }
+}
 const requirements = [...new Set(text('docs/requirements/PHASE1_REQUIREMENTS.md').match(/\b(?:BIZ|ADP|MON|ALT|AI|NFR)-\d{2}\b/g))].sort();
 const mapped = plan.traceability.map(row => row.requirement).sort();
 if (JSON.stringify(requirements) !== JSON.stringify(mapped)) errors.push('Requirement traceability missing, duplicate or extra IDs');

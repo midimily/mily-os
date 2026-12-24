@@ -58,7 +58,9 @@ h1 { font-size:24px; letter-spacing:.01em; line-height:1.3 }
 h2 { font-size:16px; font-weight:650 }
 .page-head { gap:12px; padding-block:23px 17px }
 #environment { font-size:12px; background:#e5ecf2; color:#445d77; padding:2px 8px; border-radius:6px; font-weight:600; overflow-wrap:anywhere; max-width:50% }
-#environment[data-env=test] { color:#8d5e0c; background:#ffedc7 }
+#installation { font-size:13px; max-width:min(100%,300px); min-width:0 }
+.page-head:has(#installation:not([hidden])) { flex-wrap:wrap }
+#environment[data-env=test],#environment[data-env=staging] { color:#8d5e0c; background:#ffedc7 }
 #update { margin-left:auto }
 footer.build { display:flex; align-items:baseline; justify-content:center; flex-wrap:wrap; gap:4px 21px;
  padding:21px var(--gutter); font-size:12px; color:var(--muted); overflow-wrap:anywhere }
@@ -459,4 +461,18 @@ code { font-size:12px; overflow-wrap:anywhere }
 }
 @media(min-width:621px) {
   #business-metrics:has(article:nth-child(3)) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:24px }
+}
+
+/* The Beta overview only allocates space for the streams in this installation. */
+#dashboard[data-profile="none"],#dashboard[data-profile="host"] {
+  grid-template-columns:minmax(0,1fr);
+  grid-template-areas:'summary' 'host' 'business';
+}
+#dashboard[data-profile="none"] { grid-template-areas:'summary' 'business' }
+#dashboard[data-profile="none"] .context { flex:1 }
+@media(min-width:1011px) {
+  #dashboard[data-profile="host"]:has(#business-panel:not([hidden])) {
+    grid-template-columns:minmax(0,1.35fr) minmax(310px,1fr);
+    grid-template-areas:'summary summary' 'host business';
+  }
 }

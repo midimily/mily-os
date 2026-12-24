@@ -1,0 +1,14 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "type":"object","additionalProperties":false,
+  "required":["schema_version","stream_id","sequence","observed_at","values"],
+  "$defs":{"fraction":{"type":["number","null"],"minimum":0,"maximum":1}},
+  "properties":{
+    "schema_version":{"const":1},
+    "stream_id":{"type":"string","pattern":"^[a-f0-9]{32}$"},
+    "sequence":{"type":"integer","minimum":1,"maximum":9007199254740991},
+    "observed_at":{"type":"integer","minimum":0,"maximum":9007199254740991},
+    "values":{"type":"object","additionalProperties":false,"required":["cpu","memory","disk","inode","uptime"],
+      "properties":{"cpu":{"$ref":"#/$defs/fraction"},"memory":{"$ref":"#/$defs/fraction"},"disk":{"$ref":"#/$defs/fraction"},"inode":{"$ref":"#/$defs/fraction"},"uptime":{"type":["number","null"],"minimum":0,"maximum":9007199254740991}}}
+  }
+}

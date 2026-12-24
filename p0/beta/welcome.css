@@ -1,0 +1,8 @@
+#welcome {display:none; width:min(610px,94%); margin:8px auto 48px; padding:clamp(18px,4vw,34px)}
+body:has(#logout:not([hidden])):has(#businesses[hidden]) #welcome {display:block}
+#welcome strong {color:var(--teal); font-size:13px}
+#welcome h2 {font-size:22px; margin:10px 0}
+#welcome p,#welcome details {color:var(--muted); margin-top:10px}
+#welcome ol {line-height:1.65; padding-left:20px; margin:22px 0}
+#welcome li+li {margin-top:10px}
+#welcome code {display:block; margin-top:8px; font-size:12px; overflow-wrap:anywhere}

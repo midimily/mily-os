@@ -1,0 +1,40 @@
+{
+  "manifest_version": 1,
+  "project_key": "demo-queue",
+  "revision": "1.0.0",
+  "owner": "team-queue",
+  "resources": [
+    {"key": "delivery-job", "kind": "task", "feature": "delivery", "applies_when": "delivery_enabled"}
+  ],
+  "definitions": [
+    {
+      "id": "delivery_job",
+      "version": "1.0.0",
+      "resource": "delivery-job",
+      "template": "task.v1",
+      "source_alias": "job_summary",
+      "interval_seconds": 60,
+      "display_name": "投递任务",
+      "count_unit": "delivery",
+      "dimensions": {},
+      "data_class": "operational_aggregate",
+      "sample": "job.sample.json"
+    },
+    {
+      "id": "delivery_ratio",
+      "version": "1.0.0",
+      "resource": "delivery-job",
+      "template": "ratio.v1",
+      "source_alias": "job_windows",
+      "interval_seconds": 900,
+      "window_seconds": 900,
+      "numerator": "sent",
+      "denominator": ["sent","failed","unknown"],
+      "display_name": "投递率",
+      "count_unit": "delivery",
+      "dimensions": {},
+      "data_class": "operational_aggregate",
+      "sample": "ratio.sample.json"
+    }
+  ]
+}

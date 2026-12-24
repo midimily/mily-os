@@ -21,6 +21,8 @@ COMBINED=False  # fixed by signed build
 ACCOUNT=False  # fixed by signed build
 SCHEDULE=False  # fixed by signed build
 DASHBOARD=False  # fixed by signed build
+SHARED=False  # fixed by signed build
+REALM_FIX=False  # fixed by signed build
 USAGE_BASE=HERE.parent/'e042-90577ec204895ece92b71553'
 USAGE_SUMS='0814b9fdcf6124075767b3944c479fabaa8c8090791d1ebf3fb8e5d88b4865ab'
 PREVIOUS = HERE.parent/'e038-d7ab1f6d10314276799f3974'
@@ -48,7 +50,13 @@ if SCHEDULE:
 if DASHBOARD:
     PREVIOUS=HERE.parent/'e049-8991974bfd505950d7657794'
     PRIOR_SUMS='009ed1c2cef845712c6b464760c5cb836e86e1648bdafed79dd6dbfe4fa79707'
-EDITION='E050' if DASHBOARD else 'E049' if SCHEDULE else 'E048' if ACCOUNT else 'E047' if COMBINED else 'E045' if DUAL else 'E042'
+if SHARED:
+    PREVIOUS=HERE.parent/'e050-c6ef1ebff0667346cead9d03'
+    PRIOR_SUMS='bf2d476c181aa7eb9e3bd359e998507fa3e00f713f24b5f473a4e7e475f624cf'
+if REALM_FIX:
+    PREVIOUS=HERE.parent/'e051-38d5cdee57a6f7c53ecb15e8'
+    PRIOR_SUMS='cdf62c23b85c77362e6093771a955022fa1a1916727258730cdf3f6e7f5dec77'
+EDITION='E052' if REALM_FIX else 'E051' if SHARED else 'E050' if DASHBOARD else 'E049' if SCHEDULE else 'E048' if ACCOUNT else 'E047' if COMBINED else 'E045' if DUAL else 'E042'
 ACTIONS = ('usage-status','preview','apply','status','rollback','recover','backup','trends','cold-seal','cold-check','restore-check','review-test',*TEST,*PRODUCTION)
 
 

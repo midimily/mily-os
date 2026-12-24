@@ -19,4 +19,4 @@
 
 把脱敏报告放在 `docs/acceptance/`，体积较大的原始输出放 `.local/evidence/` 或受控归档并在报告说明位置和hash。只引用本机未共享文件会使其他环境无法核验；阶段退出报告必须提供团队可复查材料。
 
-`config/phase-gates.json` 的evidence填写相对仓库路径。脚本只检查路径存在，不验证报告真实性，最终判定仍需审阅。基础自测报告不可用作P0独立workerd运行或AC生产接入证据。
+`config/phase-gates.json` 的 evidence 填写相对仓库路径。`pnpm check` 核对登记的报告是否为 `docs/acceptance/` 下的非空普通文件，拒绝模板和符号链接。真实性、适用范围和结论仍需审阅。基础自测报告不可用作 P0 独立 workerd 运行或 AC 生产接入证据。

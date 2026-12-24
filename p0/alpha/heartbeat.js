@@ -11,7 +11,7 @@ export function minuteHistory(data,b,elapsed){
   const left=Math.min(minute,authorizationExpiresAt-evaluatedAt)-elapsed;
   if(left<=0)throw Error('expired_history');
   const series={};
-  ids.forEach((keys,i)=>{
+  (b.baseProfile==='host'?ids.slice(0,1):ids).forEach((keys,i)=>{
     const group=groups[i];
     if(group?.series?.length!==keys.length)throw Error('missing_history');
     for(const [n,id] of keys.entries()){
